@@ -25,6 +25,8 @@ const earSize = (p: Params) => Math.max(8, num(p, 'd') + 7);
 export const PIPE_DEFS: PartDef[] = [
   {
     type: 'pipeSaddle',
+    ops: 'pipe',
+    keepPose: true,
     label: 'Siodełko na rurę',
     category: 'fittings',
     hole: false,
@@ -40,6 +42,9 @@ export const PIPE_DEFS: PartDef[] = [
   },
   {
     type: 'pipeClip',
+    ops: 'pipe',
+    keepPose: true,
+    tags: 'obejma uchwyt rura',
     label: 'Klips na rurę',
     category: 'fittings',
     hole: false,
@@ -70,6 +75,8 @@ export const PIPE_DEFS: PartDef[] = [
   },
   {
     type: 'pipeClamp',
+    ops: 'pipe',
+    keepPose: true,
     label: 'Obejma dwudzielna',
     category: 'fittings',
     hole: false,

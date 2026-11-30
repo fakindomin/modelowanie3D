@@ -378,6 +378,7 @@ function plan(v: WizValues): Plan {
 
 export const FRAME_WIZARD: Wizard = {
   id: 'frame',
+  tags: 'rama rury namiot stelaż konstrukcja regał stolik',
   label: 'Rama z rur',
   desc: 'Prostopadłościenna rama z drukowanych rur i łączników: namiot, regał, stolik.',
   defaults: { tpl: 'tent', ...TEMPLATES.tent.v, pipe: 25, mat: 'PETG', joint: 'clip', seg: 'bell', printer: 'p1s' },

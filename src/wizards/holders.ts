@@ -125,6 +125,7 @@ function holdersPlan(v: WizValues): Plan {
 
 export const HOLDERS_WIZARD: Wizard = {
   id: 'holders',
+  tags: 'uchwyty wieszaki haczyki narzędzia ściana',
   label: 'Uchwyty ścienne',
   desc: 'Zestaw uchwytów na ścianę: wkrętaki, szczypce, haczyki, kurtki, taśmy, kable, miotła, klucze i rower. Jeden sposób mocowania dla wszystkich.',
   defaults: { what: 'drivers,pliers,hooks', drN: 8, drD: 6, plN: 4, plT: 10, hkN: 5, ctN: 3, tpN: 2, cbN: 6, cbD: 5, brN: 3, brD: 24, kyN: 4, bkN: 1, bkW: 40, mount: 'screw', screwD: 4, printer: 'p1s' },

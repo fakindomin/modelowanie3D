@@ -113,6 +113,9 @@ function hoseBarb(p: Params): Manifold {
 export const FITTING_DEFS: PartDef[] = [
   {
     type: 'gland',
+    ops: 'fitting',
+    keepPose: true,
+    tags: 'kabel przepust uszczelnienie puszka',
     label: 'Dławik kablowy',
     category: 'fittings',
     hole: false,
@@ -164,6 +167,7 @@ export const FITTING_DEFS: PartDef[] = [
   },
   {
     type: 'cableClamp',
+    ops: 'fitting',
     label: 'Odciążka kabla',
     category: 'fittings',
     hole: false,
@@ -191,6 +195,9 @@ export const FITTING_DEFS: PartDef[] = [
   },
   {
     type: 'hoseBarb',
+    ops: 'fitting',
+    keepPose: true,
+    tags: 'wąż ogrodowy złączka kran',
     label: 'Końcówka na wąż',
     category: 'fittings',
     hole: false,
@@ -221,6 +228,8 @@ export const FITTING_DEFS: PartDef[] = [
   },
   {
     type: 'oring',
+    block: true,
+    ops: 'fitting',
     label: 'Rowek na o-ring',
     category: 'fittings',
     hole: true,
@@ -237,6 +246,7 @@ export const FITTING_DEFS: PartDef[] = [
   },
   {
     type: 'oringPart',
+    ops: 'fitting',
     label: 'O-ring do druku',
     category: 'fittings',
     hole: false,

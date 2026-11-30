@@ -59,6 +59,7 @@ function stackPlan(v: WizValues): Plan {
 
 export const STACK_WIZARD: Wizard = {
   id: 'stack',
+  tags: 'pojemniki piętrowe stos skrzynki',
   label: 'Pojemniki piętrowe',
   desc: 'Pojemniki z tą samą podstawą, które stawiasz jeden na drugim: stopka wchodzi w pojemnik niżej. Przegródki, wycięcie z przodu, pokrywka i napis.',
   defaults: { size: 'mid', W: 140, D: 100, H: 60, levels: 3, nx: 1, ny: 1, grab: true, lid: true, text: '', numbers: false, printer: 'p1s' },

@@ -384,6 +384,8 @@ function spinningTop(p: Params) {
 export const USEFUL_DEFS: PartDef[] = [
   {
     type: 'wallHook',
+    options: { magnets: true },
+    tags: 'wieszak hak ręcznik kurtka torba ubranie płaszcz',
     label: 'Haczyk ścienny',
     category: 'useful',
     hole: false,
@@ -393,6 +395,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'hookRail',
+    options: { magnets: true, infill: true },
+    tags: 'wieszak hak klucze smycz ścierka przedpokój',
     label: 'Listwa z haczykami',
     category: 'useful',
     hole: false,
@@ -402,6 +406,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'shelfHook',
+    tags: 'wieszak hak kubek ścierka kabel szafka',
     label: 'Haczyk pod półkę',
     category: 'useful',
     hole: false,
@@ -411,6 +416,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'pegHook',
+    tags: 'pegboard tablica narzędziowa hak wieszak',
     label: 'Haczyk do ścianki ażurowej',
     category: 'useful',
     hole: false,
@@ -428,6 +434,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'spiceRack',
+    options: { magnets: true, infill: true },
+    tags: 'przyprawy słoiczki półka stojak organizer szafka',
     label: 'Przyprawnik schodkowy',
     category: 'useful',
     hole: false,
@@ -437,6 +445,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'slotRack',
+    options: { infill: true },
+    tags: 'garnki deska do krojenia blacha organizer szafka suszarka',
     label: 'Stojak na pokrywki i deski',
     category: 'useful',
     hole: false,
@@ -446,6 +456,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'bagClip',
+    options: { texture: false },
+    tags: 'zamknięcie torebka spinacz chipsy kawa zapięcie',
     label: 'Klips do woreczków',
     category: 'useful',
     hole: false,
@@ -455,6 +467,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'brushHolder',
+    tags: 'szczoteczka do zębów pasta kubek umywalka organizer',
     label: 'Stojak na szczoteczki',
     category: 'useful',
     hole: false,
@@ -464,6 +477,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'soapDish',
+    options: { magnets: true },
+    tags: 'mydło podstawka tacka umywalka prysznic',
     label: 'Mydelniczka z odpływem',
     category: 'useful',
     hole: false,
@@ -473,6 +488,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'plantLabel',
+    tags: 'tabliczka znacznik nazwa napis doniczka grządka zioła',
     label: 'Etykieta do roślin',
     category: 'useful',
     hole: false,
@@ -495,6 +511,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'hoseHanger',
+    tags: 'wieszak wąż ogrodowy hak ściana',
     label: 'Uchwyt na wąż ogrodowy',
     category: 'useful',
     hole: false,
@@ -504,6 +521,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'plantClip',
+    options: { texture: false },
+    tags: 'spinacz łodyga patyk podpora pomidory',
     label: 'Klips do roślin',
     category: 'useful',
     hole: false,
@@ -513,6 +532,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'toolRail',
+    options: { magnets: true, infill: true },
+    tags: 'śrubokręt wkrętak szczypce klucz półka organizer ściana',
     label: 'Uchwyt na narzędzia (wkrętaki, szczypce, klucze)',
     category: 'useful',
     hole: false,
@@ -523,6 +544,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'bitHolder',
+    options: { magnets: true },
+    tags: 'bit wiertło organizer stojak kaseta',
     label: 'Uchwyt na bity i wiertła',
     category: 'useful',
     hole: false,
@@ -543,6 +566,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'batteryTray',
+    options: { magnets: true },
+    tags: 'baterie akumulatorki paluszki pojemnik aa aaa 18650 9v',
     label: 'Organizer na baterie',
     category: 'useful',
     hole: false,
@@ -552,6 +577,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'cableClip',
+    options: { texture: false },
+    tags: 'kabel przewód klips spinacz ładowarka porządek',
     label: 'Uchwyt na kable',
     category: 'useful',
     hole: false,
@@ -561,6 +588,8 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'penCup',
+    options: { magnets: true },
+    tags: 'przybornik pojemnik długopis ołówek pisaki pędzle',
     label: 'Kubek na długopisy',
     category: 'useful',
     hole: false,
@@ -570,6 +599,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'doorStop',
+    tags: 'stoper blokada drzwi podkładka zatrzymanie',
     label: 'Odbojnik do drzwi (klin)',
     category: 'useful',
     hole: false,
@@ -579,6 +609,7 @@ export const USEFUL_DEFS: PartDef[] = [
   },
   {
     type: 'spinningTop',
+    tags: 'zabawka wirowanie wirujący',
     label: 'Bączek',
     category: 'useful',
     hole: false,

@@ -220,6 +220,8 @@ const teeth = (def: number, min = 6): ParamDef => ({ key: 'z', label: 'Liczba z�
 export const GEAR_DEFS: PartDef[] = [
   {
     type: 'gear',
+    ops: 'gear',
+    keepPose: true,
     label: 'Zębatka walcowa',
     category: 'gears',
     hole: false,
@@ -248,6 +250,7 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'ringGear',
+    ops: 'gear',
     label: 'Wieniec zębaty (wewnętrzny)',
     category: 'gears',
     hole: false,
@@ -263,6 +266,8 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'rack',
+    ops: 'rack',
+    keepPose: true,
     label: 'Listwa zębata',
     category: 'gears',
     hole: false,
@@ -290,6 +295,7 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'bevelGear',
+    ops: 'gear',
     label: 'Zębatka stożkowa',
     category: 'gears',
     hole: false,
@@ -319,6 +325,8 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'worm',
+    ops: 'gear',
+    keepPose: true,
     label: 'Ślimak',
     category: 'gears',
     hole: false,
@@ -343,6 +351,8 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'wormWheel',
+    ops: 'gear',
+    keepPose: true,
     label: 'Ślimacznica',
     category: 'gears',
     hole: false,
@@ -367,6 +377,8 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'planetary',
+    ops: 'gear',
+    keepPose: true,
     label: 'Przekładnia planetarna',
     category: 'gears',
     hole: false,
@@ -394,6 +406,7 @@ export const GEAR_DEFS: PartDef[] = [
   },
   {
     type: 'gt2Pulley',
+    ops: 'gear',
     label: 'Koło pasowe GT2',
     category: 'gears',
     hole: false,

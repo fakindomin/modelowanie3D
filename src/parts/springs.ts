@@ -159,6 +159,8 @@ const wireParams = (D: number, w: number): ParamDef[] => [
 export const SPRING_DEFS: PartDef[] = [
   {
     type: 'springFlat',
+    ops: 'joint',
+    keepPose: true,
     label: 'Sprężyna płaska (zygzak, fala)',
     category: 'springs',
     hole: false,
@@ -176,6 +178,8 @@ export const SPRING_DEFS: PartDef[] = [
   },
   {
     type: 'springCoil',
+    ops: 'joint',
+    keepPose: true,
     label: 'Sprężyna śrubowa (ściskana)',
     category: 'springs',
     hole: false,
@@ -190,6 +194,8 @@ export const SPRING_DEFS: PartDef[] = [
   },
   {
     type: 'springTorsion',
+    ops: 'joint',
+    keepPose: true,
     label: 'Sprężyna skrętna',
     category: 'springs',
     hole: false,
@@ -205,6 +211,8 @@ export const SPRING_DEFS: PartDef[] = [
   },
   {
     type: 'springSpiral',
+    ops: 'joint',
+    keepPose: true,
     label: 'Sprężyna spiralna (zegarowa)',
     category: 'springs',
     hole: false,
@@ -223,6 +231,9 @@ export const SPRING_DEFS: PartDef[] = [
   },
   {
     type: 'springPocket',
+    block: true,
+    ops: 'joint',
+    keepPose: true,
     label: 'Gniazdo na kupną sprężynę',
     category: 'springs',
     hole: true,

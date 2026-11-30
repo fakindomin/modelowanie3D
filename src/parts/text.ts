@@ -128,6 +128,8 @@ const common = (cut: boolean) => [
 export const TEXT_DEFS: PartDef[] = [
   {
     type: 'text',
+    block: true,
+    ops: 'text',
     label: 'Napis wypukły',
     category: 'basic',
     hole: false,
@@ -141,6 +143,7 @@ export const TEXT_DEFS: PartDef[] = [
   },
   {
     type: 'textCut',
+    block: true,
     label: 'Napis wycięty',
     category: 'basic',
     hole: true,

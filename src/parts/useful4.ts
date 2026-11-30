@@ -1038,6 +1038,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   },
   {
     type: 'linearRail', label: 'Prowadnica na prętach', category: 'useful', hole: false,
+    keepPose: true,
     description: 'Wózek na dwóch kupnych prętach (8–12 mm) z łożyskami liniowymi LMxUU albo drukowanymi tulejami, i dwie podpory końcowe na wkręty.',
     params: [
       select('piece', 'Element', 'carriage', [['carriage', 'Wózek'], ['end', 'Podpora końcowa']]),
@@ -1053,6 +1054,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   },
   {
     type: 'dripStake', label: 'Kroplownik na wężyk (szpilka)', category: 'useful', hole: false,
+    tags: 'nawadnianie podlewanie kroplówka wężyk szpilka',
     description: 'Wbijasz w ziemię przy roślinie, wężyk nasuwasz na karby. Woda wypływa małym otworem z boku: im mniejszy, tym wolniej kapie. Drukuj z PETG.',
     params: [n('d', 'Wężyk: średnica wewnętrzna', 4, 3, 8, 0.5), n('L', 'Długość szpilki', 70, 40, 150), n('out', 'Otwór wypływu', 1, 0.6, 2, 0.1)],
     build: dripStake,
@@ -1074,6 +1076,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   },
   {
     type: 'hingedDoor', label: 'Drzwiczki z zawiasem', category: 'useful', hole: false,
+    keepPose: true,
     description: 'Drzwiczki i listwa z zawiasem na całej długości, drukowane razem, od razu złożone. Oś: filament 1,75 mm. Listwę przykręcasz obok otworu, gniazda na magnesy trzymają drzwiczki zamknięte.',
     params: [
       select('piece', 'Element', 'door', [['door', 'Drzwiczki'], ['strip', 'Listwa zawiasu']]),
@@ -1097,6 +1100,8 @@ export const USEFUL4_DEFS: PartDef[] = [
   },
   {
     type: 'stackBin', label: 'Pojemnik piętrowy', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'skrzynka pudełko układanie w stos sztaplowanie',
     description: 'Pojemnik ze stopką od spodu, która wchodzi w górę pojemnika niżej: stawiasz je jeden na drugim i się nie zsuwają. Ta sama podstawa dla wszystkich pięter, wysokość dowolna. Jako „Pokrywka” zamyka górny.',
     params: [
       select('kind', 'Element', 'bin', [['bin', 'Pojemnik'], ['lid', 'Pokrywka na górę']]),
@@ -1118,6 +1123,8 @@ export const USEFUL4_DEFS: PartDef[] = [
   },
   {
     type: 'phoneStand', label: 'Stojak na telefon lub tablet', category: 'useful', hole: false,
+    options: { infill: true },
+    tags: 'podstawka smartfon komórka ipad podpórka',
     description: 'Podstawa z rantem i pochylonym oparciem w jednej bryle, z żebrem za oparciem i wycięciem na kabel. Drukuje się tak, jak stoi, bez podpór (oparcie pochyla się najwyżej o 45°).',
     params: [
       n('W', 'Szerokość', 70, 40, 250),
@@ -1133,6 +1140,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- 3D printer
   {
     type: 'spoolHolder', label: 'Uchwyt na szpulę filamentu', category: 'useful', hole: false,
+    tags: 'filament szpula drukarka 3d stojak',
     description: 'Na ścianę: ramię z kołnierzem, na które wsuwasz szpulę. Na stół: podstawa, dwa stojaki, oś i dwa stożki, które centrują szpulę w otworze.',
     params: [
       select('mode', 'Rodzaj', 'wall', [['wall', 'Ramię na ścianę'], ['table', 'Stojak na stół (oś i stożki)']]),
@@ -1147,24 +1155,32 @@ export const USEFUL4_DEFS: PartDef[] = [
   },
   {
     type: 'filamentGuide', label: 'Prowadnik filamentu', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'filament drukarka 3d prowadzenie',
     description: 'Płytka na ścianę albo ramę drukarki i ramię z oczkiem: na rurkę PTFE (4 mm) albo na sam filament z fazkami po obu stronach.',
     params: [select('kind', 'Oczko na', 'ptfe', [['ptfe', 'Rurkę PTFE 4 mm'], ['filament', 'Sam filament']]), n('A', 'Wysięg ramienia', 30, 10, 120), ...screwParams, adv('W', 'Szerokość', 10, 6, 20, 1), adv('T', 'Grubość płytki', 4, 3, 8, 0.5)],
     build: filamentGuide,
   },
   {
     type: 'spoolClip', label: 'Klips na koniec filamentu', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'filament szpula drukarka 3d klips',
     description: 'Wsuwany na rant szpuli, z otworem na koniec filamentu, żeby się nie rozwijał. Podaj grubość rantu.',
     params: [n('ft', 'Grubość rantu szpuli', 3, 1.5, 8, 0.1), select('fil', 'Filament', '1.75', [['1.75', '1,75 mm'], ['2.85', '2,85 mm']]), adv('L', 'Głębokość klipsa', 14, 8, 30, 1), adv('W', 'Szerokość', 10, 6, 20, 1)],
     build: spoolClip,
   },
   {
     type: 'nozzleOrganizer', label: 'Organizer na dysze i narzędzia', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'dysza igła drukarka 3d narzędzia',
     description: 'Klocek z otworami na dysze z gwintem M6 i rząd otworów na igły do czyszczenia, klucze imbusowe albo pęsetę.',
     params: [count('N', 'Liczba dysz', 8, 1, 30), count('cols', 'Dysz w rzędzie', 4, 1, 10), n('d', 'Otwór na dyszę', 6.3, 4, 20, 0.1, { hint: 'M6 (V6, MK8): 6,3. Dysze z radiatorem: zmierz.' }), count('tools', 'Otwory na narzędzia', 5, 0, 12), adv('td', 'Otwór na narzędzie', 4, 2, 10, 0.5), adv('depth', 'Głębokość otworów', 8, 4, 20, 0.5)],
     build: nozzleOrganizer,
   },
   {
     type: 'clearanceTest', label: 'Próbka luzu (pasowanie)', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'kalibracja test tolerancja drukarka 3d',
     description: 'Płytka z pięcioma otworami, każdy o krok większy, i pięć kołków. Sprawdź, który otwór pasuje na wcisk, a który luźno; nacięcia mówią, który to luz.',
     params: [n('d', 'Średnica kołka', 10, 5, 20, 0.5), n('g0', 'Najmniejszy luz', 0.1, 0, 0.5, 0.05), n('step', 'Krok luzu', 0.1, 0.05, 0.3, 0.05)],
     build: clearanceTest,
@@ -1172,24 +1188,30 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- pets
   {
     type: 'petBowl', label: 'Miska dla zwierzaka', category: 'useful', hole: false,
+    tags: 'pies kot karma woda miska',
     description: 'Miska ze ściankami pochylonymi o 30° (drukuje się bez podpór). Opcjonalny stojak z oknami podnosi ją dla dużego psa; miska wpada w stożkowe gniazdo.',
     params: [n('D', 'Średnica u góry', 150, 60, 230), n('H', 'Głębokość', 50, 20, 90), n('Hs', 'Wysokość stojaka', 0, 0, 150, 5, { hint: '0 = bez stojaka.' }), adv('wall', 'Grubość ścianki', 2.4, 1.6, 5, 0.2), adv('floor', 'Grubość dna', 3, 1.6, 6, 0.2)],
     build: petBowl,
   },
   {
     type: 'leashHook', label: 'Wieszak na smycze', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'pies smycz szelki hak',
     description: 'Haczyki na smycze i szelki, nad nimi wypukły napis (imię psa). Na wkręty albo taśmę.',
     params: [{ key: 'text', label: 'Napis', type: 'text', def: 'BUREK', max: 20 }, fontP, count('N', 'Liczba haczyków', 3, 1, 8), n('H', 'Wysokość płytki', 60, 40, 120), n('D', 'Wysięg haczyka', 30, 15, 60), n('hookW', 'Szerokość haczyka', 14, 8, 30), n('gap', 'Odstęp haczyków', 40, 20, 80), n('tip', 'Końcówka w górę', 8, 3, 20), ...screwParams, adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
     build: leashHook,
   },
   {
     type: 'treatBall', label: 'Kula na smakołyki', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'pies zabawka smakołyki',
     description: 'Dwie połówki wciskane jedna w drugą; smakołyki wypadają przez otwory, kiedy zwierzak toczy kulę. Spody są stożkowe, więc obie drukują się bez podpór.',
     params: [n('D', 'Średnica', 70, 40, 120), n('hole', 'Otwory', 14, 6, 25, 0.5), count('nh', 'Liczba otworów', 2, 1, 4), adv('wall', 'Grubość ścianki', 2.4, 1.6, 4, 0.2)],
     build: treatBall,
   },
   {
     type: 'bagDispenser', label: 'Pojemnik na woreczki', category: 'useful', hole: false,
+    tags: 'pies woreczki kupa spacer',
     description: 'Rurka na rolkę woreczków z bocznym wycięciem do wyciągania, pokrywka i uszko na karabińczyk smyczy.',
     params: [n('dr', 'Średnica rolki', 30, 20, 50, 0.5), n('Lr', 'Długość rolki', 60, 30, 90), adv('wall', 'Grubość ścianki', 2, 1.6, 4, 0.2), adv('slot', 'Szerokość wycięcia', 4, 2, 8, 0.5)],
     build: bagDispenser,
@@ -1197,24 +1219,28 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- bike and car
   {
     type: 'barPhoneMount', label: 'Uchwyt na telefon na kierownicę', category: 'useful', hole: false,
+    tags: 'rower telefon kierownica hulajnoga',
     description: 'Obejma na kierownicę (śruba M4 z nakrętką) z prowadnicą na jaskółczy ogon i kołyska na telefon, która się na nią wsuwa. Podaj średnicę kierownicy i wymiary telefonu z etui.',
     params: [n('bar', 'Średnica kierownicy', 25.4, 15, 40, 0.1, { hint: 'Przy chwytach 22,2, przy mostku 25,4 albo 31,8.' }), n('PW', 'Szerokość telefonu', 75, 55, 95, 0.5), n('PT', 'Grubość telefonu', 9, 6, 16, 0.5), n('Hc', 'Wysokość kołyski', 90, 60, 160)],
     build: barPhoneMount,
   },
   {
     type: 'lightMount', label: 'Uchwyt lampki na rurę', category: 'useful', hole: false,
+    tags: 'rower lampka kierownica wózek',
     description: 'Obejma na rurę (kierownicę, sztycę, rurę wózka) skręcana śrubą M4 i ucho z otworem M5 na lampkę albo dwa palce mocowania kamerki sportowej.',
     params: [select('kind', 'Mocowanie', 'hole', [['hole', 'Ucho z otworem M5'], ['gopro', 'Palce kamerki sportowej']]), n('bar', 'Średnica rury', 25.4, 12, 45, 0.1), adv('W', 'Szerokość', 15, 10, 30, 1), adv('L', 'Wysięg ucha', 18, 10, 40, 1)],
     build: lightMount,
   },
   {
     type: 'headrestHook', label: 'Haczyk na zagłówek', category: 'useful', hole: false,
+    tags: 'auto samochód torba zagłówek',
     description: 'Zatrzaskuje się na pręcie zagłówka w aucie; na haczyku torba z zakupami albo plecak. Pasuje też na pręt w bagażniku.',
     params: [n('post', 'Średnica pręta', 14, 8, 20, 0.5), n('drop', 'Długość ramienia', 40, 15, 100), n('R', 'Promień haczyka', 14, 8, 30), adv('Lc', 'Długość zatrzasku', 20, 12, 40, 1), adv('T', 'Grubość', 6, 4, 10, 0.5)],
     build: headrestHook,
   },
   {
     type: 'ventCupHolder', label: 'Uchwyt na kubek do kratki', category: 'useful', hole: false,
+    tags: 'auto samochód kubek napój nawiew',
     description: 'Pierścień na kubek albo puszkę i klips na lamelkę kratki nawiewu, połączone wsuwaną prowadnicą. Podaj średnicę kubka i grubość lamelki.',
     params: [n('dc', 'Średnica kubka', 70, 50, 100, 0.5, { hint: 'Puszka 0,33 l: 66, kubek termiczny: 70–80.' }), n('Hr', 'Wysokość pierścienia', 45, 30, 80), n('lg', 'Grubość lamelki', 2, 1, 5, 0.1), n('dv', 'Głębokość klipsa', 18, 10, 30), bool('handle', 'Wycięcie na ucho', true)],
     build: ventCupHolder,
@@ -1222,24 +1248,31 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- kitchen
   {
     type: 'paperTowelHolder', label: 'Uchwyt na ręcznik papierowy', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'ręcznik papierowy rolka kuchnia',
     description: 'Dwa wsporniki (na ścianę, pod szafkę albo nasuwane na półkę jak litera U) i drążek z czopami. Szerszy drążek drukuje się z dwóch połówek wsuwanych jedna w drugą.',
     params: [select('mode', 'Montaż', 'wall', [['wall', 'Na ścianę'], ['under', 'Pod szafkę (na wkręty)'], ['shelf', 'Nasuwany na półkę (U)']]), n('st', 'Grubość półki', 18, 5, 40, 0.5, { hint: 'Zmierz suwmiarką; uchwyt trzyma się na wcisk.', show: (p) => p.mode === 'shelf' }), n('RW', 'Szerokość rolki', 230, 100, 300), n('rd', 'Średnica drążka', 30, 20, 38, 1, { hint: 'Mniejsza niż otwór tulejki (zwykle 40 mm).' }), n('A', 'Odstęp drążka od ściany / półki', 70, 50, 120, 1, { hint: 'Połowa średnicy pełnej rolki i trochę zapasu.' }), ...screwParams.map((q) => ({ ...q, show: (p: Params) => p.mode !== 'shelf' && (q.show ? q.show(p) : true) })), adv('Ud', 'Głębokość nasunięcia na półkę', 40, 20, 80, 1)],
     build: paperTowelHolder,
   },
   {
     type: 'trivet', label: 'Podkładka pod garnek', category: 'useful', hole: false,
+    options: { infill: true },
+    tags: 'garnek podstawka gorące',
     description: 'Ażurowa podkładka z sześciokątów, pełny rant i nóżki. Na gorące garnki drukuj z PETG albo ASA (PLA mięknie od 60 °C).',
     params: [select('shape', 'Kształt', 'round', [['round', 'Okrągła'], ['square', 'Kwadratowa']]), n('S', 'Średnica / bok', 180, 100, 240), n('cell', 'Wielkość oczek', 14, 6, 30), adv('T', 'Grubość', 6, 3, 12, 0.5), adv('rib', 'Szerokość żeberek', 3, 1.6, 6, 0.2), adv('rim', 'Szerokość rantu', 8, 4, 20, 1)],
     build: trivet,
   },
   {
     type: 'capsuleRack', label: 'Stojak na kapsułki', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'kawa kapsułki ekspres',
     description: 'Płyta z gniazdami na kapsułki (wiszą za rant) na ramce, która stoi na blacie albo w szufladzie.',
     params: [select('kind', 'Kapsułki', 'nespresso', [['nespresso', 'Nespresso (Original)'], ['dolce', 'Dolce Gusto']]), count('cols', 'Kolumny', 5, 1, 10), count('rows', 'Rzędy', 4, 1, 10)],
     build: capsuleRack,
   },
   {
     type: 'bagOrganizer', label: 'Pojemnik na reklamówki', category: 'useful', hole: false,
+    tags: 'reklamówki torby foliówki',
     description: 'Wysokie pudełko na drzwi szafki albo ścianę: reklamówki wkładasz od góry, wyciągasz przez otwór na dole.',
     params: [n('W', 'Szerokość', 120, 80, 200), n('D', 'Głębokość', 100, 60, 160), n('H', 'Wysokość', 220, 120, 250), n('hole', 'Otwór na dole', 60, 30, 100), ...screwParams, adv('wall', 'Grubość ścianki', 2, 1.2, 4, 0.2)],
     build: bagOrganizer,
@@ -1247,24 +1280,30 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- home
   {
     type: 'keyShelf', label: 'Wieszak na klucze z półką', category: 'useful', hole: false,
+    options: { magnets: true, infill: true },
+    tags: 'klucze półka przedpokój portfel',
     description: 'Haczyki na klucze, nad nimi półeczka z rantem na portfel, telefon albo listy.',
     params: [count('N', 'Liczba haczyków', 4, 1, 10), n('L', 'Szerokość', 160, 60, 250), n('H', 'Wysokość płytki', 70, 40, 140), n('Ds', 'Głębokość półki', 40, 15, 90), n('D', 'Wysięg haczyka', 20, 10, 40), n('hookW', 'Szerokość haczyka', 8, 5, 20), n('tip', 'Końcówka w górę', 6, 3, 15), ...screwParams, adv('T', 'Grubość płytki', 5, 3, 8, 0.5), adv('st', 'Grubość półki', 3, 2, 6, 0.5), adv('lip', 'Wysokość rantu', 8, 3, 20, 1)],
     build: keyShelf,
   },
   {
     type: 'remoteHolder', label: 'Uchwyt na piloty', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'pilot telewizor pojemnik',
     description: 'Pudełko z przegródkami na piloty, z przodu niższe. Stoi na stoliku albo wisi na ścianie (otwory w tylnej ściance).',
     params: [count('N', 'Liczba przegródek', 3, 1, 6), n('pw', 'Szerokość przegródki', 55, 30, 90), n('D', 'Głębokość', 35, 20, 60), n('H', 'Wysokość', 90, 50, 150), ...screwParams, adv('wall', 'Grubość ścianek', 2, 1.2, 4, 0.2), adv('front', 'Wysokość przodu (% całości)', 60, 30, 100, 5)],
     build: remoteHolder,
   },
   {
     type: 'broomHolder', label: 'Uchwyt na miotłę i mop', category: 'useful', hole: false,
+    tags: 'miotła mop kij ściana',
     description: 'Listwa na ścianę z zatrzaskami na kije: wciskasz kij, trzyma się sam. Podaj średnicę kija.',
     params: [count('N', 'Liczba zatrzasków', 3, 1, 6), n('d', 'Średnica kija', 24, 15, 40, 0.5), ...screwParams, adv('h', 'Wysokość listwy', 20, 12, 40, 1)],
     build: broomHolder,
   },
   {
     type: 'toiletPaperHolder', label: 'Uchwyt na papier toaletowy', category: 'useful', hole: false,
+    tags: 'papier toaleta rolka',
     description: 'Ramię z końcówką w górę, na wkręty albo taśmę. Opcjonalnie z półeczką na telefon nad rolką.',
     params: [n('D', 'Długość ramienia', 115, 90, 150, 1, { hint: 'Szerokość rolki (ok. 100 mm) i trochę zapasu.' }), n('hookW', 'Szerokość ramienia', 22, 15, 40), n('H', 'Wysokość płytki', 70, 50, 120), n('tip', 'Końcówka w górę', 10, 5, 20), { key: 'shelf', label: 'Półeczka na telefon', type: 'bool', def: false }, n('Ds', 'Głębokość półeczki', 70, 40, 100, 1, { show: (p) => p.shelf === true }), ...screwParams, adv('Ls', 'Szerokość z półeczką', 150, 100, 220, 1), adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
     build: toiletPaperHolder,
@@ -1272,24 +1311,32 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- garden
   {
     type: 'bottleDripper', label: 'Kroplownik na butelkę PET', category: 'useful', hole: false,
+    keepPose: true,
+    options: { texture: false },
+    tags: 'butelka nawadnianie podlewanie doniczka',
     description: 'Nakręcasz na zwykłą butelkę (gwint PCO 1881), odcinasz jej dno, wbijasz kolec w ziemię i dolewasz wodę od góry. Mniejszy otworek = wolniejsze kapanie.',
     params: [n('Ls', 'Długość kolca', 60, 30, 120), n('bore', 'Otworek', 1.4, 0.8, 3, 0.1)],
     build: bottleDripper,
   },
   {
     type: 'birdFeeder', label: 'Karmnik dla ptaków', category: 'useful', hole: false,
+    tags: 'ptaki karmnik ziarno',
     description: 'Tacka z rurą na ziarno i trzema okienkami, daszek-stożek. Sznurek przewlecz przez uszka rury i otwór w daszku; daszek podnosisz po sznurku, żeby dosypać.',
     params: [n('D', 'Średnica tacki', 140, 90, 220), n('dt', 'Średnica rury', 60, 35, 100), n('Ht', 'Wysokość rury', 120, 60, 200)],
     build: birdFeeder,
   },
   {
     type: 'meshClip', label: 'Klips do siatki', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'siatka ogrodzenie drut palik',
     description: 'Jeden zatrzask na drut siatki albo sznurek, drugi na palik, rurkę lub tyczkę. Do siatki na ogrodzeniu, pod pnącza albo przeciw ptakom.',
     params: [n('d1', 'Średnica drutu siatki', 3, 1, 8, 0.1), n('d2', 'Średnica palika', 16, 6, 40, 0.5), adv('W', 'Szerokość', 10, 6, 20, 1)],
     build: meshClip,
   },
   {
     type: 'seeder', label: 'Siewnik do nasion', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'nasiona siew ogród',
     description: 'Kubek, pokrywka z otworem i obrotowa tarcza z otworkami 1, 1,5, 2 i 3 mm na zatrzaskowym trzpieniu. Kręcisz tarczą do otworka pod swoje nasiona i potrząsasz.',
     params: [n('Dc', 'Średnica kubka', 50, 35, 80), n('H', 'Wysokość kubka', 70, 40, 120)],
     build: seeder,
@@ -1297,18 +1344,24 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- workshop
   {
     type: 'screwTray', label: 'Kuweta na śruby z przegródkami', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'śruby nakrętki pojemnik tacka',
     description: 'Przegródki z zaokrąglonym dnem: drobne śruby i nakrętki wygarniasz palcem. Do warsztatu albo szuflady.',
     params: [count('cols', 'Kolumny', 4, 1, 10), count('rows', 'Rzędy', 2, 1, 6), n('W', 'Szerokość', 160, 50, 250), n('D', 'Głębokość', 100, 40, 250), n('H', 'Wysokość', 30, 15, 60), adv('wall', 'Grubość ścianek', 1.6, 1, 3, 0.2), adv('floor', 'Grubość dna', 1.6, 1, 3, 0.2)],
     build: screwTray,
   },
   {
     type: 'tapeHolder', label: 'Uchwyt na taśmy', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'taśma izolacyjna malarska rolka',
     description: 'Ramiona na rolki taśmy (izolacyjna, malarska, pakowa) na płytce do ściany. Długość ramienia = łączna szerokość rolek.',
     params: [count('N', 'Liczba ramion', 2, 1, 6), n('D', 'Długość ramienia', 60, 20, 150), n('hookW', 'Szerokość ramienia', 20, 10, 40), n('gap', 'Odstęp ramion', 70, 30, 120, 1, { hint: 'Większy niż średnica rolki (zwykle 60–110).' }), n('H', 'Wysokość płytki', 50, 30, 100), n('tip', 'Końcówka w górę', 6, 3, 15), ...screwParams, adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
     build: tapeHolder,
   },
   {
     type: 'brushStand', label: 'Stojak na pędzle', category: 'useful', hole: false,
+    options: { magnets: true },
+    tags: 'pędzle malowanie farby',
     description: 'Klocek z otworami od cienkich do grubych w kolumnach, na pędzle, pisaki albo wiertła.',
     params: [count('cols', 'Kolumny (rozmiary)', 6, 2, 12), count('rows', 'Rzędy', 2, 1, 5), n('d0', 'Najmniejszy otwór', 4, 2, 15, 0.5), n('d1', 'Największy otwór', 14, 5, 30, 0.5), n('H', 'Wysokość', 30, 15, 60)],
     build: brushStand,
@@ -1316,18 +1369,24 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- electronics
   {
     type: 'powerStripMount', label: 'Uchwyt listwy pod blat', category: 'useful', hole: false,
+    options: { infill: true },
+    tags: 'listwa zasilająca przedłużacz biurko',
     description: 'Wsporniki w kształcie U przykręcane pod biurkiem; listwa wsuwa się z boku, gniazda zostają dostępne między rantami.',
     params: [n('Ws', 'Szerokość listwy', 55, 30, 90, 0.5), n('Hs', 'Wysokość listwy', 40, 25, 60, 0.5), count('N', 'Liczba wsporników', 2, 1, 4), ...screwParams, adv('W', 'Szerokość wspornika', 20, 12, 40, 1), adv('lip', 'Szerokość rantów', 10, 3, 30, 1)],
     build: powerStripMount,
   },
   {
     type: 'headphoneStand', label: 'Stojak na słuchawki', category: 'useful', hole: false,
+    options: { infill: true },
+    tags: 'słuchawki podstawka biurko',
     description: 'Okrągła podstawa i słupek z łukiem pod pałąk. Słupek drukuje się na płasko i wciska w gniazdo w podstawie.',
     params: [n('H', 'Wysokość', 230, 150, 250), n('D', 'Średnica podstawy', 110, 80, 160), adv('Tu', 'Grubość słupka', 18, 10, 30, 1), adv('Rs', 'Promień łuku', 55, 30, 80, 1)],
     build: headphoneStand,
   },
   {
     type: 'vesaMount', label: 'Płytka VESA na płytkę elektroniki', category: 'useful', hole: false,
+    options: { infill: true },
+    tags: 'monitor vesa raspberry pi płytka',
     description: 'Przykręcana z tyłu monitora (rozstaw VESA 75 albo 100, śruby M4), z kołkami pod Raspberry Pi, Arduino Uno albo własną płytkę i szczelinami na opaski.',
     params: [
       select('vesa', 'Rozstaw VESA', '100', [['75', '75 × 75'], ['100', '100 × 100']]),
@@ -1342,24 +1401,32 @@ export const USEFUL4_DEFS: PartDef[] = [
   // ---- kids
   {
     type: 'flexiSnake', label: 'Wąż i łańcuch (drukowany w całości)', category: 'useful', hole: false,
+    keepPose: true,
+    options: { texture: false },
+    tags: 'zabawka wąż łańcuch przeguby',
     description: 'Segmenty połączone przegubami drukowanymi od razu na miejscu: po wydruku wystarczy je delikatnie poruszać. Wąż albo łańcuch z okrągłych ogniw.',
     params: [select('mode', 'Rodzaj', 'snake', [['snake', 'Wąż'], ['chain', 'Łańcuch']]), count('N', 'Liczba segmentów', 12, 2, 30), adv('Ls', 'Długość segmentu', 16, 14, 30, 0.5), adv('gap', 'Luz przegubu', 0.4, 0.3, 0.6, 0.05)],
     build: flexi,
   },
   {
     type: 'marbleMaze', label: 'Labirynt na kulkę', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'gra labirynt kulka zręcznościowa',
     description: 'Losowy labirynt ze ściankami na płytce; kulkę (kupioną stalową 6–8 mm albo wydrukowaną z dwóch połówek) prowadzisz od znaczka startu do dołka na mecie. Inny numer = inny labirynt.',
     params: [count('N', 'Liczba pól w rzędzie', 8, 4, 20), n('ball', 'Średnica kulki', 8, 5, 16, 0.5), count('seed', 'Numer labiryntu', 1, 1, 999), bool('printBall', 'Kulka do druku', false, { hint: 'Dwie połówki do sklejenia, w środku miejsce na śrut albo nakrętkę (ciężar). Stalowa toczy się lepiej.' })],
     build: marbleMaze,
   },
   {
     type: 'stamp', label: 'Stempel z imieniem', category: 'useful', hole: false,
+    options: { texture: false },
+    tags: 'pieczątka imię stempel',
     description: 'Lustrzany napis na płytce i rączka. Odbija się prosto: na tuszu, w plastelinie albo w piasku.',
     params: [{ key: 'text', label: 'Napis', type: 'text', def: 'ZOSIA', max: 16 }, fontP, n('size', 'Wysokość liter', 12, 5, 40, 0.5), adv('depth', 'Wysokość liter nad płytką', 1.5, 0.8, 4, 0.1), adv('hh', 'Wysokość rączki', 25, 15, 50, 1)],
     build: stamp,
   },
   {
     type: 'sandMolds', label: 'Foremki do piasku', category: 'useful', hole: false,
+    tags: 'piasek piaskownica foremka plaża',
     description: 'Gwiazdka, serce, kółko, rybka albo komplet czterech. Ścianki rozchylają się ku górze, więc piasek łatwo wychodzi.',
     params: [select('shape', 'Kształt', 'set', [['set', 'Komplet 4 foremek'], ['star', 'Gwiazdka'], ['heart', 'Serce'], ['circle', 'Kółko'], ['fish', 'Rybka']]), n('S', 'Wielkość', 70, 40, 120), n('H', 'Wysokość', 35, 15, 60), adv('wall', 'Grubość ścianki', 2, 1.2, 4, 0.2), adv('floor', 'Grubość dna', 2, 1, 4, 0.2), adv('draft', 'Pochylenie ścianek (°)', 8, 3, 20, 1)],
     build: sandMolds,

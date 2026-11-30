@@ -77,6 +77,8 @@ export interface Wizard {
   id: string;
   label: string;
   desc: string;
+  /** Search words besides the name (gallery search). */
+  tags?: string;
   steps: Step[];
   defaults: WizValues;
   /** Applies a picked value (a template tile sets several at once). */
@@ -89,4 +91,5 @@ export interface WizardEntry {
   id: string;
   label: string;
   desc: string;
+  tags?: string;
 }

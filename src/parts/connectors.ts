@@ -169,6 +169,7 @@ const group = (g: ConnSpec['group']) =>
 export const CONNECTOR_DEFS: PartDef[] = [
   {
     type: 'connector',
+    block: true,
     label: 'Otwór pod złącze',
     category: 'connectors',
     hole: false,

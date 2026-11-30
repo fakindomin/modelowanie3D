@@ -196,6 +196,8 @@ function dovetailSection(p: Params, grow = 0) {
 export const JOINT_DEFS: PartDef[] = [
   {
     type: 'boxHinge',
+    ops: 'joint',
+    keepPose: true,
     label: 'Zawias pudełka',
     category: 'hinges',
     hole: false,
@@ -228,6 +230,8 @@ export const JOINT_DEFS: PartDef[] = [
   },
   {
     type: 'hinge',
+    ops: 'joint',
+    keepPose: true,
     label: 'Zawias z bolcem',
     category: 'hinges',
     hole: false,
@@ -243,6 +247,8 @@ export const JOINT_DEFS: PartDef[] = [
   },
   {
     type: 'hingePip',
+    ops: 'joint',
+    keepPose: true,
     label: 'Zawias print-in-place',
     category: 'hinges',
     hole: false,
@@ -254,6 +260,8 @@ export const JOINT_DEFS: PartDef[] = [
   },
   {
     type: 'snapFit',
+    block: true,
+    ops: 'joint',
     label: 'Zatrzask',
     category: 'hinges',
     hole: false,
@@ -274,6 +282,8 @@ export const JOINT_DEFS: PartDef[] = [
   },
   {
     type: 'dovetail',
+    block: true,
+    ops: 'joint',
     label: 'Jaskółczy ogon',
     category: 'hinges',
     hole: false,
@@ -288,6 +298,7 @@ export const JOINT_DEFS: PartDef[] = [
   },
   {
     type: 'dovetailSlot',
+    block: true,
     label: 'Gniazdo jaskółczego ogona',
     category: 'hinges',
     hole: true,

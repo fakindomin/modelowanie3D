@@ -202,6 +202,8 @@ function dropLayout(prev: Params, next: Params): Params {
 const BASE: PartDef[] = [
   {
     type: 'mesh',
+    block: true,
+    ops: 'mesh',
     label: 'Model z pliku',
     category: 'basic',
     hole: false,
@@ -219,6 +221,8 @@ const BASE: PartDef[] = [
   // ---------------------------------------------------------------- ready
   {
     type: 'slab',
+    block: true,
+    ops: 'plate',
     label: 'Płyta',
     category: 'ready',
     hole: false,
@@ -232,6 +236,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'box',
+    ops: 'container',
     label: 'Pudełko',
     category: 'ready',
     hole: false,
@@ -302,6 +307,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'lid',
+    ops: 'container',
+    keepPose: true,
     label: 'Pokrywka',
     category: 'ready',
     hole: false,
@@ -354,6 +361,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'gasket',
+    ops: 'fitting',
     label: 'Uszczelka płaska',
     category: 'fittings',
     hole: false,
@@ -367,6 +375,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'drawer',
+    ops: 'container',
     label: 'Szuflada',
     category: 'ready',
     hole: false,
@@ -421,6 +430,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'cabinet',
+    ops: 'container',
     label: 'Obudowa na szuflady',
     category: 'ready',
     hole: false,
@@ -454,6 +464,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'plate',
+    ops: 'plate',
     label: 'Płytka montażowa',
     category: 'ready',
     hole: false,
@@ -476,6 +487,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'perfPlate',
+    ops: 'plate',
     label: 'Płyta perforowana',
     category: 'ready',
     hole: false,
@@ -512,6 +524,7 @@ const BASE: PartDef[] = [
   // -------------------------------------------------------------- profiles
   {
     type: 'flat',
+    ops: 'profile',
     label: 'Płaskownik',
     category: 'profile',
     hole: false,
@@ -528,6 +541,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'angle',
+    ops: 'profile',
     label: 'Kątownik',
     category: 'profile',
     hole: false,
@@ -550,6 +564,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'tee',
+    block: true,
+    ops: 'profile',
     label: 'Teownik',
     category: 'profile',
     hole: false,
@@ -570,6 +586,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'channel',
+    block: true,
+    ops: 'profile',
     label: 'Ceownik',
     category: 'profile',
     hole: false,
@@ -594,6 +612,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'rhs',
+    block: true,
+    ops: 'tubeProfile',
     label: 'Profil zamknięty',
     category: 'profile',
     hole: false,
@@ -618,6 +638,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'tube',
+    block: true,
+    ops: 'tubeProfile',
     label: 'Rura (bez końców)',
     category: 'profile',
     hole: false,
@@ -636,6 +658,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'rod',
+    block: true,
+    ops: 'tubeProfile',
     label: 'Pręt',
     category: 'profile',
     hole: false,
@@ -647,6 +671,8 @@ const BASE: PartDef[] = [
   // ----------------------------------------------------------------- basic
   {
     type: 'cube',
+    block: true,
+    ops: 'basic',
     label: 'Prostopadłościan',
     category: 'basic',
     hole: false,
@@ -660,6 +686,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'cylinder',
+    block: true,
+    ops: 'basic',
     label: 'Walec',
     category: 'basic',
     hole: false,
@@ -672,6 +700,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'cone',
+    block: true,
+    ops: 'basic',
     label: 'Stożek',
     category: 'basic',
     hole: false,
@@ -685,6 +715,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'wedge',
+    block: true,
+    ops: 'basic',
     label: 'Klin',
     category: 'basic',
     hole: false,
@@ -701,6 +733,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'sphere',
+    block: true,
+    ops: 'basic',
     label: 'Kula',
     category: 'basic',
     hole: false,
@@ -711,6 +745,7 @@ const BASE: PartDef[] = [
   // ---------------------------------------------------------------- joints
   {
     type: 'hole',
+    block: true,
     label: 'Otwór okrągły',
     category: 'joints',
     hole: true,
@@ -724,6 +759,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'holeBox',
+    block: true,
     label: 'Otwór prostokątny',
     category: 'joints',
     hole: true,
@@ -741,6 +777,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'peg',
+    block: true,
+    ops: 'joint',
     label: 'Czop okrągły',
     category: 'joints',
     hole: false,
@@ -757,6 +795,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'pegSquare',
+    block: true,
+    ops: 'joint',
     label: 'Czop kwadratowy',
     category: 'joints',
     hole: false,
@@ -769,6 +809,7 @@ const BASE: PartDef[] = [
   },
   {
     type: 'magnet',
+    block: true,
     label: 'Gniazdo magnesu',
     category: 'joints',
     hole: true,
@@ -784,6 +825,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'insert',
+    block: true,
+    ops: 'thread',
     label: 'Otwór pod insert',
     category: 'joints',
     hole: true,
@@ -796,6 +839,8 @@ const BASE: PartDef[] = [
   },
   {
     type: 'screw',
+    block: true,
+    ops: 'thread',
     label: 'Otwór na śrubę',
     category: 'joints',
     hole: true,
@@ -830,6 +875,9 @@ const BASE: PartDef[] = [
   },
   {
     type: 'nut',
+    block: true,
+    ops: 'thread',
+    keepPose: true,
     label: 'Gniazdo nakrętki',
     category: 'joints',
     hole: true,

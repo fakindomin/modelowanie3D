@@ -22,19 +22,19 @@ export const USE_CATS: { id: UseCat; label: string; icon: string }[] = [
   { id: 'vehicle', label: 'Rower i auto', icon: 'barPhoneMount' },
 ];
 
-export type ProjectItem = { label: string; desc: string; tags: UseCat[]; icon: string } & (
+export type ProjectItem = { label: string; desc: string; tags: UseCat[]; icon: string; /** Search words besides the name. */ words?: string } & (
   | { kind: 'wizard'; wizard: string }
   | { kind: 'part'; type: string }
   | { kind: 'family'; family: string; variant: string }
   | { kind: 'figurines' }
 );
 
-const wiz = (id: string, tags: UseCat[], icon: string): ProjectItem => ({ kind: 'wizard', wizard: id, label: WIZARDS[id].label, desc: WIZARDS[id].desc, tags, icon });
-const part = (type: string, tags: UseCat[]): ProjectItem => ({ kind: 'part', type, label: DEFS[type].label, desc: DEFS[type].description, tags, icon: type });
-const fam = (family: string, variant: string, label: string, tags: UseCat[]): ProjectItem => {
+const wiz = (id: string, tags: UseCat[], icon: string, words?: string): ProjectItem => ({ kind: 'wizard', wizard: id, label: WIZARDS[id].label, desc: WIZARDS[id].desc, tags, icon, words });
+const part = (type: string, tags: UseCat[]): ProjectItem => ({ kind: 'part', type, label: DEFS[type].label, desc: DEFS[type].description, tags, icon: type, words: DEFS[type].tags });
+const fam = (family: string, variant: string, label: string, tags: UseCat[], words?: string): ProjectItem => {
   const f = FAMILIES.find((x) => x.id === family)!;
   const v = f.variants.find((x) => x.label === variant)!;
-  return { kind: 'family', family, variant, label, desc: v.hint ?? DEFS[v.type].description, tags, icon: v.type };
+  return { kind: 'family', family, variant, label, desc: v.hint ?? DEFS[v.type].description, tags, icon: v.type, words };
 };
 
 export const PROJECT_ITEMS: ProjectItem[] = [
@@ -47,7 +47,7 @@ export const PROJECT_ITEMS: ProjectItem[] = [
   wiz('panel', ['electronics'], 'plate'),
   wiz('junction', ['electronics', 'garden'], 'gland'),
   wiz('pot', ['garden', 'home'], 'cylinder'),
-  wiz('stand', ['desk'], 'wedge'),
+  wiz('stand', ['desk'], 'wedge', DEFS.phoneStand.tags),
   wiz('gearbox', ['workshop', 'kids'], 'gear'),
   wiz('dome', ['garden', 'kids'], 'pipeEnd'),
   wiz('spare', ['home', 'workshop'], 'measured'),
@@ -168,14 +168,14 @@ export const PROJECT_ITEMS: ProjectItem[] = [
   part('stamp', ['kids']),
   part('sandMolds', ['kids', 'garden']),
   // Ready elements that are useful on their own.
-  fam('box', 'Okrągłe z zakręcaną pokrywką', 'Słoik z zakręcaną pokrywką', ['kitchen', 'workshop']),
-  fam('box', 'Z pokrywką na zawiasie', 'Pudełko z pokrywką na zawiasie', ['home', 'desk']),
-  fam('drawer', 'Obudowa z szufladami', 'Szafka z szufladami (szybka)', ['workshop', 'desk']),
-  fam('drawer', 'Obudowa z szufladami', 'Organizer na śruby z szufladkami', ['workshop', 'printer']),
-  fam('springMech', 'Klamerka', 'Klamerka', ['home', 'kitchen']),
-  fam('springMech', 'Zasuwka sprężynowa', 'Zasuwka sprężynowa', ['home']),
-  fam('springMech', 'Clicker', 'Clicker (pstryczek)', ['kids']),
-  fam('springMech', 'Mechanizm długopisowy', 'Mechanizm długopisowy', ['kids', 'desk']),
+  fam('box', 'Okrągłe z zakręcaną pokrywką', 'Słoik z zakręcaną pokrywką', ['kitchen', 'workshop'], 'słoik pojemnik gwint zakrętka'),
+  fam('box', 'Z pokrywką na zawiasie', 'Pudełko z pokrywką na zawiasie', ['home', 'desk'], 'szkatułka pudełko zawias'),
+  fam('drawer', 'Obudowa z szufladami', 'Szafka z szufladami (szybka)', ['workshop', 'desk'], 'komoda szuflady regał'),
+  fam('drawer', 'Obudowa z szufladami', 'Organizer na śruby z szufladkami', ['workshop', 'printer'], 'szuflady śruby komoda'),
+  fam('springMech', 'Klamerka', 'Klamerka', ['home', 'kitchen'], 'spinacz pranie klips'),
+  fam('springMech', 'Zasuwka sprężynowa', 'Zasuwka sprężynowa', ['home'], 'zamek rygiel zatrzask drzwiczki'),
+  fam('springMech', 'Clicker', 'Clicker (pstryczek)', ['kids'], 'klikacz zabawka antystres'),
+  fam('springMech', 'Mechanizm długopisowy', 'Mechanizm długopisowy', ['kids', 'desk'], 'długopis przycisk zatrzask'),
   part('pipeClip', ['workshop', 'garden']),
   part('hoseBarb', ['garden']),
   part('gland', ['electronics']),

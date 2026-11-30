@@ -82,6 +82,7 @@ function irrigationPlan(v: WizValues): Plan {
 
 export const IRRIGATION_WIZARD: Wizard = {
   id: 'irrigation',
+  tags: 'nawadnianie podlewanie kroplówka wężyk ogród',
   label: 'Nawadnianie kropelkowe',
   desc: 'Linia z wężyka z drukowanymi trójnikami i kroplownikami wbijanymi w ziemię, zasilana grawitacyjnie z kanistra. Liczba roślin, rozstaw, tempo kapania i lista zakupów.',
   defaults: { plants: 6, gap: 30, branch: 20, feed: 150, tube: '4', flow: 'mid', printer: 'p1s' },

@@ -214,6 +214,7 @@ function gearboxPlan(v: WizValues): Plan {
 
 export const GEARBOX_WIZARD: Wizard = {
   id: 'gearbox',
+  tags: 'przekładnia zębatki koła zębate silnik',
   label: 'Przekładnia',
   desc: 'Zębate koła na stalowych osiach między dwiema płytami: przełożenie, wielkość zęba, wejście korbką albo silnikiem.',
   defaults: { ratio: 10, m: 1.5, h: 8, zp: 15, axle: 5, input: 'crank', kind: 'spur', printer: 'p1s' },

@@ -79,6 +79,7 @@ function potPlan(v: WizValues): Plan {
 
 export const POT_WIZARD: Wizard = {
   id: 'pot',
+  tags: 'doniczka kwiaty rośliny podstawka',
   label: 'Doniczka z podstawką',
   desc: 'Okrągła, sześciokątna albo prostokątna, z otworami odpływowymi, nóżkami, podstawką, fakturą i napisem.',
   defaults: { shape: 'round', W: 120, D: 80, H: 110, wall: 2, holes: 3, feet: true, saucer: true, tex: 'ribs', text: '', printer: 'p1s' },
@@ -154,6 +155,7 @@ function standPlan(v: WizValues): Plan {
 
 export const STAND_WIZARD: Wizard = {
   id: 'stand',
+  tags: 'stojak telefon tablet podstawka',
   label: 'Stojak na telefon lub tablet',
   desc: 'Podstawa z rantem i pochylonym oparciem pod wybranym kątem, wycięcie na kabel ładowarki i napis.',
   defaults: { device: 'phone', W: 70, t: 12, L: 80, T: 5, angle: 65, lip: 8, slot: true, text: '', printer: 'p1s' },

@@ -23,7 +23,7 @@ import { PROJECT_ITEMS, USE_CATS, itemsIn, type ProjectItem } from '../projects'
 import { cardInfo, fmtMin, type CardInfo } from './modelCard';
 import { runProjectItem } from './runItem';
 import { withLoading } from './loading';
-import { GEAR_PAIR, REMOVED_TYPES, TECH_GROUPS, mainOf, printable } from '../simple';
+import { GEAR_PAIR, isBlock, TECH_GROUPS, mainOf, printable } from '../simple';
 import { groupFields, shortLabel, type FieldGroup } from './paramGroups';
 import { motionsOf, rigFor, setMotion, useMotion } from './motion';
 import { pickGroup } from './pickGroup';
@@ -135,7 +135,7 @@ export function Library() {
   const sections = tab !== 'tech' ? [] : TECH_GROUPS.map((g) => {
     const fams = g.fams
       .map((id) => FAMILIES.find((f) => f.id === id)!)
-      .map((f) => ({ f, only: f.variants.filter((v) => !REMOVED_TYPES.has(v.type) && hit(f.label, v.label)) }))
+      .map((f) => ({ f, only: f.variants.filter((v) => !isBlock(v.type) && hit(f.label, v.label)) }))
       .filter((x) => x.only.length);
     const tiles = g.types.map((t) => DEFS[t]).filter((d) => d && hit(d.label));
     return { g, fams, tiles };
@@ -1713,7 +1713,7 @@ function Welcome() {
 export function Properties({ show = 'all' }: { show?: 'all' | 'list' | 'props' }) {
   const picked = useStore((s) => s.parts.find((p) => p.id === s.selectedId));
   // A magnet pocket or a label picked on the model belongs to its part: show that part.
-  const part = useStore((s) => (picked && REMOVED_TYPES.has(picked.type) && !picked.wiz ? mainOf(s.parts, picked.body) : picked));
+  const part = useStore((s) => (picked && isBlock(picked.type) && !picked.wiz ? mainOf(s.parts, picked.body) : picked));
   const body = useStore((s) => {
     const gb = groupBody(s.selectedId);
     return gb !== null && s.parts.some((p) => p.body === gb) ? gb : null;

@@ -64,6 +64,7 @@ function slidePlan(v: WizValues): Plan {
 
 export const SLIDE_WIZARD: Wizard = {
   id: 'slide',
+  tags: 'prowadnica liniowa wózek łożyska',
   label: 'Prowadnica liniowa',
   desc: 'Wózek na dwóch kupnych prętach z łożyskami liniowymi albo drukowanymi tulejami, z podporami na końcach. Skok, rozstaw, płyta z otworami na Twoje mocowanie.',
   defaults: { rod: 'r8', bush: 'lm', S: 60, Lc: 60, stroke: 200, printer: 'p1s' },

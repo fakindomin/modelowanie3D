@@ -5,7 +5,7 @@ import { Icon } from '../ui/Icon';
 import { CatIcon, LogoMark, MenuIcon, ReadyIcon, StateIcon, WizardIcon } from '../ui/KindIcons';
 import { mountDemo } from './demo';
 import { onThumb, thumb, thumbKey, thumbNow, type ThumbKey } from './thumbs';
-import { ITEM_TAGS, WIZARD_TAGS, matches } from '../searchTags';
+import { matches } from '../searchTags';
 import './landing.css';
 import { word } from '../lib/format';
 import { KEYS, readText, writeText } from '../lib/storage';
@@ -213,7 +213,7 @@ function Projects({ items, onOpen }: { items: ProjectItem[]; onOpen: (a: StartAc
   };
   const [q, setQ] = useState('');
   const list = useMemo(() => {
-    if (q.trim()) return items.filter((i) => matches(q, [i.label, i.desc, ITEM_TAGS[i.label] ?? '', ...i.tags.map(catLabel)].join(' ')));
+    if (q.trim()) return items.filter((i) => matches(q, [i.label, i.desc, i.words ?? '', ...i.tags.map(catLabel)].join(' ')));
     return cat === 'all' ? items.slice(0, 12) : items.filter((i) => i.tags.includes(cat as UseCat));
   }, [cat, items, q]);
   return (
@@ -321,7 +321,7 @@ function SearchBox({ value, onChange, placeholder, count }: { value: string; onC
 function Wizards({ onOpen }: { onOpen: (a: StartAction) => void }) {
   const all = WIZARD_GROUPS.flatMap((g) => g.items.map((w) => ({ ...w, group: g.label })));
   const [q, setQ] = useState('');
-  const shown = q.trim() ? all.filter((w) => matches(q, [w.label, w.desc, w.group, WIZARD_TAGS[w.id] ?? ''].join(' '))) : all;
+  const shown = q.trim() ? all.filter((w) => matches(q, [w.label, w.desc, w.group, w.tags ?? ''].join(' '))) : all;
   return (
     <section className="view-page wrap">
       <div className="sec-head">

@@ -65,6 +65,7 @@ function doorPlan(v: WizValues): Plan {
 
 export const DOOR_WIZARD: Wizard = {
   id: 'door',
+  tags: 'drzwiczki zawias szafka',
   label: 'Drzwiczki z zawiasem',
   desc: 'Drzwiczki z listwą i zawiasem na całej wysokości, drukowane razem i od razu złożone. Zamknięcie na magnesy, gałka albo wycięcie na palec.',
   defaults: { W: 150, H: 200, handle: 'knob', mag: '8x3', screwD: 4, printer: 'p1s' },

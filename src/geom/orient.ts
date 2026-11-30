@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Manifold } from 'manifold-3d';
+import { DEFS } from '../catalog';
 
 /** The six ways a part can lie on the bed: turn about X or Y (degrees). [0, 0] = as built. */
 export const TURNS: [0 | 1, number][] = [[0, 0], [0, 90], [0, -90], [0, 180], [1, 90], [1, -90]];
@@ -77,10 +78,9 @@ export function turnManifold(m: Manifold, turn: [0 | 1, number]): Manifold {
 }
 
 /**
- * Parts whose pose is part of the design: threads (they print true standing up), print-in-place
- * mechanisms and fittings whose arms are laid out for the bed. A body holding one of them is not turned.
+ * Parts whose pose is part of the design (PartDef.keepPose: threads, print-in-place mechanisms, fittings whose arms
+ * are laid out for the bed) or that carry a thread option. A body holding one of them is not turned.
  */
-const KEEP = /pudelko|bolt|thread|nut|jar|lid|gland|hoseBarb|pipe|profileFitting|springClip|hinge|Hinge|pushPush|clicker|springLatch|detentKnob|pushButton|clampClip|spring|gear|worm|rack|planetary|linearSlide|linearRail|zipTie|flexi|Dripper/;
 export function keepsPose(parts: { type: string; params?: Record<string, unknown> }[]): boolean {
-  return parts.some((p) => KEEP.test(p.type) || Object.entries(p.params ?? {}).some(([k, v]) => /thread/i.test(k) && v && v !== 'none' && v !== 'off'));
+  return parts.some((p) => DEFS[p.type]?.keepPose || Object.entries(p.params ?? {}).some(([k, v]) => /thread/i.test(k) && v && v !== 'none' && v !== 'off'));
 }

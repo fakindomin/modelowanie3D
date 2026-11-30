@@ -733,6 +733,9 @@ function repairParams(prev: Params, next: Params): Params {
 export const PUDELKO_DEFS: PartDef[] = [
   {
     type: 'pudelko',
+    keepPose: true,
+    options: { magnets: true },
+    tags: 'pojemnik skrzynka szkatułka młynek bibułki zapalniczka ubijak szuflada drobiazgi',
     label: 'Pudełko na akcesoria',
     category: 'useful',
     hole: false,

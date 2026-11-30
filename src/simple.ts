@@ -1,23 +1,19 @@
 import type { Part } from './types';
+import { DEFS } from './catalog';
 
 /**
- * The app adjusts ready-made models; it is not a CAD. These types are bare building blocks or features
- * (solids, holes, pegs, sockets…) that the user can no longer add by hand. They still exist inside
- * wizards and as options of ready-made models (magnets, labels, connector cut-outs).
+ * The app adjusts ready-made models; it is not a CAD. Bare building blocks or features (solids, holes, pegs, sockets…,
+ * PartDef.block) can no longer be added by hand. They still exist inside wizards and as options of ready-made models
+ * (magnets, labels, connector cut-outs).
  */
-export const REMOVED_TYPES = new Set([
-  'slab', 'tee', 'channel', 'rhs', 'rod', 'tube',
-  'cube', 'cylinder', 'cone', 'wedge', 'sphere', 'text', 'textCut', 'sketch', 'sketchRev',
-  'hole', 'holeBox', 'peg', 'pegSquare', 'magnet', 'insert', 'screw', 'nut',
-  'threadHole', 'pilot', 'snapFit', 'dovetail', 'dovetailSlot', 'springPocket', 'oring', 'connector', 'mesh',
-]);
+export const isBlock = (type: string) => !!DEFS[type]?.block;
 
 /** Types an old project may hold only when a wizard or an option of a ready-made model put them there. */
 const OPTION_TYPES = new Set(['magnet', 'text', 'textCut', 'connector', 'hole']);
 
 /** Parts that make an old project unusable here: blocks the user placed by hand. */
 export function bareParts(parts: Part[]): Part[] {
-  return parts.filter((p) => REMOVED_TYPES.has(p.type) && !p.wiz && !OPTION_TYPES.has(p.type));
+  return parts.filter((p) => isBlock(p.type) && !p.wiz && !OPTION_TYPES.has(p.type));
 }
 
 /** The „Części techniczne” tab: ready-made technical parts in seven groups. */
@@ -49,5 +45,5 @@ export function printable(parts: Part[]): Part[] {
 /** The part a printed body is known by (the box, not its magnet pockets or labels). */
 export function mainOf(parts: Part[], body: number): Part | undefined {
   const members = parts.filter((p) => p.body === body);
-  return members.find((p) => !p.hole && !REMOVED_TYPES.has(p.type)) ?? members.find((p) => !p.hole) ?? members[0];
+  return members.find((p) => !p.hole && !isBlock(p.type)) ?? members.find((p) => !p.hole) ?? members[0];
 }

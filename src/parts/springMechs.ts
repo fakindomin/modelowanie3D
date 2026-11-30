@@ -299,6 +299,8 @@ const luzParam = (def = 0.3) => ({ key: 'luz', label: 'Luz', type: 'number' as c
 export const SPRING_MECH_DEFS: PartDef[] = [
   {
     type: 'pushButton',
+    ops: 'joint',
+    keepPose: true,
     label: 'Przycisk ze sprężyną',
     category: 'ready',
     hole: false,
@@ -316,6 +318,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
   },
   {
     type: 'clicker',
+    ops: 'joint',
+    keepPose: true,
     label: 'Clicker (klikająca blaszka)',
     category: 'ready',
     hole: false,
@@ -331,6 +335,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
   },
   {
     type: 'pushPush',
+    ops: 'joint',
+    keepPose: true,
     label: 'Mechanizm długopisowy (naciśnij-naciśnij)',
     category: 'ready',
     hole: false,
@@ -345,6 +351,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
   },
   {
     type: 'detentKnob',
+    ops: 'joint',
+    keepPose: true,
     label: 'Pokrętło z zapadkami',
     category: 'ready',
     hole: false,
@@ -360,6 +368,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
   },
   {
     type: 'springLatch',
+    ops: 'joint',
+    keepPose: true,
     label: 'Zasuwka sprężynowa',
     category: 'ready',
     hole: false,
@@ -376,6 +386,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
   },
   {
     type: 'clampClip',
+    ops: 'joint',
+    keepPose: true,
     label: 'Klamerka (zacisk sprężysty)',
     category: 'ready',
     hole: false,
@@ -392,6 +404,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
   },
   {
     type: 'springHinge',
+    ops: 'joint',
+    keepPose: true,
     label: 'Klapka samozamykająca',
     category: 'ready',
     hole: false,

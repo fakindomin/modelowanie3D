@@ -1,4 +1,5 @@
 import type { Part } from '../types';
+import type { OpGroup } from '../parts/def';
 import { DEFS } from '../catalog';
 
 /** The right panel's operations, always listed in this order. */
@@ -10,34 +11,11 @@ export interface OpOff {
   use?: string;
 }
 
-type Group = 'container' | 'plate' | 'profile' | 'tubeProfile' | 'basic' | 'sketch' | 'text' | 'thread' | 'gear' | 'rack' | 'joint' | 'fitting' | 'coupling' | 'pipe' | 'figurine' | 'mesh';
-
-const GROUPS: Record<string, Group> = {
-  box: 'container', lid: 'container', drawer: 'container', cabinet: 'container',
-  plate: 'plate', perfPlate: 'plate', slab: 'plate',
-  flat: 'profile', angle: 'profile', channel: 'profile', tee: 'profile',
-  tube: 'tubeProfile', rhs: 'tubeProfile', rod: 'tubeProfile',
-  cube: 'basic', cylinder: 'basic', cone: 'basic', sphere: 'basic', wedge: 'basic',
-  sketch: 'sketch', sketchRev: 'sketch',
-  text: 'text',
-  bolt: 'thread', threadNut: 'thread', nut: 'thread', screw: 'thread', insert: 'thread', threadTest: 'thread',
-  gear: 'gear', ringGear: 'gear', bevelGear: 'gear', worm: 'gear', wormWheel: 'gear', planetary: 'gear', gt2Pulley: 'gear',
-  rack: 'rack',
-  springFlat: 'joint', springCoil: 'joint', springTorsion: 'joint', springSpiral: 'joint', springPocket: 'joint',
-  pushButton: 'joint', clicker: 'joint', pushPush: 'joint', detentKnob: 'joint', springLatch: 'joint', clampClip: 'joint', springHinge: 'joint',
-  hinge: 'joint', hingePip: 'joint', boxHinge: 'joint', snapFit: 'joint', dovetail: 'joint', peg: 'joint', pegSquare: 'joint',
-  gland: 'fitting', hoseBarb: 'fitting', cableClamp: 'fitting', oring: 'fitting', gasket: 'fitting', oringPart: 'fitting',
-  pipeFitting: 'coupling', profileFitting: 'coupling', springClip: 'coupling', pipeEnd: 'tubeProfile',
-  pipeClamp: 'pipe', pipeClip: 'pipe', pipeSaddle: 'pipe',
-  figurine: 'figurine',
-  mesh: 'mesh',
-};
-
 const THREAD_USE = 'Rozmiar i kierunek gwintu (prawy / lewy) w Wymiarach.';
 const GEAR_USE = 'Moduł, liczba zębów, kierunek skosu i wypełnienie w Wymiarach.';
 
 /** Greyed-out operations per group (anything not listed is active). */
-const OFF: Partial<Record<Group, Partial<Record<Op, OpOff>>>> = {
+const OFF: Partial<Record<OpGroup, Partial<Record<Op, OpOff>>>> = {
   container: {
     bend: { why: 'Pudełka się nie gnie, ścianki by się pofałdowały.', use: 'Zegnij płytę albo płaskownik.' },
     shell: { why: 'Pudełko jest już puste w środku.', use: 'Grubość ścianki i dna w Wymiarach.' },
@@ -129,36 +107,17 @@ const OFF: Partial<Record<Group, Partial<Record<Op, OpOff>>>> = {
   },
 };
 
-/**
- * Ready models („Projekty”, category useful) have a fixed shape, so an option is shown only where it fits:
- * magnets where a flat, thick enough face meets a steel surface or a lid (organizers, wall racks, boxes),
- * the lattice on flat panels and racks, and texture everywhere except where it would spoil a fit or a function.
- */
-const USEFUL_MAGNETS = new Set([
-  'pudelko', 'linkBin', 'stackBin', 'spiceRack', 'cosmeticOrganizer', 'screwTray', 'batteryTray', 'nozzleOrganizer', 'penCup', 'brushStand',
-  'capsuleRack', 'soapDish', 'wallHook', 'hookRail', 'toolRail', 'bitHolder', 'keyShelf', 'leashHook', 'remoteHolder', 'tapeHolder',
-  'paperTowelHolder', 'ventGrille',
-]);
-const USEFUL_INFILL = new Set([
-  'hookRail', 'toolRail', 'keyShelf', 'cornerShelf', 'slotRack', 'spiceRack', 'trivet', 'vesaMount', 'headphoneStand', 'toolStand',
-  'powerStripMount', 'cosmeticOrganizer', 'linkBin', 'phoneStand',
-]);
-const USEFUL_NO_TEXTURE = new Set([
-  'wrench', 'drillGuide', 'clearanceTest', 'clampSquare', 'zipTie', 'flexiSnake', 'linearSlide', 'die', 'stamp', 'namePuzzle', 'marbleMaze',
-  'thumbKnob', 'filamentGuide', 'spoolClip', 'reducer', 'standoff', 'profileCap', 'hoseTee', 'filmClip', 'meshClip', 'plantClip', 'bagClip',
-  'cableLatch', 'cableClip', 'deskEdgeClip', 'baseboardClip', 'deskGrommet', 'cableSleeve', 'drainStrainer', 'whistle', 'seeder',
-  'bottleDripper', 'treatBall', 'magnetCatch',
-]);
+/** Ready models („Projekty”, category useful) have a fixed shape, so an option is shown only where it fits (PartDef.options). */
 const USEFUL_OFF: Record<'magnets' | 'infill' | 'texture', OpOff> = {
   magnets: { why: 'Ten model nie ma płaskiej, dość grubej ścianki na gniazdo magnesu.' },
   infill: { why: 'Ten model jest za mały albo za cienki na ażur.' },
   texture: { why: 'Faktura zepsułaby pasowanie albo działanie tego modelu.' },
 };
 
-function usefulOff(type: string, op: Op): OpOff | null {
-  if (op === 'magnets' && !USEFUL_MAGNETS.has(type)) return USEFUL_OFF.magnets;
-  if (op === 'infill' && !USEFUL_INFILL.has(type)) return USEFUL_OFF.infill;
-  if (op === 'texture' && USEFUL_NO_TEXTURE.has(type)) return USEFUL_OFF.texture;
+function usefulOff(o: { magnets?: boolean; infill?: boolean; texture?: boolean } | undefined, op: Op): OpOff | null {
+  if (op === 'magnets' && !o?.magnets) return USEFUL_OFF.magnets;
+  if (op === 'infill' && !o?.infill) return USEFUL_OFF.infill;
+  if (op === 'texture' && o?.texture === false) return USEFUL_OFF.texture;
   return null;
 }
 
@@ -168,7 +127,8 @@ const HOLE_OFF: OpOff = { why: 'To otwór: operacja działa na pełną bryłę.'
 export function opOff(part: Part, op: Op): OpOff | null {
   if (part.hole) return op === 'pattern' ? null : HOLE_OFF;
   if (op === 'pattern' && part.rigid) return { why: 'To część zestawu: kopia samej części rozbiłaby zestaw.', use: 'Dodaj drugi zestaw z menu.' };
-  const g = GROUPS[part.type];
-  if (!g && DEFS[part.type]?.category === 'useful') return usefulOff(part.type, op);
+  const def = DEFS[part.type];
+  const g = def?.ops;
+  if (!g && def?.category === 'useful') return usefulOff(def.options, op);
   return (g && OFF[g]?.[op]) || null;
 }

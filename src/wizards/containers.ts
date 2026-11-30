@@ -108,6 +108,7 @@ function organizer(v: WizValues): Plan {
 
 export const ORGANIZER_WIZARD: Wizard = {
   id: 'organizer',
+  tags: 'organizer szuflada przegródki wkład sztućce',
   label: 'Organizer do szuflady',
   desc: 'Wkład z przegródkami albo osobne pojemniki na wymiar szuflady, dzielony na części mieszczące się na stole.',
   defaults: { dW: 300, dD: 400, dH: 60, luz: 1, mode: 'one', nx: 3, ny: 4, wall: 1.6, rad: 3, tex: 'none', texOn: 'front', notch: true, text: '', textMode: 'cut', printer: 'p1s' },
@@ -297,6 +298,7 @@ function boxPlan(v: WizValues): Plan {
 
 export const BOX_WIZARD: Wizard = {
   id: 'box',
+  tags: 'pudełko pojemnik pokrywka szkatułka',
   label: 'Pudełko z pokrywką',
   desc: 'Pudełko z przegródkami i pokrywką: wciskaną, na zawiasie, wsuwaną, na magnesy albo zakręcaną.',
   defaults: { shape: 'rect', W: 100, D: 70, H: 45, wall: 2, close: 'hinge', ends: 'bottom', mag: '6x3', nx: 1, ny: 1, nr: 0, rad: 4, tex: 'none', texOn: 'front', knob: 'tab', text: '', textOn: 'front', textMode: 'cut', printer: 'p1s' },
@@ -446,6 +448,7 @@ function cabinetPlan(v: WizValues): Plan {
 
 export const CABINET_WIZARD: Wizard = {
   id: 'cabinet',
+  tags: 'szafka szuflady komoda',
   label: 'Szafka z szufladami',
   desc: 'Szafka z otworami i dopasowanymi szufladami: uchwyty, przegródki, zatrzask na magnes, napisy na frontach.',
   defaults: { cols: 2, rows: 3, w: 60, h: 30, D: 85, T: 2, catch: 'none', handle: 'notch', nx: 1, ny: 1, rad: 0, tex: 'none', text: '', textMode: 'cut', printer: 'p1s' },

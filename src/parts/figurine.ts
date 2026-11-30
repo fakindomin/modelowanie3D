@@ -188,6 +188,7 @@ export function fitHeight(p: Params, target: number): { params: Params; height: 
 
 export const FIGURINE_DEF: PartDef = {
   type: 'figurine',
+  ops: 'figurine',
   label: 'Figurka',
   category: 'figurines',
   hole: false,

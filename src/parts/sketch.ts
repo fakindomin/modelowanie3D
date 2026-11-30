@@ -64,6 +64,8 @@ const outline = (pts: Pt[]) => M().CrossSection.ofPolygons([pts], 'NonZero');
 export const SKETCH_DEFS: PartDef[] = [
   {
     type: 'sketch',
+    block: true,
+    ops: 'sketch',
     label: 'Własny kształt (obrys)',
     category: 'basic',
     hole: false,
@@ -86,6 +88,8 @@ export const SKETCH_DEFS: PartDef[] = [
   },
   {
     type: 'sketchRev',
+    block: true,
+    ops: 'sketch',
     label: 'Kształt obrotowy (profil)',
     category: 'basic',
     hole: false,

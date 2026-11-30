@@ -176,6 +176,8 @@ const customP: ParamDef = n('P', 'Skok', 1.5, 0.5, 8, 0.05, { show: custom });
 export const THREAD_DEFS: PartDef[] = [
   {
     type: 'threadHole',
+    block: true,
+    keepPose: true,
     label: 'Otwór z gwintem',
     category: 'threads',
     hole: true,
@@ -193,6 +195,8 @@ export const THREAD_DEFS: PartDef[] = [
   },
   {
     type: 'bolt',
+    ops: 'thread',
+    keepPose: true,
     label: 'Śruba / pręt gwintowany',
     category: 'threads',
     hole: false,
@@ -225,6 +229,8 @@ export const THREAD_DEFS: PartDef[] = [
   },
   {
     type: 'threadNut',
+    ops: 'thread',
+    keepPose: true,
     label: 'Nakrętka',
     category: 'threads',
     hole: false,
@@ -250,6 +256,9 @@ export const THREAD_DEFS: PartDef[] = [
   },
   {
     type: 'threadTest',
+    ops: 'thread',
+    keepPose: true,
+    tags: 'gwint śruba nakrętka test',
     label: 'Próbka gwintu',
     category: 'threads',
     hole: false,
@@ -276,6 +285,7 @@ export const THREAD_DEFS: PartDef[] = [
   },
   {
     type: 'pilot',
+    block: true,
     label: 'Otwór pod wkręcenie',
     category: 'threads',
     hole: true,

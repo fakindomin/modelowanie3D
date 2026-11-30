@@ -112,6 +112,7 @@ function sparePlan(v: WizValues): Plan {
 
 export const SPARE_WIZARD: Wizard = {
   id: 'spare',
+  tags: 'część zamienna pomiar suwmiarka naprawa',
   label: 'Część z pomiaru',
   desc: 'Część zamienna z wymiarów suwmiarki, krok po kroku: tuleja, podkładka, nasadka na nogę, gałka na oś albo kółko. Pasowanie i próbka do przymiarki.',
   defaults: { kind: 'legCap', OD: 20, ID: 8, L: 15, flD: 0, flT: 2, T: 2, shape: 'round', A: 22, P: 15, B: 3, d: 6, flat: 0, depth: 10, D: 30, H: 18, W: 12, ax: 6, fit: 'normal', test: true, printer: 'p1s' },

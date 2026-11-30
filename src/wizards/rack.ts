@@ -90,6 +90,7 @@ function rackPlan(v: WizValues): Plan {
 
 export const RACK_WIZARD: Wizard = {
   id: 'rack',
+  tags: 'regał półki płyty meble',
   label: 'Regał modułowy',
   desc: 'Regał z kupnych płyt łączonych drukowanymi złączkami: narożniki, trójniki i krzyżaki. Liczba półek i przegród, rozbudowa w górę i w bok, lista cięcia płyt.',
   defaults: { t: 18, D: 300, cols: 3, rows: 3, W: 350, H: 330, L: 30, holes: true, printer: 'p1s' },

@@ -123,6 +123,7 @@ function profilePlan(v: WizValues): Plan {
 
 export const PROFILE_FRAME_WIZARD: Wizard = {
   id: 'profileFrame',
+  tags: 'rama profile listwy stelaż konstrukcja',
   label: 'Rama z profili',
   desc: 'Rama z kupnych profili kwadratowych albo listew, łączona drukowanymi narożnikami z czopem lub nasuwką. Poziomy, półki, blat i lista cięcia.',
   defaults: { tpl: 'shelf', W: 80, D: 30, H: 120, rings: 2, shelves: true, top: true, stock: 'sq20', screws: true, printer: 'p1s' },

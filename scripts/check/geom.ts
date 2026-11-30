@@ -13,6 +13,9 @@ import { initManifold } from '../../src/geom/manifold';
 import { DEFS, paramsOf, defaultParams } from '../../src/catalog';
 import { groupFields } from '../../src/ui/paramGroups';
 import { WIZARDS } from '../../src/wizards';
+import { opOff } from '../../src/ui/ops';
+import { keepsPose } from '../../src/geom/orient';
+import { PROJECT_ITEMS } from '../../src/projects';
 
 const BASE = new URL('./geom-base.json', import.meta.url).pathname;
 const r = (v: number) => (Number.isFinite(v) ? Math.round(v * 1000) / 1000 : String(v));
@@ -116,6 +119,16 @@ function collect(types: string[], wiz: boolean) {
       }),
     );
     out[`part:${type}`] = rec;
+  }
+  if (wiz) {
+    // What the definitions say about a model beyond its shape: options shown, print pose kept, search words.
+    const OPS = ['magnets', 'bend', 'shell', 'infill', 'xform', 'split', 'pattern', 'edges', 'texture'] as const;
+    for (const type of Object.keys(DEFS)) {
+      const part: any = { type, hole: false, params: {} };
+      out[`meta:${type}`] = { ops: OPS.map((o) => opOff(part, o)?.why ?? null), keep: keepsPose([{ type }]) };
+    }
+    out['meta:items'] = PROJECT_ITEMS.map((i) => [i.label, i.words ?? '']);
+    out['meta:wizards'] = Object.keys(WIZARDS).map((id) => [id, WIZARDS[id].tags ?? '']);
   }
   if (wiz)
     for (const [id, w] of Object.entries(WIZARDS)) {

@@ -7,7 +7,7 @@ import { groupBody, isLocked, useStore } from '../store';
 import { built, partMatrix, segments } from '../geom/parts';
 import { motionPose, motionsOf, rigOf, shownOf, useMotion } from '../ui/motion';
 import type { Part, Vec3 } from '../types';
-import { REMOVED_TYPES, mainOf } from '../simple';
+import { isBlock, mainOf } from '../simple';
 import { DEG } from '../lib/math';
 import { fmt } from '../lib/format';
 
@@ -134,7 +134,7 @@ export function DimHandles() {
     // A moving element (a drawer, a lid) shows its own sizes, which travel with it.
     const own = parts.find((p) => p.id === x);
     if (own && !own.hole && motionsOf(own).some((m) => m.world || m.pieces.includes(String(own.params.piece ?? '')))) return x;
-    const gb = groupBody(x) ?? parts.find((p) => p.id === x && (p.hole || REMOVED_TYPES.has(p.type)) && !p.wiz)?.body ?? null;
+    const gb = groupBody(x) ?? parts.find((p) => p.id === x && (p.hole || isBlock(p.type)) && !p.wiz)?.body ?? null;
     return gb !== null ? (mainOf(parts, gb)?.id ?? null) : x;
   };
   // A model with moving elements and named places (the accessory box): the pointer only outlines, sizes show on a click.

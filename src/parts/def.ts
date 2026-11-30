@@ -27,6 +27,9 @@ export type ParamDef =
 
 export type Category = 'ready' | 'profile' | 'basic' | 'joints' | 'threads' | 'hinges' | 'fittings' | 'connectors' | 'gears' | 'springs' | 'couplings' | 'figurines' | 'useful';
 
+/** Family of a technical part for the right panel's options: which ones are hidden and why (ui/ops.ts). */
+export type OpGroup = 'container' | 'plate' | 'profile' | 'tubeProfile' | 'basic' | 'sketch' | 'text' | 'thread' | 'gear' | 'rack' | 'joint' | 'fitting' | 'coupling' | 'pipe' | 'figurine' | 'mesh';
+
 /** One printed piece of a multi-piece fitting (hinge leaf, gland nut…). */
 export interface PieceDef {
   value: string;
@@ -108,6 +111,16 @@ export interface PartDef {
   endMarks?: (p: Params, bb: THREE.Box3) => { l: string; at: Vec3 }[];
   /** Moving elements, previewed with the bar under the model. */
   motions?: (p: Params) => Motion[];
+  /** Bare building block or feature (solid, hole, peg…) the user can no longer add by hand: only inside wizards and options of ready models. */
+  block?: boolean;
+  /** Technical part: its family of hidden options (ui/ops.ts). */
+  ops?: OpGroup;
+  /** Ready model (Projekty): options it offers. Magnets and lattice only where true; texture unless false. */
+  options?: { magnets?: boolean; infill?: boolean; texture?: boolean };
+  /** The pose as built is part of the design (threads print standing, print-in-place mechanisms): never turned for print. */
+  keepPose?: boolean;
+  /** Search words of a ready model besides its name: other names, what it holds, where it goes. */
+  tags?: string;
   /** Named places of each piece (in the piece's built frame), for hover names and clicks. */
   zones?: (p: Params) => Zone[];
 }

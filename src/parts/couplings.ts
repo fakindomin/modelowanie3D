@@ -686,6 +686,8 @@ const pinParams: ParamDef[] = [
 export const COUPLING_DEFS: PartDef[] = [
   {
     type: 'pipeFitting',
+    ops: 'coupling',
+    keepPose: true,
     label: 'Łącznik rur',
     category: 'couplings',
     hole: false,
@@ -716,6 +718,8 @@ export const COUPLING_DEFS: PartDef[] = [
   },
   {
     type: 'profileFitting',
+    ops: 'coupling',
+    keepPose: true,
     label: 'Łącznik profili',
     category: 'couplings',
     hole: false,
@@ -750,6 +754,8 @@ export const COUPLING_DEFS: PartDef[] = [
   },
   {
     type: 'pipeEnd',
+    ops: 'tubeProfile',
+    keepPose: true,
     label: 'Rura',
     category: 'profile',
     hole: false,
@@ -784,6 +790,8 @@ export const COUPLING_DEFS: PartDef[] = [
   },
   {
     type: 'springClip',
+    ops: 'coupling',
+    keepPose: true,
     label: 'Zatrzask sprężynowy U',
     category: 'couplings',
     hole: false,

@@ -132,6 +132,7 @@ const boardTiles = Object.entries(BOARDS).map(([k, b]) => ({ value: k, label: b.
 
 export const CASE_WIZARD: Wizard = {
   id: 'case',
+  tags: 'obudowa raspberry pi arduino płytka elektronika',
   label: 'Obudowa płytki',
   desc: 'Raspberry Pi, Pico albo Arduino Uno: słupki pod wkręty, otwory na gniazda, wentylacja, mocowanie i pokrywka.',
   defaults: { board: 'pi4', ...Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`port${i}`, true])), sd: true, vent: 'hex', mount: 'none', btn: false, led: false, tex: 'none', texOn: 'back', text: '', printer: 'p1s' },
@@ -309,6 +310,7 @@ function panelPlan(v: WizValues): Plan {
 
 export const PANEL_WIZARD: Wizard = {
   id: 'panel',
+  tags: 'panel przyciski pokrętła wyświetlacz elektronika',
   label: 'Panel sterowania',
   desc: 'Pudełko z płytą na przyciski, pokrętła, diody i wyświetlacz, gniazda z tyłu, gałki do druku.',
   defaults: { W: 160, D: 120, H: 40, rad: 4, display: 'oled', pots: 2, b16: 0, b12: 3, leds: 3, knobs: 1, dc: true, usbc: false, rocker: true, tex: 'none', text: '', printer: 'p1s' },
@@ -470,6 +472,7 @@ function junctionPlan(v: WizValues): Plan {
 
 export const JUNCTION_WIZARD: Wizard = {
   id: 'junction',
+  tags: 'puszka elektryczna dławik hermetyczna',
   label: 'Puszka z dławikami',
   desc: 'Szczelna puszka z przykręcaną pokrywką, uszczelką z TPU i dławikami kablowymi na wybranych ściankach.',
   defaults: { W: 120, D: 80, H: 60, wall: 2.5, rad: 4, cable: 6, gFront: 0, gBack: 0, gLeft: 1, gRight: 1, gasket: true, mount: 'holes', text: '', printer: 'p1s' },

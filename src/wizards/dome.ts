@@ -145,6 +145,7 @@ function domePlan(v: WizValues): Plan {
 
 export const DOME_WIZARD: Wizard = {
   id: 'dome',
+  tags: 'kopuła namiot szklarnia geodezyjna',
   label: 'Kopuła geodezyjna',
   desc: 'Drukowane węzły i pręty z kołków, rurek albo z drukarki. Rozmiar i częstotliwość podziału.',
   defaults: { tpl: 'kids', D: 1500, freq: 2, height: 'half', strut: 'pvc16', printer: 'p1s' },
