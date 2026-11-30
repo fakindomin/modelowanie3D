@@ -7,7 +7,7 @@ import { PROJECT_ITEMS, USE_CATS, type ProjectItem } from '../projects';
 import { loadBed, useStore } from '../store';
 import { export3MF } from '../export';
 import type { BodyResult } from '../geom/parts';
-import { printBodies, useProjectActions } from '../App';
+import { printBodies, useProjectActions } from './projectActions';
 import { KEYS, readJSON, writeJSON } from '../lib/storage';
 
 /**

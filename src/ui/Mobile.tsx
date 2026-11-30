@@ -1,28 +1,16 @@
 import { LoadingSpinner, MotionBar } from './MotionBar';
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { LogoMark, StateIcon, ToolIcon, type ToolIconId, WizardIcon } from './KindIcons';
 import { Viewport } from '../scene/Viewport';
 import { Library, PrinterPicker, Properties } from './Panels';
 import { MeasurePanel } from './MeasurePanel';
 import { WizardDialog } from './WizardDialog';
 import { Manual } from './Manual';
-import { CornerSuggest, useProjectActions } from '../App';
+import { CornerSuggest } from './CornerSuggest';
+import { useProjectActions } from './projectActions';
 import { mainOf } from '../simple';
 import { groupBody, useStore } from '../store';
 import type { Tab } from '../types';
-
-/** Phones, and tablets held upright: the scene fills the screen and the panels slide up from the bottom. */
-const PHONE = '(max-width: 760px), (pointer: coarse) and (orientation: portrait) and (max-width: 1100px)';
-
-const query = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(PHONE) : null;
-const subscribe = (cb: () => void) => {
-  query?.addEventListener('change', cb);
-  return () => query?.removeEventListener('change', cb);
-};
-
-export function useMobile() {
-  return useSyncExternalStore(subscribe, () => !!query?.matches);
-}
 
 type Sheet = 'add' | 'list' | 'props';
 type Size = 'closed' | 'half' | 'full';

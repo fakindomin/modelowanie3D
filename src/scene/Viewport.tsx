@@ -16,7 +16,7 @@ import { distance, featureAt, type Feature } from './measure';
 import { slopeFace } from '../geom/texture';
 import { SketchHandles } from './SketchHandles';
 import { DimHandles } from './DimHandles';
-import { useMobile } from '../ui/Mobile';
+import { useMobile } from '../ui/useMobile';
 import { DEG } from '../lib/math';
 import { PRINTERS } from '../printers';
 
