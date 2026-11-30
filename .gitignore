@@ -6,3 +6,5 @@ dist-lite
 .tmpt/
 dist-stamp/
 dist-pudelko/
+scripts/check/mshim.ts
+scripts/check/*.mjs
