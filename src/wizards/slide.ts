@@ -1,6 +1,6 @@
 import { railSizes } from '../parts/useful4';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -86,9 +86,9 @@ export const SLIDE_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'prowadnica',
       fields: () => [
-        { kind: 'slider', key: 'stroke', label: 'Skok', min: 50, max: 1000, step: 10, unit: 'mm' },
-        { kind: 'slider', key: 'S', label: 'Rozstaw prętów', min: 30, max: 200, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'Lc', label: 'Długość wózka', min: 30, max: 200, step: 1, unit: 'mm' },
+        slider('stroke', 'Skok', 50, 1000, 10, 'mm'),
+        slider('S', 'Rozstaw prętów', 30, 200, 1, 'mm'),
+        slider('Lc', 'Długość wózka', 30, 200, 1, 'mm'),
       ],
     },
     { title: 'Drukarka', desc: 'Sprawdzam, czy wózek i podpory mieszczą się na stole.', focus: [], focusLabel: 'wielkość', fields: () => [printerField] },

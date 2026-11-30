@@ -1,7 +1,7 @@
 import type { Params } from '../catalog';
 import { worldBox } from '../geom/parts';
 import type { Texture, TextureFace, Vec3, WizValues } from '../types';
-import { addLabel, bedOf, mm, printerField, r1, texField, texture, tiles } from './common';
+import { addLabel, bedOf, mm, printerField, r1, texField, texture, tiles, slider, toggle } from './common';
 import { phoneStandProfile } from '../parts/useful4';
 import { host } from './host';
 import { rawPlan } from './raw';
@@ -92,9 +92,9 @@ export const POT_WIZARD: Wizard = {
       focusLabel: 'doniczka',
       fields: (v) => [
         tiles('shape', [{ value: 'round', label: 'Okrągła' }, { value: 'hex', label: 'Sześciokątna' }, { value: 'rect', label: 'Prostokątna', desc: 'np. skrzynka' }], undefined, 3),
-        { kind: 'slider', key: 'W', label: v.shape === 'rect' ? 'Szerokość' : 'Średnica', min: 50, max: 250, step: 1, unit: 'mm' },
-        ...(v.shape === 'rect' ? [{ kind: 'slider' as const, key: 'D', label: 'Głębokość', min: 40, max: 250, step: 1, unit: 'mm' }] : []),
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 40, max: 250, step: 1, unit: 'mm' },
+        slider('W', v.shape === 'rect' ? 'Szerokość' : 'Średnica', 50, 250, 1, 'mm'),
+        ...(v.shape === 'rect' ? [slider('D', 'Głębokość', 40, 250, 1, 'mm')] : []),
+        slider('H', 'Wysokość', 40, 250, 1, 'mm'),
         tiles('wall', [{ value: 1.6, label: '1,6 mm' }, { value: 2, label: '2 mm' }, { value: 3, label: '3 mm' }], 'Ścianka', 3),
       ],
     },
@@ -105,8 +105,8 @@ export const POT_WIZARD: Wizard = {
       focusLabel: 'dno',
       fields: () => [
         tiles('holes', [{ value: 0, label: 'Bez' }, { value: 1, label: '1' }, { value: 3, label: '3' }, { value: 5, label: '5' }], 'Otwory odpływowe', 4),
-        { kind: 'toggle', key: 'feet', label: 'Nóżki 4 mm', desc: 'Doniczka nie stoi w wodzie.' },
-        { kind: 'toggle', key: 'saucer', label: 'Podstawka', desc: '6 mm szersza z każdej strony, 18 mm wysoka.' },
+        toggle('feet', 'Nóżki 4 mm', 'Doniczka nie stoi w wodzie.'),
+        toggle('saucer', 'Podstawka', '6 mm szersza z każdej strony, 18 mm wysoka.'),
       ],
     },
     {
@@ -172,8 +172,8 @@ export const STAND_WIZARD: Wizard = {
       focusLabel: 'stojak',
       fields: () => [
         tiles('device', Object.entries(DEVICES).map(([k, d]) => ({ value: k, label: d.label })), undefined, 3),
-        { kind: 'slider', key: 'W', label: 'Szerokość stojaka', min: 40, max: 250, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 't', label: 'Grubość urządzenia z etui', min: 6, max: 40, step: 0.5, unit: 'mm' },
+        slider('W', 'Szerokość stojaka', 40, 250, 1, 'mm'),
+        slider('t', 'Grubość urządzenia z etui', 6, 40, 0.5, 'mm'),
       ],
     },
     {
@@ -182,9 +182,9 @@ export const STAND_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'oparcie',
       fields: () => [
-        { kind: 'slider', key: 'angle', label: 'Kąt', min: 45, max: 85, step: 1, unit: '°' },
-        { kind: 'slider', key: 'L', label: 'Wysokość oparcia', min: 40, max: 220, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'lip', label: 'Wysokość rantu', min: 3, max: 25, step: 1, unit: 'mm' },
+        slider('angle', 'Kąt', 45, 85, 1, '°'),
+        slider('L', 'Wysokość oparcia', 40, 220, 1, 'mm'),
+        slider('lip', 'Wysokość rantu', 3, 25, 1, 'mm'),
         tiles('T', [{ value: 4, label: '4 mm' }, { value: 5, label: '5 mm' }, { value: 7, label: '7 mm' }], 'Grubość', 3),
       ],
     },
@@ -194,7 +194,7 @@ export const STAND_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'rant',
       fields: () => [
-        { kind: 'toggle', key: 'slot', label: 'Wycięcie na kabel', desc: 'Ładujesz urządzenie, gdy stoi.' },
+        toggle('slot', 'Wycięcie na kabel', 'Ładujesz urządzenie, gdy stoi.'),
         { kind: 'text', key: 'text', label: 'Napis z przodu', placeholder: 'np. imię', max: 16 },
       ],
     },

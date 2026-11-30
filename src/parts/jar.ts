@@ -1,7 +1,7 @@
 import type { Manifold } from 'manifold-3d';
 import type { ParamDef, Params } from './def';
 import { FITS, externalThread, internalThreadCut, threadGap, type ThreadSpec } from './threads';
-import { cyl, knurled, num, select } from './util';
+import { cyl, knurled, num, select, n } from './util';
 
 /**
  * Round box with a screw-on cap (like a jar). The top of the box wall is a threaded neck, set in
@@ -37,8 +37,8 @@ export function gasketDims(p: Params) {
 
 export const jarParams = (shown: (p: Params) => boolean): ParamDef[] => [
   { key: 'screw', label: 'Gwint pod zakręcaną pokrywkę', type: 'bool', def: false, show: (p) => p.shape === 'round' && shown(p), hint: 'Górna część ścianki staje się gwintowaną szyjką, a pokrywka jest zakręcana (z uszczelką).' },
-  { key: 'P', label: 'Skok gwintu', type: 'number', def: 3, min: 1.5, max: 6, step: 0.5, unit: 'mm', show: (p) => isJar(p) && shown(p), hint: '3 mm zakręca się szybko i dobrze się drukuje. Mniejszy skok trzyma mocniej, ale wymaga dokładniejszego druku.' },
-  { key: 'threadL', label: 'Długość gwintu', type: 'number', def: 8, min: 4, max: 40, step: 0.5, unit: 'mm', show: (p) => isJar(p) && shown(p) },
+  n('P', 'Skok gwintu', 3, 1.5, 6, 0.5, { show: (p) => isJar(p) && shown(p), hint: '3 mm zakręca się szybko i dobrze się drukuje. Mniejszy skok trzyma mocniej, ale wymaga dokładniejszego druku.' }),
+  n('threadL', 'Długość gwintu', 8, 4, 40, 0.5, { show: (p) => isJar(p) && shown(p) }),
   {
     ...select('ends', 'Dno', 'bottom', [
       ['bottom', 'Z dnem'],

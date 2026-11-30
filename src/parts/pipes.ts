@@ -1,7 +1,7 @@
 import type { Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { block, clearance, cyl, num } from './util';
+import { block, clearance, cyl, num, n } from './util';
 
 /** Ring lying along Y (pipe direction), centred on the origin. */
 function ringY(r: number, R: number, w: number): Manifold {
@@ -15,10 +15,10 @@ function ears(x0: number, ear: number, w: number, t: number, d: number): Manifol
   return m;
 }
 
-const PIPE: ParamDef = { key: 'Dp', label: 'Średnica rury', type: 'number', def: 20, min: 3, max: 400, step: 0.5, unit: 'mm', hint: 'Zmierz rurę suwmiarką.' };
+const PIPE = n('Dp', 'Średnica rury', 20, 3, 400, 0.5, { hint: 'Zmierz rurę suwmiarką.' });
 const WIDTH: ParamDef = { key: 'w', label: 'Szerokość', type: 'number', def: 15, min: 3, max: 200, unit: 'mm' };
-const WALL: ParamDef = { key: 't', label: 'Grubość', type: 'number', def: 3, min: 1, max: 20, step: 0.2, unit: 'mm' };
-const SCREW: ParamDef = { key: 'd', label: 'Otwór na wkręt', type: 'number', def: 4.5, min: 0, max: 20, step: 0.1, unit: 'mm', hint: '0 = bez otworów.' };
+const WALL = n('t', 'Grubość', 3, 1, 20, 0.2);
+const SCREW = n('d', 'Otwór na wkręt', 4.5, 0, 20, 0.1, { hint: '0 = bez otworów.' });
 
 const earSize = (p: Params) => Math.max(8, num(p, 'd') + 7);
 

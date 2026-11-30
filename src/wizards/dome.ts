@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { domeCore, geodesic, hubsOf, socketsToString } from '../parts/dome';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, slider, hint } from './common';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
 import { TO_DEG } from '../lib/math';
 import { plural } from '../lib/format';
@@ -164,11 +164,11 @@ export const DOME_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'kształt',
       fields: (v) => [
-        { kind: 'slider', key: 'D', label: 'Średnica', min: 300, max: 5000, step: 50, unit: 'mm' },
+        slider('D', 'Średnica', 300, 5000, 50, 'mm'),
         tiles('freq', [{ value: 2, label: '2V', desc: '2 długości prętów' }, { value: 3, label: '3V', desc: '3 długości' }, { value: 4, label: '4V', desc: '6 długości' }], 'Częstotliwość', 3),
         ...(Number(v.freq) === 3
           ? [tiles('height', [{ value: 'low', label: HEIGHTS.low.label, desc: 'płaska' }, { value: 'high', label: HEIGHTS.high.label, desc: 'wyższe ściany' }], 'Wysokość', 2)]
-          : [{ kind: 'hint' as const, text: 'Przy 2V i 4V kopuła to dokładnie pół kuli, z płaskim dolnym pierścieniem.' }]),
+          : [hint('Przy 2V i 4V kopuła to dokładnie pół kuli, z płaskim dolnym pierścieniem.')]),
       ],
     },
     {

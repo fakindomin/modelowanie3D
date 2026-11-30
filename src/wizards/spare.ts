@@ -1,27 +1,25 @@
 import type { Params } from '../catalog';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, printerField, r1, tiles } from './common';
+import { bedOf, printerField, r1, tiles, slider, hint, toggle } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Field, Plan, Wizard } from './types';
 
 // ------------------------------------------------------------------------------------- spare part from caliper measurements
 
-const s = (key: string, label: string, min: number, max: number, step = 0.1): Field => ({ kind: 'slider', key, label, min, max, step, unit: 'mm' });
-const hint = (text: string): Field => ({ kind: 'hint', text });
 
 const KINDS: Record<string, { label: string; desc: string; measure: (v: WizValues) => Field[]; params: (v: WizValues) => Params; test: (v: WizValues) => Params; how: string }> = {
   sleeve: {
     label: 'Tuleja', desc: 'Dystans, tulejka ślizgowa, przedłużka',
     measure: (v) => [
       hint('1. Średnicę zewnętrzną zmierz szczękami w dwóch miejscach, obróconych o 90°. Wpisz większą.'),
-      s('OD', 'Średnica zewnętrzna', 3, 150),
+      slider('OD', 'Średnica zewnętrzna', 3, 150, 0.1),
       hint('2. Otwór zmierz szczękami wewnętrznymi (górnymi). Jeśli otworu nie masz, zmierz wałek, który ma w nim siedzieć.'),
-      s('ID', 'Średnica otworu', 1, 140),
+      slider('ID', 'Średnica otworu', 1, 140, 0.1),
       hint('3. Długość zmierz od czoła do czoła.'),
-      s('L', 'Długość', 1, 200),
-      s('flD', 'Kołnierz: średnica (0 = bez)', 0, 200),
-      ...(Number(v.flD) > 0 ? [s('flT', 'Kołnierz: grubość', 0.8, 20)] : []),
+      slider('L', 'Długość', 1, 200, 0.1),
+      slider('flD', 'Kołnierz: średnica (0 = bez)', 0, 200, 0.1),
+      ...(Number(v.flD) > 0 ? [slider('flT', 'Kołnierz: grubość', 0.8, 20, 0.1)] : []),
     ],
     params: (v) => ({ OD: v.OD, ID: v.ID, L: v.L, flD: v.flD, flT: v.flT }),
     test: (v) => ({ OD: v.OD, ID: v.ID, L: 3, flD: 0 }),
@@ -29,7 +27,7 @@ const KINDS: Record<string, { label: string; desc: string; measure: (v: WizValue
   },
   washer: {
     label: 'Podkładka', desc: 'Dystansowa, pod śrubę, do zawiasu',
-    measure: () => [hint('1. Zmierz średnicę zewnętrzną i otwór starej podkładki albo śrubę, na którą ma wejść.'), s('OD', 'Średnica zewnętrzna', 3, 150), s('ID', 'Średnica otworu', 1, 140), hint('2. Grubość zmierz w kilku miejscach: zużyta bywa cieńsza po jednej stronie.'), s('T', 'Grubość', 0.6, 20)],
+    measure: () => [hint('1. Zmierz średnicę zewnętrzną i otwór starej podkładki albo śrubę, na którą ma wejść.'), slider('OD', 'Średnica zewnętrzna', 3, 150, 0.1), slider('ID', 'Średnica otworu', 1, 140, 0.1), hint('2. Grubość zmierz w kilku miejscach: zużyta bywa cieńsza po jednej stronie.'), slider('T', 'Grubość', 0.6, 20, 0.1)],
     params: (v) => ({ OD: v.OD, ID: v.ID, T: v.T }),
     test: (v) => ({ OD: v.OD, ID: v.ID, T: Math.min(Number(v.T), 1.2) }),
     how: 'Płasko.',
@@ -39,10 +37,10 @@ const KINDS: Record<string, { label: string; desc: string; measure: (v: WizValue
     measure: () => [
       hint('1. Zmierz nogę tuż przy końcu: okrągłą w dwóch miejscach, kwadratową na każdym boku. Wpisz większy wymiar.'),
       tiles('shape', [{ value: 'round', label: 'Okrągła' }, { value: 'square', label: 'Kwadratowa' }], 'Przekrój nogi', 2),
-      s('A', 'Noga: średnica / bok', 5, 120),
+      slider('A', 'Noga: średnica / bok', 5, 120, 0.1),
       hint('2. Głębokość: ile nogi ma schować się w nasadce. Spód: im grubszy, tym dłużej posłuży.'),
-      s('P', 'Głębokość nasadki', 3, 80, 0.5),
-      s('B', 'Grubość spodu', 1, 15, 0.5),
+      slider('P', 'Głębokość nasadki', 3, 80, 0.5),
+      slider('B', 'Grubość spodu', 1, 15, 0.5),
     ],
     params: (v) => ({ shape: v.shape, A: v.A, P: v.P, B: v.B, w: 2 }),
     test: (v) => ({ shape: v.shape, A: v.A, P: 5, B: 1, w: 2 }),
@@ -52,13 +50,13 @@ const KINDS: Record<string, { label: string; desc: string; measure: (v: WizValue
     label: 'Gałka na oś', desc: 'Kuchenka, pralka, potencjometr',
     measure: (v) => [
       hint('1. Zmierz oś (trzpień), na którą wchodzi gałka.'),
-      s('d', 'Średnica osi', 2, 30),
+      slider('d', 'Średnica osi', 2, 30, 0.1),
       hint('2. Jeśli oś ma ścięcie (kształt litery D), zmierz ją w poprzek ścięcia i wpisz różnicę: średnica minus ten wymiar.'),
-      s('flat', 'Ścięcie osi (0 = okrągła)', 0, 10),
-      s('depth', 'Ile osi wchodzi w gałkę', 3, 70, 0.5),
+      slider('flat', 'Ścięcie osi (0 = okrągła)', 0, 10, 0.1),
+      slider('depth', 'Ile osi wchodzi w gałkę', 3, 70, 0.5),
       hint('3. Wielkość samej gałki: jak starej albo jak wygodnie.'),
-      s('D', 'Średnica gałki', 8, 120, 0.5),
-      s('H', 'Wysokość gałki', Math.max(5, Number(v.depth) + 2), 80, 0.5),
+      slider('D', 'Średnica gałki', 8, 120, 0.5),
+      slider('H', 'Wysokość gałki', Math.max(5, Number(v.depth) + 2), 80, 0.5),
     ],
     params: (v) => ({ d: v.d, flat: v.flat, depth: v.depth, D: v.D, H: Math.max(Number(v.H), Number(v.depth) + 2) }),
     test: (v) => ({ d: v.d, flat: v.flat, depth: 4, D: Number(v.d) + 8, H: 6 }),
@@ -66,7 +64,7 @@ const KINDS: Record<string, { label: string; desc: string; measure: (v: WizValue
   },
   wheel: {
     label: 'Kółko', desc: 'Szuflada, wózek, rolka prowadząca',
-    measure: () => [hint('1. Zmierz średnicę i szerokość starego kółka (bieżnię, nie zużyte miejsce).'), s('OD', 'Średnica kółka', 5, 200), s('W', 'Szerokość', 2, 80), hint('2. Zmierz oś albo śrubę, na której się kręci.'), s('ax', 'Średnica osi', 1, 60)],
+    measure: () => [hint('1. Zmierz średnicę i szerokość starego kółka (bieżnię, nie zużyte miejsce).'), slider('OD', 'Średnica kółka', 5, 200, 0.1), slider('W', 'Szerokość', 2, 80, 0.1), hint('2. Zmierz oś albo śrubę, na której się kręci.'), slider('ax', 'Średnica osi', 1, 60, 0.1)],
     params: (v) => ({ OD: v.OD, W: v.W, ax: v.ax }),
     test: (v) => ({ OD: Number(v.ax) + 8, W: 3, ax: v.ax }),
     how: 'Bokiem do stołu.',
@@ -141,7 +139,7 @@ export const SPARE_WIZARD: Wizard = {
       focusLabel: 'pasowanie',
       fields: () => [
         tiles('fit', Object.entries(FIT).map(([k, f]) => ({ value: k, label: f.label, desc: f.desc })), 'Pasowanie', 3),
-        { kind: 'toggle', key: 'test', label: 'Próbka do przymiarki', desc: 'Cienki plasterek tej części, drukuje się kilka minut.' },
+        toggle('test', 'Próbka do przymiarki', 'Cienki plasterek tej części, drukuje się kilka minut.'),
       ],
     },
     { title: 'Drukarka', desc: 'Sprawdzam, czy część mieści się na stole.', focus: [], focusLabel: 'wielkość', fields: () => [printerField] },

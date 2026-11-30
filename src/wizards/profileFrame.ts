@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { DEFS, type Params } from '../catalog';
 import { fittingGeo, fittingLift } from '../parts/couplings';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, slider, toggle } from './common';
 import { eulerFor, originFor } from './frame';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
 import { plural } from '../lib/format';
@@ -146,10 +146,10 @@ export const PROFILE_FRAME_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'wymiary',
       fields: () => [
-        { kind: 'slider', key: 'W', label: 'Szerokość', min: 20, max: 200, step: 1, unit: 'cm' },
-        { kind: 'slider', key: 'D', label: 'Głębokość', min: 15, max: 150, step: 1, unit: 'cm' },
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 15, max: 220, step: 1, unit: 'cm' },
-        { kind: 'slider', key: 'rings', label: 'Poziomy pośrednie', min: 0, max: 5, step: 1, unit: '' },
+        slider('W', 'Szerokość', 20, 200, 1, 'cm'),
+        slider('D', 'Głębokość', 15, 150, 1, 'cm'),
+        slider('H', 'Wysokość', 15, 220, 1, 'cm'),
+        slider('rings', 'Poziomy pośrednie', 0, 5, 1, ''),
       ],
     },
     {
@@ -159,7 +159,7 @@ export const PROFILE_FRAME_WIZARD: Wizard = {
       focusLabel: 'łączniki',
       fields: () => [
         tiles('stock', Object.entries(STOCK).map(([k, s]) => ({ value: k, label: s.label, desc: s.end === 'plug' ? 'Czop do środka' : 'Nasuwka' })), 'Profil', 3),
-        { kind: 'toggle', key: 'screws', label: 'Otwory na wkręty', desc: 'Rama nie rozjedzie się przy przesuwaniu.' },
+        toggle('screws', 'Otwory na wkręty', 'Rama nie rozjedzie się przy przesuwaniu.'),
       ],
     },
     {
@@ -168,8 +168,8 @@ export const PROFILE_FRAME_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'półki',
       fields: () => [
-        { kind: 'toggle', key: 'shelves', label: 'Półki', desc: 'Na dole i na każdym poziomie.' },
-        { kind: 'toggle', key: 'top', label: 'Blat', desc: 'Na górnej ramie.' },
+        toggle('shelves', 'Półki', 'Na dole i na każdym poziomie.'),
+        toggle('top', 'Blat', 'Na górnej ramie.'),
       ],
     },
     { title: 'Drukarka', desc: 'Łączniki są małe, mieszczą się na każdym stole.', focus: [], focusLabel: 'wielkość', fields: () => [printerField] },

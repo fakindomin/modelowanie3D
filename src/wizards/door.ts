@@ -1,6 +1,6 @@
 import { doorSizes } from '../parts/useful4';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -77,8 +77,8 @@ export const DOOR_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'drzwiczki',
       fields: () => [
-        { kind: 'slider', key: 'W', label: 'Szerokość', min: 40, max: 300, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 40, max: 300, step: 1, unit: 'mm' },
+        slider('W', 'Szerokość', 40, 300, 1, 'mm'),
+        slider('H', 'Wysokość', 40, 300, 1, 'mm'),
       ],
     },
     {

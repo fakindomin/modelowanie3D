@@ -1,9 +1,9 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
-import type { ParamDef, Params, PartDef } from './def';
-import { box, cyl, num, union, C } from './util';
+import type { Params, PartDef } from './def';
+import { box, cyl, num, union, C, adv, count, n, nv } from './util';
 import { FONT, textOutline } from './text';
-import { type P2, adv, arc, ccw, count, csHole, n, nv, onSide, screwOf, screwParams, stroke } from './useful';
+import { type P2, arc, ccw, csHole, onSide, screwOf, screwParams, stroke } from './useful';
 
 /** Bathroom and kids: third batch of everyday things, same rules as useful.ts (no supports as built). */
 
@@ -184,62 +184,49 @@ export const USEFUL3_DEFS: PartDef[] = [
   {
     type: 'cornerShelf', label: 'Półka narożna', category: 'useful', hole: false,
     description: 'Ćwierć koła do narożnika prysznica: rant z przerwami na wodę, otwory odpływowe, dwie ścianki do kafelków (wkręty albo taśma).',
-    params: [n('R', 'Promień półki', 150, 60, 250), n('lip', 'Wysokość rantu', 10, 0, 30), n('Hb', 'Wysokość ścianek', 40, 15, 100), ...screwParams],
+    params: [n('R', 'Promień półki', 150, 60, 250), n('lip', 'Wysokość rantu', 10, 0, 30), n('Hb', 'Wysokość ścianek', 40, 15, 100), ...screwParams, adv('T', 'Grubość półki', 4, 2, 10, 0.5), adv('bt', 'Grubość ścianek do muru', 3, 2, 8, 0.5)],
     build: cornerShelf,
   },
   {
     type: 'cosmeticOrganizer', label: 'Organizer na kosmetyki', category: 'useful', hole: false,
     description: 'Z tyłu okrągłe gniazda na pędzle, tusze i tubki, z przodu niższa przegroda na drobiazgi.',
-    params: [count('N', 'Liczba gniazd', 5, 1, 12), n('d', 'Średnica gniazda', 22, 8, 60, 0.5), n('binD', 'Głębokość przegrody z przodu', 40, 15, 120), n('H', 'Wysokość', 70, 30, 150)],
+    params: [count('N', 'Liczba gniazd', 5, 1, 12), n('d', 'Średnica gniazda', 22, 8, 60, 0.5), n('binD', 'Głębokość przegrody z przodu', 40, 15, 120), n('H', 'Wysokość', 70, 30, 150), adv('wall', 'Grubość ścianki', 2, 1.2, 5, 0.2), adv('floor', 'Grubość dna', 2, 1, 5, 0.2), adv('front', 'Wysokość przodu (% całości)', 55, 20, 100, 5)],
     build: cosmeticOrganizer,
   },
   {
     type: 'drainStrainer', label: 'Sitko do odpływu', category: 'useful', hole: false,
     description: 'Zatrzymuje włosy w brodziku, wannie albo zlewie: dziurkowany krążek, kołnierz wchodzący w odpływ i uszko do wyjmowania.',
-    params: [n('D', 'Średnica krążka', 70, 30, 150), n('Ds', 'Średnica odpływu', 40, 20, 120, 0.5), n('skirt', 'Głębokość kołnierza', 6, 0, 20), n('hole', 'Otworki', 2.5, 1.2, 5, 0.1)],
+    params: [n('D', 'Średnica krążka', 70, 30, 150), n('Ds', 'Średnica odpływu', 40, 20, 120, 0.5), n('skirt', 'Głębokość kołnierza', 6, 0, 20), n('hole', 'Otworki', 2.5, 1.2, 5, 0.1), adv('T', 'Grubość krążka', 1.8, 1, 4, 0.2)],
     build: drainStrainer,
   },
   {
     type: 'bookmark', label: 'Zakładka z imieniem', category: 'useful', hole: false,
     description: 'Płaska zakładka z wypukłym imieniem wzdłuż i otworem na chwost. Dla dwóch kolorów: zmiana filamentu na wysokości liter.',
-    params: [{ key: 'text', label: 'Napis', type: 'text', def: 'Zosia', max: 20 }, FONT, n('size', 'Wysokość liter', 0, 0, 40, 0.5, '0 = sama się dobiera.'), n('depth', 'Wypukłość liter', 0.8, 0.4, 2, 0.2), n('L', 'Długość', 150, 80, 220), n('W', 'Szerokość', 30, 15, 60)],
+    params: [{ key: 'text', label: 'Napis', type: 'text', def: 'Zosia', max: 20 }, FONT, n('size', 'Wysokość liter', 0, 0, 40, 0.5, { hint: '0 = sama się dobiera.' }), n('depth', 'Wypukłość liter', 0.8, 0.4, 2, 0.2), n('L', 'Długość', 150, 80, 220), n('W', 'Szerokość', 30, 15, 60), adv('T', 'Grubość zakładki', 1.2, 0.6, 3, 0.2)],
     build: bookmark,
   },
   {
     type: 'namePuzzle', label: 'Puzzle z imieniem', category: 'useful', hole: false,
     description: 'Tacka z otworami w kształcie liter i litery do włożenia, drukowane obok siebie. Litery lekko pogrubione, żeby się nie łamały.',
-    params: [{ key: 'text', label: 'Imię', type: 'text', def: 'ZOSIA', max: 12 }, FONT, n('size', 'Wysokość liter', 30, 15, 80)],
+    params: [{ key: 'text', label: 'Imię', type: 'text', def: 'ZOSIA', max: 12 }, FONT, n('size', 'Wysokość liter', 30, 15, 80), adv('T', 'Grubość liter', 6, 3, 15, 0.5), adv('base', 'Grubość dna tacki', 2, 1, 5, 0.5), adv('gap', 'Luz liter w tacce', 0.25, 0.1, 1, 0.05), adv('m0', 'Margines tacki', 8, 4, 25, 1)],
     build: namePuzzle,
   },
   {
     type: 'whistle', label: 'Gwizdek', category: 'useful', hole: false,
     description: 'Gwizdek z okrągłą komorą, płaskim kanałem i ostrą krawędzią; uszko na smycz. Krótkie mostki nad kanałem drukują się bez podpór. Mniejsza komora = wyższy dźwięk.',
-    params: [n('D', 'Średnica komory', 14, 10, 24, 0.5)],
+    params: [n('D', 'Średnica komory', 14, 10, 24, 0.5), adv('H', 'Wysokość', 10, 7, 20, 0.5), adv('wall', 'Grubość ścianki', 1.6, 1, 3, 0.1), adv('L', 'Długość ustnika', 28, 15, 60, 1)],
     build: whistle,
   },
   {
     type: 'ticTacToe', label: 'Kółko i krzyżyk', category: 'useful', hole: false,
     description: 'Plansza z wypukłymi liniami i po pięć krzyżyków i kółek. Pionki w dwóch kolorach drukuj osobno albo zmień filament.',
-    params: [n('S', 'Bok planszy', 120, 60, 220)],
+    params: [n('S', 'Bok planszy', 120, 60, 220), adv('T', 'Grubość planszy', 3, 2, 8, 0.5), adv('ph', 'Wysokość pionków', 4, 2, 10, 0.5)],
     build: ticTacToe,
   },
   {
     type: 'die', label: 'Kostka do gry', category: 'useful', hole: false,
     description: 'Klasyczna kostka z zaokrąglonymi krawędziami i oczkami (1 naprzeciw 6, 2 naprzeciw 5, 3 naprzeciw 4).',
-    params: [n('S', 'Bok', 16, 8, 40)],
+    params: [n('S', 'Bok', 16, 8, 40), adv('pip', 'Wielkość oczek (% boku)', 8.5, 5, 12, 0.5)],
     build: die,
   },
 ];
-
-/** Fixed sizes chosen for printing, adjustable under „Więcej wymiarów”. */
-const ADV: Record<string, ParamDef[]> = {
-  cornerShelf: [adv('T', 'Grubość półki', 4, 2, 10, 0.5), adv('bt', 'Grubość ścianek do muru', 3, 2, 8, 0.5)],
-  cosmeticOrganizer: [adv('wall', 'Grubość ścianki', 2, 1.2, 5, 0.2), adv('floor', 'Grubość dna', 2, 1, 5, 0.2), adv('front', 'Wysokość przodu (% całości)', 55, 20, 100, 5)],
-  drainStrainer: [adv('T', 'Grubość krążka', 1.8, 1, 4, 0.2)],
-  bookmark: [adv('T', 'Grubość zakładki', 1.2, 0.6, 3, 0.2)],
-  namePuzzle: [adv('T', 'Grubość liter', 6, 3, 15, 0.5), adv('base', 'Grubość dna tacki', 2, 1, 5, 0.5), adv('gap', 'Luz liter w tacce', 0.25, 0.1, 1, 0.05), adv('m0', 'Margines tacki', 8, 4, 25, 1)],
-  whistle: [adv('H', 'Wysokość', 10, 7, 20, 0.5), adv('wall', 'Grubość ścianki', 1.6, 1, 3, 0.1), adv('L', 'Długość ustnika', 28, 15, 60, 1)],
-  ticTacToe: [adv('T', 'Grubość planszy', 3, 2, 8, 0.5), adv('ph', 'Wysokość pionków', 4, 2, 10, 0.5)],
-  die: [adv('pip', 'Wielkość oczek (% boku)', 8.5, 5, 12, 0.5)],
-};
-for (const d of USEFUL3_DEFS) if (ADV[d.type]) d.params.push(...ADV[d.type]);

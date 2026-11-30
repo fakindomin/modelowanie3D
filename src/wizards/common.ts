@@ -8,6 +8,12 @@ import { PRINTERS } from '../printers';
 
 export const r1 = (v: number) => Math.round(v * 10) / 10;
 export const mm = (v: number) => String(r1(v)).replace('.', ',');
+/** A slider with its number field. */
+export const slider = (key: string, label: string, min: number, max: number, step = 1, unit = 'mm'): Extract<Field, { kind: 'slider' }> => ({ kind: 'slider', key, label, min, max, step, unit });
+/** An on / off switch with a line of description. */
+export const toggle = (key: string, label: string, desc: string): Extract<Field, { kind: 'toggle' }> => ({ kind: 'toggle', key, label, desc });
+/** A line of explanation between the fields. */
+export const hint = (text: string): Extract<Field, { kind: 'hint' }> => ({ kind: 'hint', text });
 export const tiles = (key: string, options: Extract<Field, { kind: 'tiles' }>['options'], label?: string, cols?: 2 | 3 | 4): Field => ({ kind: 'tiles', key, label, options, cols });
 export const printerField: Field = tiles('printer', Object.entries(PRINTERS).map(([k, pr]) => ({ value: k, label: pr.label, desc: `${pr.bed.join(' × ')} mm` })));
 export const bedOf = (v: WizValues) => (PRINTERS[String(v.printer)] ?? PRINTERS.p1s).bed;

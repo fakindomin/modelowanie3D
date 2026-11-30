@@ -1,7 +1,7 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { box, cyl, hex, num, poly, select, union } from './util';
+import { box, cyl, hex, num, poly, select, union, adv, count, n, nv } from './util';
 import { FONT, textOutline } from './text';
 
 /**
@@ -10,15 +10,6 @@ import { FONT, textOutline } from './text';
  * in the position they are built in.
  */
 
-export const n = (key: string, label: string, def: number, min: number, max: number, step = 1, hint?: string, show?: (p: Params) => boolean): ParamDef => ({ key, label, type: 'number', def, min, max, step, unit: 'mm', hint, show });
-/** A number that may be missing in a part saved before the field existed. */
-export const nv = (p: Params, k: string, d: number) => {
-  const v = Number(p[k]);
-  return p[k] !== undefined && p[k] !== '' && Number.isFinite(v) ? v : d;
-};
-/** A rarely changed size, under „Więcej wymiarów”. */
-export const adv = (key: string, label: string, def: number, min: number, max: number, step = 0.1, hint?: string): ParamDef => ({ ...n(key, label, def, min, max, step, hint), more: true });
-export const count = (key: string, label: string, def: number, min: number, max: number, hint?: string): ParamDef => ({ key, label, type: 'number', def, min, max, step: 1, hint });
 
 export type P2 = [number, number];
 /** A thick line through the points (round ends and joints), as a 2D section. */
@@ -85,7 +76,7 @@ export function hookPlate(p: Params, hooks: number[]): Manifold {
 }
 export const screwSel: ParamDef = { ...select('screwS', 'Mocowanie', 'screw', [['screw', 'Na wkręty'], ['tape', 'Na taśmę dwustronną (bez otworów)']]) };
 export const screwOf = (p: Params) => (p.screwS === 'tape' ? 0 : num(p, 'screwD') || 4);
-export const screwParams: ParamDef[] = [screwSel, n('screwD', 'Średnica wkrętu', 4, 2.5, 6, 0.5, undefined, (p) => p.screwS !== 'tape')];
+export const screwParams: ParamDef[] = [screwSel, n('screwD', 'Średnica wkrętu', 4, 2.5, 6, 0.5, { show: (p) => p.screwS !== 'tape' })];
 
 // ------------------------------------------------------------------ hooks
 function wallHook(p: Params) {
@@ -397,7 +388,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Haczyk na ręcznik, kurtkę albo torbę. Płytka do ściany i ramię z końcówką w górę. Drukuje się płasko, bez podpór.',
-    params: [n('H', 'Wysokość płytki', 50, 25, 150), n('hookW', 'Szerokość haczyka', 16, 6, 60), n('D', 'Wysięg', 30, 10, 120, 1, 'Na ręcznik 30, na kurtkę 40–50.'), n('tip', 'Końcówka w górę', 8, 3, 30), n('T', 'Grubość płytki', 4, 2, 10, 0.5), ...screwParams],
+    params: [n('H', 'Wysokość płytki', 50, 25, 150), n('hookW', 'Szerokość haczyka', 16, 6, 60), n('D', 'Wysięg', 30, 10, 120, 1, { hint: 'Na ręcznik 30, na kurtkę 40–50.' }), n('tip', 'Końcówka w górę', 8, 3, 30), n('T', 'Grubość płytki', 4, 2, 10, 0.5), ...screwParams],
     build: wallHook,
   },
   {
@@ -415,7 +406,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Wsuwany na brzeg półki: kubki, ścierki, kable wiszą pod spodem. Podaj grubość półki. Drukuje się na boku.',
-    params: [n('shelf', 'Grubość półki', 18, 5, 40, 0.5, 'Zmierz suwmiarką. Haczyk dodaje 0,4 mm luzu.'), n('A', 'Głębokość wsunięcia', 40, 15, 120), n('drop', 'Opuszczenie haczyka', 25, 5, 100), n('R', 'Promień haczyka', 12, 5, 40), n('T', 'Grubość', 4, 2.5, 8, 0.5), n('W', 'Szerokość', 15, 6, 40)],
+    params: [n('shelf', 'Grubość półki', 18, 5, 40, 0.5, { hint: 'Zmierz suwmiarką. Haczyk dodaje 0,4 mm luzu.' }), n('A', 'Głębokość wsunięcia', 40, 15, 120), n('drop', 'Opuszczenie haczyka', 25, 5, 100), n('R', 'Promień haczyka', 12, 5, 40), n('T', 'Grubość', 4, 2.5, 8, 0.5), n('W', 'Szerokość', 15, 6, 40)],
     build: shelfHook,
   },
   {
@@ -441,7 +432,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Schodki na słoiczki: każdy rząd wyżej, z rantem z przodu. Podaj średnicę słoiczka i ile ich stoi w rzędzie.',
-    params: [n('jar', 'Średnica słoiczka', 45, 20, 100), count('per', 'Słoiczków w rzędzie', 4, 1, 10), count('steps', 'Liczba schodków', 3, 1, 5), n('rise', 'Wysokość schodka', 22, 10, 50)],
+    params: [n('jar', 'Średnica słoiczka', 45, 20, 100), count('per', 'Słoiczków w rzędzie', 4, 1, 10), count('steps', 'Liczba schodków', 3, 1, 5), n('rise', 'Wysokość schodka', 22, 10, 50), adv('wall', 'Grubość ścianki', 3, 2, 6, 0.2)],
     build: spiceRack,
   },
   {
@@ -450,7 +441,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Podstawa z pionowymi przegrodami: pokrywki, deski do krojenia, talerze, płyty, tablety. Odstęp = grubość rzeczy + zapas.',
-    params: [count('N', 'Liczba przegródek', 5, 1, 15), n('gap', 'Szerokość przegródki', 25, 5, 80, 1, 'Grubość deski albo uchwytu pokrywki + 3–5 mm.'), n('H', 'Wysokość przegród', 70, 20, 200), n('D', 'Głębokość', 90, 30, 250), n('T', 'Grubość przegrody', 3, 1.6, 8, 0.2)],
+    params: [count('N', 'Liczba przegródek', 5, 1, 15), n('gap', 'Szerokość przegródki', 25, 5, 80, 1, { hint: 'Grubość deski albo uchwytu pokrywki + 3–5 mm.' }), n('H', 'Wysokość przegród', 70, 20, 200), n('D', 'Głębokość', 90, 30, 250), n('T', 'Grubość przegrody', 3, 1.6, 8, 0.2), adv('base', 'Grubość podstawy', 3, 2, 10, 0.5)],
     build: slotRack,
   },
   {
@@ -459,7 +450,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Zamknięcie do torebek: pręt i rurka z wycięciem. Złożoną torebkę dociskasz prętem w rurkę. Dwie części obok siebie.',
-    params: [n('L', 'Długość', 110, 40, 250), n('d', 'Średnica pręta', 6, 4, 12, 0.5), n('bag', 'Miejsce na torebkę', 0.6, 0.2, 2, 0.1, 'Grubsze torebki (kawa, karma): 0,8–1.')],
+    params: [n('L', 'Długość', 110, 40, 250), n('d', 'Średnica pręta', 6, 4, 12, 0.5), n('bag', 'Miejsce na torebkę', 0.6, 0.2, 2, 0.1, { hint: 'Grubsze torebki (kawa, karma): 0,8–1.' }), adv('wall', 'Grubość tulejki', 1.8, 1.2, 3.5, 0.1, { hint: 'Cieńsza = łatwiej wcisnąć, grubsza = mocniej trzyma.' })],
     build: bagClip,
   },
   {
@@ -468,7 +459,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Blok z otworami na szczoteczki i pastę. Otwory na wylot, żeby woda spływała.',
-    params: [count('N', 'Liczba otworów', 4, 1, 8), n('d', 'Średnica otworu', 16, 8, 40), n('H', 'Wysokość', 40, 15, 100)],
+    params: [count('N', 'Liczba otworów', 4, 1, 8), n('d', 'Średnica otworu', 16, 8, 40), n('H', 'Wysokość', 40, 15, 100), adv('wall', 'Grubość ścianki', 3, 1.6, 8, 0.2)],
     build: brushHolder,
   },
   {
@@ -477,7 +468,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Tacka z żeberkami i szczelinami: mydło leży suche, woda ścieka. Podaj wymiary kostki mydła.',
-    params: [n('W', 'Szerokość', 110, 60, 200), n('D', 'Głębokość', 75, 40, 150)],
+    params: [n('W', 'Szerokość', 110, 60, 200), n('D', 'Głębokość', 75, 40, 150), adv('Hd', 'Wysokość', 10, 5, 40, 1), adv('wall', 'Grubość ścianki', 2.4, 1.2, 5, 0.2), adv('r', 'Zaokrąglenie narożników', 6, 2, 30, 0.5)],
     build: soapDish,
   },
   {
@@ -490,14 +481,15 @@ export const USEFUL_DEFS: PartDef[] = [
       { key: 'text', label: 'Napis (1. wiersz)', type: 'text', def: 'Bazylia', max: 24 },
       { key: 'text2', label: '2. wiersz (opcjonalnie)', type: 'text', def: '', max: 24, hint: 'Np. odmiana albo data wysiewu. Puste = jeden wiersz.' },
       FONT,
-      n('size', 'Wysokość liter', 0, 0, 40, 0.5, '0 = sama się dobiera do tabliczki. Większe litery powiększają tabliczkę.'),
+      n('size', 'Wysokość liter', 0, 0, 40, 0.5, { hint: '0 = sama się dobiera do tabliczki. Większe litery powiększają tabliczkę.' }),
       n('depth', 'Wypukłość liter', 0.8, 0.4, 3, 0.2),
       { key: 'frame', label: 'Ramka', type: 'bool', def: false, hint: 'Wypukła ramka tej samej wysokości co litery, więc przy zmianie filamentu ma kolor napisu.' },
-      n('frameW', 'Grubość ramki', 1.2, 0.8, 5, 0.2, undefined, (p) => !!p.frame),
-      n('frameIn', 'Odstęp ramki od brzegu', 1.5, 0, 10, 0.5, '0 = ramka na samym brzegu tabliczki.', (p) => !!p.frame),
+      n('frameW', 'Grubość ramki', 1.2, 0.8, 5, 0.2, { show: (p) => !!p.frame }),
+      n('frameIn', 'Odstęp ramki od brzegu', 1.5, 0, 10, 0.5, { hint: '0 = ramka na samym brzegu tabliczki.', show: (p) => !!p.frame }),
       n('W', 'Szerokość tabliczki', 60, 30, 200),
       n('H', 'Wysokość tabliczki', 20, 10, 100),
       n('stake', 'Długość szpikulca', 80, 30, 200),
+      adv('T', 'Grubość tabliczki', 2, 1, 5, 0.2),
     ],
     build: plantLabel,
   },
@@ -507,7 +499,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Ścienny wieszak na zwinięty wąż: szerokie siodło, żeby wąż się nie załamywał. Drukuje się na boku.',
-    params: [n('hose', 'Średnica węża', 19, 10, 40, 0.5, '1/2 cala ok. 17, 3/4 cala ok. 24.'), count('coils', 'Ile zwojów obok siebie', 6, 1, 15), n('W', 'Szerokość', 30, 15, 80), ...screwParams],
+    params: [n('hose', 'Średnica węża', 19, 10, 40, 0.5, { hint: '1/2 cala ok. 17, 3/4 cala ok. 24.' }), count('coils', 'Ile zwojów obok siebie', 6, 1, 15), n('W', 'Szerokość', 30, 15, 80), ...screwParams, adv('T', 'Grubość ramion', 6, 4, 12, 0.5)],
     build: hoseHanger,
   },
   {
@@ -516,7 +508,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Mocuje łodygę do patyka: jedno kółko na patyk, drugie otwarte na łodygę.',
-    params: [n('stick', 'Średnica patyka', 8, 3, 25, 0.5), n('stem', 'Średnica łodygi', 6, 2, 30, 0.5), n('H', 'Wysokość', 6, 3, 15)],
+    params: [n('stick', 'Średnica patyka', 8, 3, 25, 0.5), n('stem', 'Średnica łodygi', 6, 2, 30, 0.5), n('H', 'Wysokość', 6, 3, 15), adv('wall', 'Grubość kółek', 1.8, 1.2, 4, 0.1)],
     build: plantClip,
   },
   {
@@ -525,7 +517,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Półka do ściany: okrągłe otwory na wkrętaki albo szczeliny od przodu na szczypce i klucze płaskie. Szerokość szczeliny = grubość narzędzia + zapas.',
-    params: [{ ...select('kind', 'Na co', 'holes', [['holes', 'Wkrętaki (otwory)'], ['slots', 'Szczypce, klucze (szczeliny)']]) }, count('N', 'Liczba miejsc', 8, 1, 20), n('d', 'Średnica otworu / szerokość szczeliny', 9, 3, 30, 0.5), n('gap', 'Odstęp', 14, 5, 50), n('D', 'Głębokość półki', 35, 20, 80), { key: 'slot', label: 'Szczelina do przodu (wkładanie z boku)', type: 'bool', def: false, show: (p: Params) => p.kind !== 'slots' }, ...screwParams],
+    params: [{ ...select('kind', 'Na co', 'holes', [['holes', 'Wkrętaki (otwory)'], ['slots', 'Szczypce, klucze (szczeliny)']]) }, count('N', 'Liczba miejsc', 8, 1, 20), n('d', 'Średnica otworu / szerokość szczeliny', 9, 3, 30, 0.5), n('gap', 'Odstęp', 14, 5, 50), n('D', 'Głębokość półki', 35, 20, 80), { key: 'slot', label: 'Szczelina do przodu (wkładanie z boku)', type: 'bool', def: false, show: (p: Params) => p.kind !== 'slots' }, ...screwParams, adv('T', 'Grubość półki i płyty', 4, 2.5, 10, 0.5), adv('back', 'Wysokość płyty do ściany', 35, 20, 120, 1)],
     normalize: (prev, next) => (prev.kind !== next.kind ? { ...next, ...(next.kind === 'slots' ? { d: 12, gap: 18, D: 45 } : { d: 9, gap: 14, D: 35 }) } : next),
     build: toolRail,
   },
@@ -540,10 +532,11 @@ export const USEFUL_DEFS: PartDef[] = [
       { ...select('shank', 'Trzpień frezu', '8', [['6', '6 mm'], ['6.35', '1/4 cala (6,35 mm)'], ['8', '8 mm'], ['12', '12 mm'], ['12.7', '1/2 cala (12,7 mm)']]), show: (p: Params) => p.mode === 'router' },
       count('rows', 'Rzędy', 2, 1, 10),
       count('cols', 'Kolumny', 6, 1, 20),
-      n('dMin', 'Najmniejsze wiertło', 2, 1, 20, 0.5, undefined, (p) => p.mode === 'drill'),
-      n('dMax', 'Największe wiertło', 10, 1, 25, 0.5, undefined, (p) => p.mode === 'drill'),
-      n('dStep', 'Co ile', 1, 0.5, 5, 0.5, undefined, (p) => p.mode === 'drill'),
+      n('dMin', 'Najmniejsze wiertło', 2, 1, 20, 0.5, { show: (p) => p.mode === 'drill' }),
+      n('dMax', 'Największe wiertło', 10, 1, 25, 0.5, { show: (p) => p.mode === 'drill' }),
+      n('dStep', 'Co ile', 1, 0.5, 5, 0.5, { show: (p) => p.mode === 'drill' }),
       n('H', 'Wysokość bloku', 18, 8, 60),
+      adv('pitch', 'Rozstaw gniazd na bity', 10.5, 8, 25, 0.5),
     ],
     paramsFor: (p) => USEFUL_DEFS.find((d) => d.type === 'bitHolder')!.params.filter((d) => p.mode === 'drill' ? d.key !== 'rows' && d.key !== 'cols' : true),
     build: bitHolder,
@@ -554,7 +547,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Blok z gniazdami na baterie: AA, AAA, C, D, 18650 albo 9V. Baterie wystają do połowy, łatwo je wyjąć.',
-    params: [{ ...select('cell', 'Bateria', 'AA', Object.entries(CELLS).map(([k, v]) => [k, v.label] as [string, string])) }, count('rows', 'Rzędy', 2, 1, 10), count('cols', 'Kolumny', 6, 1, 15)],
+    params: [{ ...select('cell', 'Bateria', 'AA', Object.entries(CELLS).map(([k, v]) => [k, v.label] as [string, string])) }, count('rows', 'Rzędy', 2, 1, 10), count('cols', 'Kolumny', 6, 1, 15), adv('wall', 'Grubość ścianki', 2, 1.2, 5, 0.2), adv('depthK', 'Głębokość gniazd (% baterii)', 55, 30, 90, 5)],
     build: batteryTray,
   },
   {
@@ -563,7 +556,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Klips z zatrzaskowymi kółkami na kable: pod blat, na ścianę albo listwę. Kabel wciska się od góry.',
-    params: [count('N', 'Liczba kabli', 3, 1, 10), n('d', 'Średnica kabla', 6, 2, 20, 0.5), n('W', 'Szerokość klipsa', 10, 5, 30), ...screwParams, { ...select('holes', 'Otwory na wkręt', '2', [['1', 'Jeden (z jednego końca)'], ['2', 'Dwa (oba końce)']]), show: (p: Params) => p.screwS !== 'tape' }],
+    params: [count('N', 'Liczba kabli', 3, 1, 10), n('d', 'Średnica kabla', 6, 2, 20, 0.5), n('W', 'Szerokość klipsa', 10, 5, 30), ...screwParams, { ...select('holes', 'Otwory na wkręt', '2', [['1', 'Jeden (z jednego końca)'], ['2', 'Dwa (oba końce)']]), show: (p: Params) => p.screwS !== 'tape' }, adv('wall', 'Grubość kółek', 1.6, 1, 3, 0.1)],
     build: cableClip,
   },
   {
@@ -572,7 +565,7 @@ export const USEFUL_DEFS: PartDef[] = [
     category: 'useful',
     hole: false,
     description: 'Okrągły albo sześciokątny pojemnik na biurko, z przegrodami albo bez.',
-    params: [{ ...select('shape', 'Kształt', 'round', [['round', 'Okrągły'], ['hex', 'Sześciokątny']]) }, n('D', 'Średnica', 75, 30, 200), n('H', 'Wysokość', 100, 30, 250), count('parts', 'Przegrody (0 = bez)', 3, 0, 6)],
+    params: [{ ...select('shape', 'Kształt', 'round', [['round', 'Okrągły'], ['hex', 'Sześciokątny']]) }, n('D', 'Średnica', 75, 30, 200), n('H', 'Wysokość', 100, 30, 250), count('parts', 'Przegrody (0 = bez)', 3, 0, 6), adv('wall', 'Grubość ścianki', 2.2, 1.2, 5, 0.2), adv('floor', 'Grubość dna', 2.4, 1, 6, 0.2)],
     build: penCup,
   },
   {
@@ -594,21 +587,3 @@ export const USEFUL_DEFS: PartDef[] = [
     build: spinningTop,
   },
 ];
-
-/** Fixed sizes chosen for printing, adjustable under „Więcej wymiarów”. */
-const ADV: Record<string, ParamDef[]> = {
-  spiceRack: [adv('wall', 'Grubość ścianki', 3, 2, 6, 0.2)],
-  slotRack: [adv('base', 'Grubość podstawy', 3, 2, 10, 0.5)],
-  bagClip: [adv('wall', 'Grubość tulejki', 1.8, 1.2, 3.5, 0.1, 'Cieńsza = łatwiej wcisnąć, grubsza = mocniej trzyma.')],
-  brushHolder: [adv('wall', 'Grubość ścianki', 3, 1.6, 8, 0.2)],
-  soapDish: [adv('Hd', 'Wysokość', 10, 5, 40, 1), adv('wall', 'Grubość ścianki', 2.4, 1.2, 5, 0.2), adv('r', 'Zaokrąglenie narożników', 6, 2, 30, 0.5)],
-  plantLabel: [adv('T', 'Grubość tabliczki', 2, 1, 5, 0.2)],
-  hoseHanger: [adv('T', 'Grubość ramion', 6, 4, 12, 0.5)],
-  plantClip: [adv('wall', 'Grubość kółek', 1.8, 1.2, 4, 0.1)],
-  toolRail: [adv('T', 'Grubość półki i płyty', 4, 2.5, 10, 0.5), adv('back', 'Wysokość płyty do ściany', 35, 20, 120, 1)],
-  bitHolder: [adv('pitch', 'Rozstaw gniazd na bity', 10.5, 8, 25, 0.5)],
-  batteryTray: [adv('wall', 'Grubość ścianki', 2, 1.2, 5, 0.2), adv('depthK', 'Głębokość gniazd (% baterii)', 55, 30, 90, 5)],
-  cableClip: [adv('wall', 'Grubość kółek', 1.6, 1, 3, 0.1)],
-  penCup: [adv('wall', 'Grubość ścianki', 2.2, 1.2, 5, 0.2), adv('floor', 'Grubość dna', 2.4, 1, 6, 0.2)],
-};
-for (const d of USEFUL_DEFS) if (ADV[d.type]) d.params.push(...ADV[d.type]);

@@ -1,6 +1,6 @@
 import type { Manifold } from 'manifold-3d';
 import type { Params, PartDef } from './def';
-import { box, clearance, cylX, num, poly, rblock, select, union } from './util';
+import { box, clearance, cylX, num, poly, rblock, select, union, count, n } from './util';
 
 const pieceA = { value: 'A', label: 'skrzydełko A', hole: false, body: 'sel' as const };
 const pieceB = { value: 'B', label: 'skrzydełko B', hole: false, body: 'above' as const };
@@ -212,9 +212,9 @@ export const JOINT_DEFS: PartDef[] = [
         ['pin', 'Osobno, oś z filamentu 1,75'],
         ['pip', 'Razem, zamknięte (print-in-place)'],
       ]),
-      { key: 'dk', label: 'Średnica oczek', type: 'number', def: 0, min: 0, max: 24, step: 0.5, unit: 'mm', hint: '0 = dobierz do pudełka (ok. 2–2,5 grubości ścianki, 5–12 mm).' },
-      { key: 'n', label: 'Liczba oczek', type: 'number', def: 0, min: 0, max: 15, step: 1, hint: '0 = dobierz do szerokości (3, 5 albo 7). Zawsze nieparzysta: skrajne oczka należą do pudełka.' },
-      { key: 'pin', label: 'Otwór na oś', type: 'number', def: 2, min: 1, max: 6, step: 0.1, unit: 'mm', show: (p) => p.mode !== 'pip', hint: '2 mm pasuje do filamentu 1,75 mm. Wsuń go z boku przez ściankę i utnij równo.' },
+      n('dk', 'Średnica oczek', 0, 0, 24, 0.5, { hint: '0 = dobierz do pudełka (ok. 2–2,5 grubości ścianki, 5–12 mm).' }),
+      count('n', 'Liczba oczek', 0, 0, 15, { hint: '0 = dobierz do szerokości (3, 5 albo 7). Zawsze nieparzysta: skrajne oczka należą do pudełka.' }),
+      n('pin', 'Otwór na oś', 2, 1, 6, 0.1, { show: (p) => p.mode !== 'pip', hint: '2 mm pasuje do filamentu 1,75 mm. Wsuń go z boku przez ściankę i utnij równo.' }),
       clearance(0.4, 'Szczelina wokół oczek. Przy 0,3 mm print-in-place może się skleić.'),
       { key: 'W', label: 'W', type: 'number', def: 80, min: 5, max: 500, ...synced },
       { key: 'D', label: 'D', type: 'number', def: 60, min: 5, max: 500, ...synced },
@@ -235,7 +235,7 @@ export const JOINT_DEFS: PartDef[] = [
     pieces: [pieceA, pieceB],
     params: [
       ...hingeParams,
-      { key: 'pin', label: 'Otwór na bolec', type: 'number', def: 2, min: 1, max: 10, step: 0.1, unit: 'mm', hint: '2 mm pasuje do filamentu 1,75 mm.' },
+      n('pin', 'Otwór na bolec', 2, 1, 10, 0.1, { hint: '2 mm pasuje do filamentu 1,75 mm.' }),
       clearance(0.4, 'Szczelina między oczkami i bryłami.'),
     ],
     build: (p) => hinge(p, false),
@@ -265,9 +265,9 @@ export const JOINT_DEFS: PartDef[] = [
     params: [
       { key: 'W', label: 'Szerokość', type: 'number', def: 8, min: 2, max: 60, unit: 'mm' },
       { key: 'L', label: 'Długość ramienia', type: 'number', def: 12, min: 4, max: 80, unit: 'mm' },
-      { key: 'T', label: 'Grubość ramienia', type: 'number', def: 1.6, min: 0.8, max: 6, step: 0.2, unit: 'mm' },
-      { key: 'hook', label: 'Wysięg haczyka', type: 'number', def: 1.2, min: 0.4, max: 5, step: 0.1, unit: 'mm' },
-      { key: 'wall', label: 'Ścianka z okienkiem', type: 'number', def: 2, min: 0.8, max: 10, step: 0.2, unit: 'mm' },
+      n('T', 'Grubość ramienia', 1.6, 0.8, 6, 0.2),
+      n('hook', 'Wysięg haczyka', 1.2, 0.4, 5, 0.1),
+      n('wall', 'Ścianka z okienkiem', 2, 0.8, 10, 0.2),
       clearance(0.3, 'Luz wokół haczyka w okienku.'),
     ],
     build: (p) => (p.piece === 'B' ? snapWindow(p) : snapArm(p)),
@@ -280,9 +280,9 @@ export const JOINT_DEFS: PartDef[] = [
     description: 'Wsuwane połączenie. „Dodaj pasujące gniazdo” wytnie rowek z luzem w drugiej bryle.',
     params: [
       { key: 'L', label: 'Długość', type: 'number', def: 30, min: 3, max: 500, unit: 'mm' },
-      { key: 'W1', label: 'Szerokość u nasady', type: 'number', def: 6, min: 1, max: 100, step: 0.5, unit: 'mm' },
-      { key: 'W2', label: 'Szerokość na końcu', type: 'number', def: 10, min: 1, max: 120, step: 0.5, unit: 'mm' },
-      { key: 'H', label: 'Wysokość', type: 'number', def: 5, min: 1, max: 60, step: 0.5, unit: 'mm' },
+      n('W1', 'Szerokość u nasady', 6, 1, 100, 0.5),
+      n('W2', 'Szerokość na końcu', 10, 1, 120, 0.5),
+      n('H', 'Wysokość', 5, 1, 60, 0.5),
     ],
     build: (p) => dovetailSection(p).extrude(num(p, 'L')).rotate([90, 0, 90]).translate([-num(p, 'L') / 2, 0, 0]),
   },
@@ -295,9 +295,9 @@ export const JOINT_DEFS: PartDef[] = [
     description: 'Rowek na jaskółczy ogon z luzem.',
     params: [
       { key: 'L', label: 'Długość', type: 'number', def: 30, min: 3, max: 500, unit: 'mm' },
-      { key: 'W1', label: 'Szerokość u nasady', type: 'number', def: 6, min: 1, max: 100, step: 0.5, unit: 'mm' },
-      { key: 'W2', label: 'Szerokość na końcu', type: 'number', def: 10, min: 1, max: 120, step: 0.5, unit: 'mm' },
-      { key: 'H', label: 'Wysokość', type: 'number', def: 5, min: 1, max: 60, step: 0.5, unit: 'mm' },
+      n('W1', 'Szerokość u nasady', 6, 1, 100, 0.5),
+      n('W2', 'Szerokość na końcu', 10, 1, 120, 0.5),
+      n('H', 'Wysokość', 5, 1, 60, 0.5),
       clearance(0.3),
     ],
     build: (p) => {

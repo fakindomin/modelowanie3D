@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { M } from '../geom/manifold';
 import type { Params, PartDef } from './def';
 import { textOutline } from './text';
-import { num } from './util';
+import { num, n } from './util';
 
 export interface DomeEdge {
   a: number;
@@ -264,13 +264,13 @@ export const DOME_DEFS: PartDef[] = [
     hidden: true,
     description: 'Węzeł kopuły geodezyjnej: krążek z gniazdami na pręty pod właściwymi kątami. Robi go kreator „Kopuła geodezyjna”.',
     params: [
-      { key: 'd', label: 'Średnica pręta', type: 'number', def: 10, min: 4, max: 32, step: 0.5, unit: 'mm' },
-      { key: 'luz', label: 'Luz gniazda', type: 'number', def: 0.4, min: 0, max: 2, step: 0.05, unit: 'mm' },
-      { key: 'depth', label: 'Głębokość gniazda', type: 'number', def: 25, min: 10, max: 80, step: 1, unit: 'mm' },
-      { key: 'wall', label: 'Ścianka', type: 'number', def: 2.4, min: 1.2, max: 8, step: 0.2, unit: 'mm' },
+      n('d', 'Średnica pręta', 10, 4, 32, 0.5),
+      n('luz', 'Luz gniazda', 0.4, 0, 2, 0.05),
+      n('depth', 'Głębokość gniazda', 25, 10, 80, 1),
+      n('wall', 'Ścianka', 2.4, 1.2, 8, 0.2),
       { key: 'sockets', label: 'Gniazda (klasa:kąt:pochylenie)', type: 'text', def: 'A:0:10;A:72:10;A:144:10;A:216:10;A:288:10' },
       { key: 'label', label: 'Napis', type: 'text', def: '' },
-      { key: 'core', label: 'Środek (do dna gniazd)', type: 'number', def: 0, min: 0, max: 60, step: 0.5, unit: 'mm', hint: '0 = najmniejszy możliwy.' },
+      n('core', 'Środek (do dna gniazd)', 0, 0, 60, 0.5, { hint: '0 = najmniejszy możliwy.' }),
     ],
     build: buildHub,
   },

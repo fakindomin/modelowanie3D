@@ -5,7 +5,7 @@ import { BOARDS, EDGE_SIDE } from '../parts/raspberry';
 import { glandSize } from '../parts/fittings';
 import { THREADS } from '../parts/threads';
 import type { Part, Vec3, WizValues } from '../types';
-import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, printerField, r1, SIDES, texField, texture, tiles, wallFaces } from './common';
+import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, printerField, r1, SIDES, texField, texture, tiles, wallFaces, slider, hint, toggle } from './common';
 import { host, type WizTools } from './host';
 import { rawPlan } from './raw';
 import type { Field, Plan, Wizard } from './types';
@@ -150,10 +150,10 @@ export const CASE_WIZARD: Wizard = {
       focusLabel: 'otwory na gniazda',
       fields: (v) => {
         const b = BOARDS[String(v.board)] ?? BOARDS.pi4;
-        const f: Field[] = b.ports.map((p, i) => ({ kind: 'toggle', key: `port${i}`, label: p.label, desc: `${SIDES[EDGE_SIDE[p.edge]] ?? ''} ścianka` }));
-        if (b.sd) f.push({ kind: 'toggle', key: 'sd', label: 'Szczelina na kartę microSD', desc: 'Kartę można wyjąć bez otwierania obudowy.' });
-        f.push({ kind: 'toggle', key: 'btn', label: 'Przycisk 12 mm w pokrywce', desc: 'Np. do włączania albo resetu.' });
-        f.push({ kind: 'toggle', key: 'led', label: 'Dioda LED 5 mm w pokrywce', desc: 'Lampka stanu.' });
+        const f: Field[] = b.ports.map((p, i) => (toggle(`port${i}`, p.label, `${SIDES[EDGE_SIDE[p.edge]] ?? ''} ścianka`)));
+        if (b.sd) f.push(toggle('sd', 'Szczelina na kartę microSD', 'Kartę można wyjąć bez otwierania obudowy.'));
+        f.push(toggle('btn', 'Przycisk 12 mm w pokrywce', 'Np. do włączania albo resetu.'));
+        f.push(toggle('led', 'Dioda LED 5 mm w pokrywce', 'Lampka stanu.'));
         return f;
       },
     },
@@ -306,7 +306,6 @@ function panelPlan(v: WizValues): Plan {
   return { items, placements: [], parts, buy, steps, notes, bed, longest: H, size: size as Vec3 };
 }
 
-const count = (key: string, label: string, max: number): Field => ({ kind: 'slider', key, label, min: 0, max, step: 1, unit: 'szt.' });
 
 export const PANEL_WIZARD: Wizard = {
   id: 'panel',
@@ -322,9 +321,9 @@ export const PANEL_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'wymiary',
       fields: () => [
-        { kind: 'slider', key: 'W', label: 'Szerokość', min: 60, max: 250, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'D', label: 'Głębokość', min: 50, max: 250, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 20, max: 120, step: 1, unit: 'mm' },
+        slider('W', 'Szerokość', 60, 250, 1, 'mm'),
+        slider('D', 'Głębokość', 50, 250, 1, 'mm'),
+        slider('H', 'Wysokość', 20, 120, 1, 'mm'),
         tiles('rad', [{ value: 0, label: 'Ostre' }, { value: 4, label: '4 mm' }, { value: 8, label: '8 mm' }], 'Narożniki', 3),
       ],
     },
@@ -334,11 +333,11 @@ export const PANEL_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'płyta panelu',
       fields: (v) => [
-        count('b12', 'Przyciski 12 mm', 12),
-        count('b16', 'Przyciski 16 mm', 8),
-        count('pots', 'Potencjometry (pokrętła)', 6),
-        ...(Number(v.pots) ? [{ kind: 'toggle' as const, key: 'knobs', label: 'Gałki do druku', desc: 'Ø20 mm z radełkiem, na oś 6 mm.' }] : []),
-        count('leds', 'Diody LED 5 mm', 12),
+        slider('b12', 'Przyciski 12 mm', 0, 12, 1, 'szt.'),
+        slider('b16', 'Przyciski 16 mm', 0, 8, 1, 'szt.'),
+        slider('pots', 'Potencjometry (pokrętła)', 0, 6, 1, 'szt.'),
+        ...(Number(v.pots) ? [toggle('knobs', 'Gałki do druku', 'Ø20 mm z radełkiem, na oś 6 mm.')] : []),
+        slider('leds', 'Diody LED 5 mm', 0, 12, 1, 'szt.'),
       ],
     },
     {
@@ -354,7 +353,7 @@ export const PANEL_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'tylna ścianka',
       fields: () =>
-        Object.entries(BACK).map(([k, b]) => ({ kind: 'toggle' as const, key: k, label: b.label, desc: CONNECTORS[String(b.params.kind)]?.hint ?? '' })),
+        Object.entries(BACK).map(([k, b]) => (toggle(k, b.label, CONNECTORS[String(b.params.kind)]?.hint ?? ''))),
     },
     {
       title: 'Wygląd',
@@ -483,9 +482,9 @@ export const JUNCTION_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'puszka',
       fields: () => [
-        { kind: 'slider', key: 'W', label: 'Szerokość', min: 50, max: 250, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'D', label: 'Głębokość', min: 40, max: 250, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 30, max: 150, step: 1, unit: 'mm' },
+        slider('W', 'Szerokość', 50, 250, 1, 'mm'),
+        slider('D', 'Głębokość', 40, 250, 1, 'mm'),
+        slider('H', 'Wysokość', 30, 150, 1, 'mm'),
         tiles('wall', [{ value: 2, label: '2 mm' }, { value: 2.5, label: '2,5 mm' }, { value: 3, label: '3 mm' }], 'Ścianka', 3),
         tiles('rad', [{ value: 0, label: 'Ostre' }, { value: 4, label: '4 mm' }, { value: 8, label: '8 mm' }], 'Narożniki', 3),
       ],
@@ -496,9 +495,9 @@ export const JUNCTION_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'dławiki',
       fields: (v) => [
-        { kind: 'slider', key: 'cable', label: 'Średnica kabla', min: 3, max: 16, step: 0.5, unit: 'mm' },
-        { kind: 'hint', text: `Dławik ${glandSize({ cable: Number(v.cable), size: 'auto' }).key}.` },
-        ...GLAND_SIDES.map(([key, , label]) => ({ kind: 'slider' as const, key, label, min: 0, max: 4, step: 1, unit: 'szt.' })),
+        slider('cable', 'Średnica kabla', 3, 16, 0.5, 'mm'),
+        hint(`Dławik ${glandSize({ cable: Number(v.cable), size: 'auto' }).key}.`),
+        ...GLAND_SIDES.map(([key, , label]) => slider(key, label, 0, 4, 1, 'szt.')),
       ],
     },
     {
@@ -507,7 +506,7 @@ export const JUNCTION_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'pokrywka',
       fields: () => [
-        { kind: 'toggle', key: 'gasket', label: 'Uszczelka pod pokrywką (TPU)', desc: 'Płaska ramka na krawędzi puszki.' },
+        toggle('gasket', 'Uszczelka pod pokrywką (TPU)', 'Płaska ramka na krawędzi puszki.'),
         { kind: 'text', key: 'text', label: 'Napis na pokrywce', placeholder: 'np. 230 V', max: 20 },
       ],
     },

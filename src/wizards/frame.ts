@@ -5,7 +5,7 @@ import type { Vec3, WizValues } from '../types';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
 import { DEG } from '../lib/math';
 import { plural, fmt } from '../lib/format';
-import { r1, tiles, printerField, bedOf } from './common';
+import { r1, tiles, printerField, bedOf, slider, hint, toggle } from './common';
 
 const TEMPLATES: Record<string, { label: string; desc: string; v: WizValues }> = {
   tent: { label: 'Namiot / growbox', desc: 'Wysoka rama pod tkaninę', v: { W: 60, D: 60, H: 140, rings: 1, lamp: true, shelves: false, bottom: false, top: false } },
@@ -400,11 +400,11 @@ export const FRAME_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'wymiary',
       fields: () => [
-        { kind: 'slider', key: 'W', label: 'Szerokość', min: 20, max: 200, step: 5, unit: 'cm' },
-        { kind: 'slider', key: 'D', label: 'Głębokość', min: 20, max: 200, step: 5, unit: 'cm' },
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 20, max: 220, step: 5, unit: 'cm' },
+        slider('W', 'Szerokość', 20, 200, 5, 'cm'),
+        slider('D', 'Głębokość', 20, 200, 5, 'cm'),
+        slider('H', 'Wysokość', 20, 220, 5, 'cm'),
         tiles('rings', [{ value: 0, label: 'Brak' }, { value: 1, label: '1', desc: 'w połowie' }, { value: 2, label: '2', desc: 'co 1/3' }, { value: 3, label: '3', desc: 'co 1/4' }], 'Poziomy usztywniające', 4),
-        { kind: 'hint', text: 'Przy wysokości ponad 3× szerokość daj co najmniej jeden poziom: drukowane rury uginają się bardziej niż stalowe.' },
+        hint('Przy wysokości ponad 3× szerokość daj co najmniej jeden poziom: drukowane rury uginają się bardziej niż stalowe.'),
       ],
     },
     {
@@ -435,7 +435,7 @@ export const FRAME_WIZARD: Wizard = {
           'Rura w łączniku (koniec rury i ramię łącznika)',
           3,
         ),
-        { kind: 'hint', text: 'Gwintu i bagnetu tu nie ma: w zamkniętej ramie ostatnich rur nie da się wkręcić ani przekręcić. Są w edytorze, w sekcji „Końce” łącznika i rury.' },
+        hint('Gwintu i bagnetu tu nie ma: w zamkniętej ramie ostatnich rur nie da się wkręcić ani przekręcić. Są w edytorze, w sekcji „Końce” łącznika i rury.'),
         tiles('seg', [{ value: 'bell', label: 'Kielich', desc: 'odcinek wchodzi w odcinek, mniej części' }, { value: 'coupler', label: 'Dwujnik', desc: 'osobna złączka, odcinki równe' }], 'Odcinki rury między sobą'),
       ],
     },
@@ -445,10 +445,10 @@ export const FRAME_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'dodatki',
       fields: (v) => [
-        ...(lampFits(v) ? [{ kind: 'toggle' as const, key: 'lamp', label: 'Drążek pod lampę', desc: 'Trójniki na górnych krawędziach i drążek przez środek.' }] : []),
-        { kind: 'toggle', key: 'bottom', label: 'Półka na dolnej ramie', desc: 'Płyta ze sklejki na rurach dolnego prostokąta, tuż nad podłogą (do kupienia).' },
-        ...(Number(v.rings) > 0 ? [{ kind: 'toggle' as const, key: 'shelves', label: 'Półki na poziomach', desc: 'Płyty ze sklejki na rurach poziomów usztywniających (do kupienia, wymiary w instrukcji).' }] : []),
-        { kind: 'toggle', key: 'top', label: 'Blat na górze', desc: 'Płyta na górnej ramie (do kupienia).' },
+        ...(lampFits(v) ? [toggle('lamp', 'Drążek pod lampę', 'Trójniki na górnych krawędziach i drążek przez środek.')] : []),
+        toggle('bottom', 'Półka na dolnej ramie', 'Płyta ze sklejki na rurach dolnego prostokąta, tuż nad podłogą (do kupienia).'),
+        ...(Number(v.rings) > 0 ? [toggle('shelves', 'Półki na poziomach', 'Płyty ze sklejki na rurach poziomów usztywniających (do kupienia, wymiary w instrukcji).')] : []),
+        toggle('top', 'Blat na górze', 'Płyta na górnej ramie (do kupienia).'),
       ],
     },
     {
@@ -458,7 +458,7 @@ export const FRAME_WIZARD: Wizard = {
       focusLabel: 'podział na odcinki',
       fields: (_v, p) => [
         printerField,
-        ...(p ? [{ kind: 'hint' as const, text: `Najdłuższy odcinek: ${fmt(p.longest, 0)} mm przy wysokości druku ${p.bed[2]} mm. Odcinki drukują się pionowo, bez podpór.` }] : []),
+        ...(p ? [hint(`Najdłuższy odcinek: ${fmt(p.longest, 0)} mm przy wysokości druku ${p.bed[2]} mm. Odcinki drukują się pionowo, bez podpór.`)] : []),
       ],
     },
     {

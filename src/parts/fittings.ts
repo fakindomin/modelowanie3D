@@ -1,7 +1,7 @@
 import type { Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { Params, PartDef } from './def';
-import { block, cyl, hex, num, select, union } from './util';
+import { block, cyl, hex, num, select, union, count, n } from './util';
 import { THREADS, fitParams, internalThreadCut, threadGap, threadSolid, type ThreadSpec } from './threads';
 
 // ------------------------------------------------------------------ cable gland
@@ -125,7 +125,7 @@ export const FITTING_DEFS: PartDef[] = [
       { value: 'hole', label: 'otwór w ściance', hole: true, body: 'sel' },
     ],
     params: [
-      { key: 'cable', label: 'Średnica kabla', type: 'number', def: 5, min: 2, max: 16, step: 0.1, unit: 'mm' },
+      n('cable', 'Średnica kabla', 5, 2, 16, 0.1),
       select('size', 'Rozmiar', 'auto', [
         ['auto', 'Automatycznie wg kabla'],
         ['M12', 'M12×1,5 (kabel 3–6,5)'],
@@ -135,7 +135,7 @@ export const FITTING_DEFS: PartDef[] = [
         ['M20', 'M20×1,5 (kabel 6–12)'],
         ['M25', 'M25×1,5 (kabel 9–16)'],
       ]),
-      { key: 'wall', label: 'Grubość ścianki', type: 'number', def: 3, min: 1, max: 15, step: 0.2, unit: 'mm' },
+      n('wall', 'Grubość ścianki', 3, 1, 15, 0.2),
       ...fitParams('in'),
     ],
     build: gland,
@@ -147,8 +147,8 @@ export const FITTING_DEFS: PartDef[] = [
     hole: true,
     description: 'Otwór typu keyhole: duży otwór przepuści wtyczkę, a kabel wsuwa się w wąską szczelinę.',
     params: [
-      { key: 'plug', label: 'Średnica wtyczki', type: 'number', def: 14, min: 3, max: 60, step: 0.5, unit: 'mm' },
-      { key: 'cable', label: 'Szerokość szczeliny (kabel)', type: 'number', def: 6, min: 1, max: 30, step: 0.1, unit: 'mm' },
+      n('plug', 'Średnica wtyczki', 14, 3, 60, 0.5),
+      n('cable', 'Szerokość szczeliny (kabel)', 6, 1, 30, 0.1),
       { key: 'len', label: 'Odległość szczeliny', type: 'number', def: 14, min: 0, max: 100, unit: 'mm' },
       { key: 'H', label: 'Głębokość', type: 'number', def: 10, min: 0.5, max: 200, unit: 'mm' },
     ],
@@ -169,9 +169,9 @@ export const FITTING_DEFS: PartDef[] = [
     hole: false,
     description: 'Mostek przykręcany dwiema śrubami, dociska kabel do ścianki, żeby szarpnięcie nie wyrwało przewodów.',
     params: [
-      { key: 'cable', label: 'Średnica kabla', type: 'number', def: 6, min: 2, max: 30, step: 0.1, unit: 'mm' },
+      n('cable', 'Średnica kabla', 6, 2, 30, 0.1),
       { key: 'W', label: 'Szerokość', type: 'number', def: 10, min: 4, max: 60, unit: 'mm' },
-      { key: 'squeeze', label: 'Docisk', type: 'number', def: 0.5, min: 0, max: 3, step: 0.1, unit: 'mm' },
+      n('squeeze', 'Docisk', 0.5, 0, 3, 0.1),
       select('screw', 'Śruba', 'M3', [
         ['M2.5', 'M2,5'],
         ['M3', 'M3'],
@@ -201,9 +201,9 @@ export const FITTING_DEFS: PartDef[] = [
         ['5/8', '5/8" (15 mm)'],
         ['3/4', '3/4" (19 mm)'],
       ]),
-      { key: 'barbs', label: 'Liczba karbów', type: 'number', def: 3, min: 1, max: 8, step: 1 },
-      { key: 'seg', label: 'Długość karbu', type: 'number', def: 6, min: 3, max: 15, step: 0.5, unit: 'mm' },
-      { key: 'bore', label: 'Otwór przepływu', type: 'number', def: 8, min: 2, max: 16, step: 0.5, unit: 'mm' },
+      count('barbs', 'Liczba karbów', 3, 1, 8),
+      n('seg', 'Długość karbu', 6, 3, 15, 0.5),
+      n('bore', 'Otwór przepływu', 8, 2, 16, 0.5),
       select('base', 'Podstawa', 'thread', [
         ['thread', 'Gwint rurowy G + sześciokąt'],
         ['flange', 'Kołnierz z otworami'],
@@ -226,8 +226,8 @@ export const FITTING_DEFS: PartDef[] = [
     hole: true,
     description: 'Pierścieniowy rowek pod uszczelkę o-ring (czołowy). Szerokość 1,4 × przekrój, głębokość 0,75 × przekrój.',
     params: [
-      { key: 'ID', label: 'Średnica wewn. o-ringu', type: 'number', def: 20, min: 2, max: 300, step: 0.5, unit: 'mm' },
-      { key: 'CS', label: 'Przekrój o-ringu', type: 'number', def: 2, min: 0.5, max: 10, step: 0.1, unit: 'mm' },
+      n('ID', 'Średnica wewn. o-ringu', 20, 2, 300, 0.5),
+      n('CS', 'Przekrój o-ringu', 2, 0.5, 10, 0.1),
     ],
     build: (p) => {
       const id = num(p, 'ID'), cs = num(p, 'CS');
@@ -242,8 +242,8 @@ export const FITTING_DEFS: PartDef[] = [
     hole: false,
     description: 'Uszczelka o-ring do wydruku z TPU (miękkiego, 85A–95A). Przekrój kwadratowy drukuje się czyściej i uszczelnia tak samo dobrze; okrągły jak kupny.',
     params: [
-      { key: 'ID', label: 'Średnica wewnętrzna', type: 'number', def: 20, min: 2, max: 300, step: 0.1, unit: 'mm' },
-      { key: 'CS', label: 'Przekrój', type: 'number', def: 2, min: 1, max: 10, step: 0.1, unit: 'mm', hint: 'Do druku najlepiej 2 mm i więcej (dysza 0,4).' },
+      n('ID', 'Średnica wewnętrzna', 20, 2, 300, 0.1),
+      n('CS', 'Przekrój', 2, 1, 10, 0.1, { hint: 'Do druku najlepiej 2 mm i więcej (dysza 0,4).' }),
       select('section', 'Kształt przekroju', 'square', [['square', 'Kwadratowy (lepiej się drukuje)'], ['round', 'Okrągły']]),
     ],
     build: oringSolid,

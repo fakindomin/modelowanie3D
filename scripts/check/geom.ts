@@ -60,7 +60,10 @@ function safe<T>(f: () => T): T | string {
 
 function strip(v: any): any {
   if (v === undefined) return null;
-  return JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === 'number' ? r(x) : typeof x === 'function' ? 'fn' : x)));
+  // Keys sorted: the same field written in another order is the same field.
+  const sort = (x: any): any =>
+    Array.isArray(x) ? x.map(sort) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, sort(x[k])])) : x;
+  return sort(JSON.parse(JSON.stringify(v, (_k, x) => (typeof x === 'number' ? r(x) : typeof x === 'function' ? 'fn' : x))));
 }
 
 (async () => {
@@ -99,7 +102,7 @@ function collect(types: string[], wiz: boolean) {
     const p0 = defaultParams(def);
     const rec: any = { label: def.label, category: def.category, hole: def.hole, hidden: !!def.hidden, description: def.description };
     rec.pieces = def.pieces ?? null;
-    rec.form = safe(() => fieldsOf(def, p0));
+    rec.form = safe(() => strip(fieldsOf(def, p0)));
     rec.notes = safe(() => def.notes?.(p0) ?? null);
     rec.printTurn = safe(() => def.printTurn?.(p0) ?? null);
     rec.motions = safe(() => strip(def.motions?.(p0) ?? null));

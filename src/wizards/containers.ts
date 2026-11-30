@@ -1,7 +1,7 @@
 import { MAGNETS, type Params } from '../catalog';
 import { worldBox } from '../geom/parts';
 import type { Part, Vec3, WizValues } from '../types';
-import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, printerField, r1, tiles, wallFaces } from './common';
+import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, printerField, r1, tiles, wallFaces, slider, toggle } from './common';
 import { host, type WizTools } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -120,9 +120,9 @@ export const ORGANIZER_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'wymiary szuflady',
       fields: () => [
-        { kind: 'slider', key: 'dW', label: 'Szerokość wnętrza', min: 60, max: 800, step: 5, unit: 'mm' },
-        { kind: 'slider', key: 'dD', label: 'Głębokość wnętrza', min: 60, max: 800, step: 5, unit: 'mm' },
-        { kind: 'slider', key: 'dH', label: 'Wysokość wnętrza', min: 20, max: 250, step: 1, unit: 'mm' },
+        slider('dW', 'Szerokość wnętrza', 60, 800, 5, 'mm'),
+        slider('dD', 'Głębokość wnętrza', 60, 800, 5, 'mm'),
+        slider('dH', 'Wysokość wnętrza', 20, 250, 1, 'mm'),
         tiles('luz', [{ value: 0.5, label: '0,5 mm', desc: 'ciasno' }, { value: 1, label: '1 mm', desc: 'zwykle' }, { value: 2, label: '2 mm', desc: 'luźno' }], 'Luz od ścianek szuflady', 3),
       ],
     },
@@ -133,8 +133,8 @@ export const ORGANIZER_WIZARD: Wizard = {
       focusLabel: 'komory',
       fields: () => [
         tiles('mode', [{ value: 'one', label: 'Wkład z przegródkami', desc: 'dzielony tylko gdy za duży na stół' }, { value: 'bins', label: 'Osobne pojemniki', desc: 'każda komora wyjmowana' }]),
-        { kind: 'slider', key: 'nx', label: 'Komory wszerz', min: 1, max: 12, step: 1, unit: '' },
-        { kind: 'slider', key: 'ny', label: 'Komory w głąb', min: 1, max: 12, step: 1, unit: '' },
+        slider('nx', 'Komory wszerz', 1, 12, 1, ''),
+        slider('ny', 'Komory w głąb', 1, 12, 1, ''),
       ],
     },
     {
@@ -154,7 +154,7 @@ export const ORGANIZER_WIZARD: Wizard = {
       focusLabel: 'wygląd',
       fields: (v) => [
         ...faceTexFields(v, wallFaces(false)),
-        ...(v.mode === 'bins' ? [{ kind: 'toggle' as const, key: 'notch', label: 'Wycięcie na palec', desc: 'Półokrągłe wycięcie w przedniej ściance każdego pojemnika: łatwiej go wyjąć.' }] : []),
+        ...(v.mode === 'bins' ? [toggle('notch', 'Wycięcie na palec', 'Półokrągłe wycięcie w przedniej ściance każdego pojemnika: łatwiej go wyjąć.')] : []),
         { kind: 'text', key: 'text', label: 'Napis na przodzie każdej części', placeholder: 'np. ŚRUBKI', max: 24 },
         ...(String(v.text ?? '').trim() ? [tiles('textMode', [{ value: 'cut', label: 'Wycięty', desc: 'drukuje się czysto' }, { value: 'raised', label: 'Wypukły', desc: 'lepiej widać' }], undefined, 2)] : []),
       ],
@@ -327,9 +327,9 @@ export const BOX_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'wymiary',
       fields: (v) => [
-        { kind: 'slider', key: 'W', label: v.shape === 'rect' ? 'Szerokość' : v.shape === 'round' ? 'Średnica' : 'Rozstaw boków', min: 30, max: 250, step: 1, unit: 'mm' },
-        ...(v.shape === 'rect' ? [{ kind: 'slider' as const, key: 'D', label: 'Głębokość', min: 30, max: 250, step: 1, unit: 'mm' }] : []),
-        { kind: 'slider', key: 'H', label: 'Wysokość', min: 15, max: 200, step: 1, unit: 'mm' },
+        slider('W', v.shape === 'rect' ? 'Szerokość' : v.shape === 'round' ? 'Średnica' : 'Rozstaw boków', 30, 250, 1, 'mm'),
+        ...(v.shape === 'rect' ? [slider('D', 'Głębokość', 30, 250, 1, 'mm')] : []),
+        slider('H', 'Wysokość', 15, 200, 1, 'mm'),
         tiles('wall', [{ value: 1.6, label: '1,6 mm' }, { value: 2, label: '2 mm' }, { value: 3, label: '3 mm' }], 'Ścianka', 3),
       ],
     },
@@ -355,8 +355,8 @@ export const BOX_WIZARD: Wizard = {
       fields: (v) =>
         v.shape === 'rect'
           ? [
-              { kind: 'slider', key: 'nx', label: 'Komory wszerz', min: 1, max: 8, step: 1, unit: '' },
-              { kind: 'slider', key: 'ny', label: 'Komory w głąb', min: 1, max: 8, step: 1, unit: '' },
+              slider('nx', 'Komory wszerz', 1, 8, 1, ''),
+              slider('ny', 'Komory w głąb', 1, 8, 1, ''),
               ...(v.close !== 'slide' ? [tiles('rad', [{ value: 0, label: 'Ostre' }, { value: 4, label: '4 mm' }, { value: 8, label: '8 mm' }], 'Narożniki', 3)] : []),
             ]
           : [tiles('nr', [{ value: 0, label: 'Bez' }, { value: 2, label: '2' }, { value: 3, label: '3' }, { value: 4, label: '4' }, { value: 6, label: '6' }].slice(0, 5), 'Komory (jak tort)', 4)],
@@ -458,8 +458,8 @@ export const CABINET_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'szafka',
       fields: () => [
-        { kind: 'slider', key: 'cols', label: 'Kolumny', min: 1, max: 6, step: 1, unit: '' },
-        { kind: 'slider', key: 'rows', label: 'Rzędy', min: 1, max: 8, step: 1, unit: '' },
+        slider('cols', 'Kolumny', 1, 6, 1, ''),
+        slider('rows', 'Rzędy', 1, 8, 1, ''),
       ],
     },
     {
@@ -468,9 +468,9 @@ export const CABINET_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'szuflady',
       fields: () => [
-        { kind: 'slider', key: 'w', label: 'Szerokość', min: 20, max: 250, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'h', label: 'Wysokość', min: 12, max: 150, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'D', label: 'Głębokość', min: 30, max: 250, step: 1, unit: 'mm' },
+        slider('w', 'Szerokość', 20, 250, 1, 'mm'),
+        slider('h', 'Wysokość', 12, 150, 1, 'mm'),
+        slider('D', 'Głębokość', 30, 250, 1, 'mm'),
         tiles('T', [{ value: 1.6, label: '1,6 mm' }, { value: 2, label: '2 mm' }, { value: 3, label: '3 mm' }], 'Ścianki szafki', 3),
       ],
     },
@@ -480,8 +480,8 @@ export const CABINET_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'szuflady',
       fields: () => [
-        { kind: 'slider', key: 'nx', label: 'Komory wszerz', min: 1, max: 6, step: 1, unit: '' },
-        { kind: 'slider', key: 'ny', label: 'Komory w głąb', min: 1, max: 6, step: 1, unit: '' },
+        slider('nx', 'Komory wszerz', 1, 6, 1, ''),
+        slider('ny', 'Komory w głąb', 1, 6, 1, ''),
         tiles('catch', [{ value: 'none', label: 'Bez zatrzasku' }, { value: '6x2', label: 'Magnes Ø6 × 2' }, { value: '8x2', label: 'Magnes Ø8 × 2' }], 'Zatrzask', 3),
       ],
     },

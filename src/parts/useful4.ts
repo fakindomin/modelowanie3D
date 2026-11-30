@@ -1,10 +1,10 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
-import type { ParamDef, Params, PartDef } from './def';
-import { block, box, cyl, cylX, num, rblock, select, union, C, ringCS, row } from './util';
+import type { Params, PartDef } from './def';
+import { block, box, cyl, cylX, num, rblock, select, union, C, ringCS, row, adv, count, n, nv, bool } from './util';
 import { FONT, textOutline } from './text';
 import { internalThreadCut, type ThreadSpec } from './threads';
-import { type P2, adv, arc, ccw, count, csHole, csHoleX, hookPlate, n, nv, screwOf, screwParams, stroke } from './useful';
+import { type P2, arc, ccw, csHole, csHoleX, hookPlate, screwOf, screwParams, stroke } from './useful';
 
 /**
  * Fourth batch of everyday things: the 3D printer, pets, bike and car, and more for the kitchen,
@@ -22,7 +22,6 @@ const xzPrism = (pts: P2[], y0: number, y1: number) => ccw(pts).extrude(y1 - y0)
 /** A polygon drawn in (y, z), stretched along X from x0 to x1. */
 const yzPrism = (pts: P2[], x0: number, x1: number) => ccw(pts).extrude(x1 - x0).rotate([90, 0, 90]).translate([x0, 0, 0]);
 const rev = (pts: P2[], seg = 96) => M().Manifold.revolve(ccw(pts), seg);
-const bool = (key: string, label: string, def: boolean, hint?: string): ParamDef => ({ key, label, type: 'bool', def, hint });
 
 /** Split ring round a bar with two ears for an M4 bolt and nut (side profile, bar along Z, `w` wide). */
 function barClamp(bar: number, w: number, extra: CrossSection[] = []): Manifold {
@@ -1015,24 +1014,24 @@ export const USEFUL4_DEFS: PartDef[] = [
     description: 'Część zamienna z wymiarów zdjętych suwmiarką: tuleja, podkładka, nasadka na nogę, gałka na oś albo kółko. Wpisujesz to, co pokazuje suwmiarka; luz do otworów dodaje się sam.',
     params: [
       select('kind', 'Część', 'sleeve', [['sleeve', 'Tuleja'], ['washer', 'Podkładka'], ['legCap', 'Nasadka na nogę'], ['knob', 'Gałka na oś'], ['wheel', 'Kółko']]),
-      { ...n('OD', 'Średnica zewnętrzna', 20, 3, 250, 0.1), show: (p) => ['sleeve', 'washer', 'wheel'].includes(String(p.kind)) },
-      { ...n('ID', 'Średnica otworu', 8, 1, 240, 0.1), show: (p) => p.kind === 'sleeve' || p.kind === 'washer' },
-      { ...n('L', 'Długość', 15, 1, 250, 0.1), show: (p) => p.kind === 'sleeve' },
-      { ...n('T', 'Grubość', 2, 0.6, 20, 0.1), show: (p) => p.kind === 'washer' },
-      { ...n('flD', 'Kołnierz: średnica (0 = bez)', 0, 0, 250, 0.1), show: (p) => p.kind === 'sleeve' },
-      { ...n('flT', 'Kołnierz: grubość', 2, 0.8, 20, 0.1), show: (p) => p.kind === 'sleeve' && nv(p, 'flD', 0) > 0 },
+      n('OD', 'Średnica zewnętrzna', 20, 3, 250, 0.1, { show: (p) => ['sleeve', 'washer', 'wheel'].includes(String(p.kind)) }),
+      n('ID', 'Średnica otworu', 8, 1, 240, 0.1, { show: (p) => p.kind === 'sleeve' || p.kind === 'washer' }),
+      n('L', 'Długość', 15, 1, 250, 0.1, { show: (p) => p.kind === 'sleeve' }),
+      n('T', 'Grubość', 2, 0.6, 20, 0.1, { show: (p) => p.kind === 'washer' }),
+      n('flD', 'Kołnierz: średnica (0 = bez)', 0, 0, 250, 0.1, { show: (p) => p.kind === 'sleeve' }),
+      n('flT', 'Kołnierz: grubość', 2, 0.8, 20, 0.1, { show: (p) => p.kind === 'sleeve' && nv(p, 'flD', 0) > 0 }),
       { ...select('shape', 'Przekrój nogi', 'round', [['round', 'Okrągły'], ['square', 'Kwadratowy']]), show: (p) => p.kind === 'legCap' },
-      { ...n('A', 'Noga: średnica / bok', 22, 5, 120, 0.1), show: (p) => p.kind === 'legCap' },
-      { ...n('P', 'Głębokość nasadki', 15, 3, 80, 0.5), show: (p) => p.kind === 'legCap' },
-      { ...n('B', 'Grubość spodu', 3, 1, 15, 0.5), show: (p) => p.kind === 'legCap' },
-      { ...n('w', 'Grubość ścianki', 2, 1.2, 6, 0.2), show: (p) => p.kind === 'legCap' },
-      { ...n('D', 'Średnica gałki', 30, 8, 120, 0.5), show: (p) => p.kind === 'knob' },
-      { ...n('H', 'Wysokość gałki', 18, 5, 80, 0.5), show: (p) => p.kind === 'knob' },
-      { ...n('d', 'Średnica osi', 6, 2, 30, 0.1), show: (p) => p.kind === 'knob' },
-      { ...n('flat', 'Ścięcie osi (D)', 0, 0, 10, 0.1, 'Średnica osi minus wymiar w miejscu ścięcia; 0 = oś okrągła.'), show: (p) => p.kind === 'knob' },
-      { ...n('depth', 'Głębokość osi w gałce', 10, 3, 70, 0.5), show: (p) => p.kind === 'knob' },
-      { ...n('W', 'Szerokość kółka', 12, 2, 80, 0.1), show: (p) => p.kind === 'wheel' },
-      { ...n('ax', 'Średnica osi kółka', 6, 1, 60, 0.1), show: (p) => p.kind === 'wheel' },
+      n('A', 'Noga: średnica / bok', 22, 5, 120, 0.1, { show: (p) => p.kind === 'legCap' }),
+      n('P', 'Głębokość nasadki', 15, 3, 80, 0.5, { show: (p) => p.kind === 'legCap' }),
+      n('B', 'Grubość spodu', 3, 1, 15, 0.5, { show: (p) => p.kind === 'legCap' }),
+      n('w', 'Grubość ścianki', 2, 1.2, 6, 0.2, { show: (p) => p.kind === 'legCap' }),
+      n('D', 'Średnica gałki', 30, 8, 120, 0.5, { show: (p) => p.kind === 'knob' }),
+      n('H', 'Wysokość gałki', 18, 5, 80, 0.5, { show: (p) => p.kind === 'knob' }),
+      n('d', 'Średnica osi', 6, 2, 30, 0.1, { show: (p) => p.kind === 'knob' }),
+      n('flat', 'Ścięcie osi (D)', 0, 0, 10, 0.1, { hint: 'Średnica osi minus wymiar w miejscu ścięcia; 0 = oś okrągła.', show: (p) => p.kind === 'knob' }),
+      n('depth', 'Głębokość osi w gałce', 10, 3, 70, 0.5, { show: (p) => p.kind === 'knob' }),
+      n('W', 'Szerokość kółka', 12, 2, 80, 0.1, { show: (p) => p.kind === 'wheel' }),
+      n('ax', 'Średnica osi kółka', 6, 1, 60, 0.1, { show: (p) => p.kind === 'wheel' }),
       adv('fit', 'Luz w otworach', 0.25, 0, 1, 0.05),
     ],
     build: measured,
@@ -1045,9 +1044,9 @@ export const USEFUL4_DEFS: PartDef[] = [
       n('d', 'Średnica pręta', 8, 6, 20, 0.5),
       n('S', 'Rozstaw prętów', 60, 30, 200),
       { ...select('bush', 'Ślizg', 'lm', [['lm', 'Łożyska liniowe LMxUU'], ['print', 'Drukowana tuleja']]), show: (p) => p.piece !== 'end' },
-      { ...n('Lc', 'Długość wózka', 60, 30, 200), show: (p) => p.piece !== 'end' },
-      { ...n('B', 'Łożysko: średnica zewnętrzna', 15, 8, 30, 0.5), show: (p) => p.piece !== 'end' && p.bush !== 'print', more: true },
-      { ...n('BL', 'Łożysko: długość', 24, 10, 40, 0.5), show: (p) => p.piece !== 'end' && p.bush !== 'print', more: true },
+      n('Lc', 'Długość wózka', 60, 30, 200, 1, { show: (p) => p.piece !== 'end' }),
+      n('B', 'Łożysko: średnica zewnętrzna', 15, 8, 30, 0.5, { show: (p) => p.piece !== 'end' && p.bush !== 'print', more: true }),
+      n('BL', 'Łożysko: długość', 24, 10, 40, 0.5, { show: (p) => p.piece !== 'end' && p.bush !== 'print', more: true }),
       adv('screwD', 'Średnica wkrętu', 3, 2.5, 5, 0.5),
     ],
     build: linearRail,
@@ -1081,10 +1080,10 @@ export const USEFUL4_DEFS: PartDef[] = [
       n('W', 'Szerokość drzwiczek', 150, 40, 300),
       n('H', 'Wysokość drzwiczek', 200, 40, 300),
       { ...select('handle', 'Uchwyt', 'knob', [['none', 'Bez'], ['knob', 'Otwór na gałkę M4'], ['notch', 'Wycięcie na palec']]), show: (p) => p.piece !== 'strip' },
-      { ...bool('magnets', 'Gniazda na magnesy', true), show: (p) => p.piece !== 'strip' },
-      { ...n('magD', 'Magnes: średnica', 8, 4, 15), show: (p) => p.piece !== 'strip' && p.magnets !== false, more: true },
-      { ...n('magH', 'Magnes: wysokość', 3, 1, 5, 0.5), show: (p) => p.piece !== 'strip' && p.magnets !== false, more: true },
-      { ...n('screwD', 'Średnica wkrętu', 4, 3, 5, 0.5), show: (p) => p.piece === 'strip' },
+      bool('magnets', 'Gniazda na magnesy', true, { show: (p) => p.piece !== 'strip' }),
+      n('magD', 'Magnes: średnica', 8, 4, 15, 1, { show: (p) => p.piece !== 'strip' && p.magnets !== false, more: true }),
+      n('magH', 'Magnes: wysokość', 3, 1, 5, 0.5, { show: (p) => p.piece !== 'strip' && p.magnets !== false, more: true }),
+      n('screwD', 'Średnica wkrętu', 4, 3, 5, 0.5, { show: (p) => p.piece === 'strip' }),
       adv('T', 'Grubość', 4, 3, 8, 0.5),
       adv('strip', 'Szerokość listwy', 18, 12, 40, 1),
       adv('luz', 'Luz zawiasu', 0.4, 0.3, 0.8, 0.05),
@@ -1103,10 +1102,10 @@ export const USEFUL4_DEFS: PartDef[] = [
       select('kind', 'Element', 'bin', [['bin', 'Pojemnik'], ['lid', 'Pokrywka na górę']]),
       n('W', 'Szerokość', 120, 40, 300),
       n('D', 'Głębokość', 90, 40, 300),
-      { ...n('H', 'Wysokość', 50, 20, 250), show: (p) => p.kind !== 'lid' },
-      { ...count('nx', 'Przegródki wzdłuż', 1, 1, 8), show: (p) => p.kind !== 'lid' },
-      { ...count('ny', 'Przegródki w poprzek', 1, 1, 8), show: (p) => p.kind !== 'lid' },
-      { ...bool('grab', 'Wycięcie z przodu', false, 'Sięgasz do środka, gdy pojemniki stoją jeden na drugim.'), show: (p) => p.kind !== 'lid' },
+      n('H', 'Wysokość', 50, 20, 250, 1, { show: (p) => p.kind !== 'lid' }),
+      count('nx', 'Przegródki wzdłuż', 1, 1, 8, { show: (p) => p.kind !== 'lid' }),
+      count('ny', 'Przegródki w poprzek', 1, 1, 8, { show: (p) => p.kind !== 'lid' }),
+      bool('grab', 'Wycięcie z przodu', false, { hint: 'Sięgasz do środka, gdy pojemniki stoją jeden na drugim.', show: (p) => p.kind !== 'lid' }),
       adv('rad', 'Zaokrąglenie narożników', 4, 0, 20, 0.5),
       adv('T', 'Grubość ścianki', 1.6, 1.2, 4, 0.2),
       adv('B', 'Grubość dna', 1.2, 0.8, 4, 0.2),
@@ -1137,9 +1136,9 @@ export const USEFUL4_DEFS: PartDef[] = [
     description: 'Na ścianę: ramię z kołnierzem, na które wsuwasz szpulę. Na stół: podstawa, dwa stojaki, oś i dwa stożki, które centrują szpulę w otworze.',
     params: [
       select('mode', 'Rodzaj', 'wall', [['wall', 'Ramię na ścianę'], ['table', 'Stojak na stół (oś i stożki)']]),
-      n('hub', 'Średnica otworu szpuli', 53, 25, 80, 0.5, 'Bambu i większość szpul: 52–55 mm, małe szpule: 38 mm.'),
+      n('hub', 'Średnica otworu szpuli', 53, 25, 80, 0.5, { hint: 'Bambu i większość szpul: 52–55 mm, małe szpule: 38 mm.' }),
       n('SW', 'Szerokość szpuli', 70, 30, 120),
-      n('R', 'Promień szpuli', 100, 50, 150, 1, undefined, (p) => p.mode === 'table'),
+      n('R', 'Promień szpuli', 100, 50, 150, 1, { show: (p) => p.mode === 'table' }),
       ...screwParams.map((q) => ({ ...q, show: (p: Params) => p.mode !== 'table' && (q.show ? q.show(p) : true) })),
       adv('axle', 'Średnica osi', 20, 12, 30, 1),
       adv('T', 'Grubość płytki', 5, 3, 10, 0.5),
@@ -1161,7 +1160,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'nozzleOrganizer', label: 'Organizer na dysze i narzędzia', category: 'useful', hole: false,
     description: 'Klocek z otworami na dysze z gwintem M6 i rząd otworów na igły do czyszczenia, klucze imbusowe albo pęsetę.',
-    params: [count('N', 'Liczba dysz', 8, 1, 30), count('cols', 'Dysz w rzędzie', 4, 1, 10), n('d', 'Otwór na dyszę', 6.3, 4, 20, 0.1, 'M6 (V6, MK8): 6,3. Dysze z radiatorem: zmierz.'), count('tools', 'Otwory na narzędzia', 5, 0, 12), adv('td', 'Otwór na narzędzie', 4, 2, 10, 0.5), adv('depth', 'Głębokość otworów', 8, 4, 20, 0.5)],
+    params: [count('N', 'Liczba dysz', 8, 1, 30), count('cols', 'Dysz w rzędzie', 4, 1, 10), n('d', 'Otwór na dyszę', 6.3, 4, 20, 0.1, { hint: 'M6 (V6, MK8): 6,3. Dysze z radiatorem: zmierz.' }), count('tools', 'Otwory na narzędzia', 5, 0, 12), adv('td', 'Otwór na narzędzie', 4, 2, 10, 0.5), adv('depth', 'Głębokość otworów', 8, 4, 20, 0.5)],
     build: nozzleOrganizer,
   },
   {
@@ -1174,7 +1173,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'petBowl', label: 'Miska dla zwierzaka', category: 'useful', hole: false,
     description: 'Miska ze ściankami pochylonymi o 30° (drukuje się bez podpór). Opcjonalny stojak z oknami podnosi ją dla dużego psa; miska wpada w stożkowe gniazdo.',
-    params: [n('D', 'Średnica u góry', 150, 60, 230), n('H', 'Głębokość', 50, 20, 90), n('Hs', 'Wysokość stojaka', 0, 0, 150, 5, '0 = bez stojaka.'), adv('wall', 'Grubość ścianki', 2.4, 1.6, 5, 0.2), adv('floor', 'Grubość dna', 3, 1.6, 6, 0.2)],
+    params: [n('D', 'Średnica u góry', 150, 60, 230), n('H', 'Głębokość', 50, 20, 90), n('Hs', 'Wysokość stojaka', 0, 0, 150, 5, { hint: '0 = bez stojaka.' }), adv('wall', 'Grubość ścianki', 2.4, 1.6, 5, 0.2), adv('floor', 'Grubość dna', 3, 1.6, 6, 0.2)],
     build: petBowl,
   },
   {
@@ -1199,7 +1198,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'barPhoneMount', label: 'Uchwyt na telefon na kierownicę', category: 'useful', hole: false,
     description: 'Obejma na kierownicę (śruba M4 z nakrętką) z prowadnicą na jaskółczy ogon i kołyska na telefon, która się na nią wsuwa. Podaj średnicę kierownicy i wymiary telefonu z etui.',
-    params: [n('bar', 'Średnica kierownicy', 25.4, 15, 40, 0.1, 'Przy chwytach 22,2, przy mostku 25,4 albo 31,8.'), n('PW', 'Szerokość telefonu', 75, 55, 95, 0.5), n('PT', 'Grubość telefonu', 9, 6, 16, 0.5), n('Hc', 'Wysokość kołyski', 90, 60, 160)],
+    params: [n('bar', 'Średnica kierownicy', 25.4, 15, 40, 0.1, { hint: 'Przy chwytach 22,2, przy mostku 25,4 albo 31,8.' }), n('PW', 'Szerokość telefonu', 75, 55, 95, 0.5), n('PT', 'Grubość telefonu', 9, 6, 16, 0.5), n('Hc', 'Wysokość kołyski', 90, 60, 160)],
     build: barPhoneMount,
   },
   {
@@ -1217,14 +1216,14 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'ventCupHolder', label: 'Uchwyt na kubek do kratki', category: 'useful', hole: false,
     description: 'Pierścień na kubek albo puszkę i klips na lamelkę kratki nawiewu, połączone wsuwaną prowadnicą. Podaj średnicę kubka i grubość lamelki.',
-    params: [n('dc', 'Średnica kubka', 70, 50, 100, 0.5, 'Puszka 0,33 l: 66, kubek termiczny: 70–80.'), n('Hr', 'Wysokość pierścienia', 45, 30, 80), n('lg', 'Grubość lamelki', 2, 1, 5, 0.1), n('dv', 'Głębokość klipsa', 18, 10, 30), bool('handle', 'Wycięcie na ucho', true)],
+    params: [n('dc', 'Średnica kubka', 70, 50, 100, 0.5, { hint: 'Puszka 0,33 l: 66, kubek termiczny: 70–80.' }), n('Hr', 'Wysokość pierścienia', 45, 30, 80), n('lg', 'Grubość lamelki', 2, 1, 5, 0.1), n('dv', 'Głębokość klipsa', 18, 10, 30), bool('handle', 'Wycięcie na ucho', true)],
     build: ventCupHolder,
   },
   // ---- kitchen
   {
     type: 'paperTowelHolder', label: 'Uchwyt na ręcznik papierowy', category: 'useful', hole: false,
     description: 'Dwa wsporniki (na ścianę, pod szafkę albo nasuwane na półkę jak litera U) i drążek z czopami. Szerszy drążek drukuje się z dwóch połówek wsuwanych jedna w drugą.',
-    params: [select('mode', 'Montaż', 'wall', [['wall', 'Na ścianę'], ['under', 'Pod szafkę (na wkręty)'], ['shelf', 'Nasuwany na półkę (U)']]), n('st', 'Grubość półki', 18, 5, 40, 0.5, 'Zmierz suwmiarką; uchwyt trzyma się na wcisk.', (p) => p.mode === 'shelf'), n('RW', 'Szerokość rolki', 230, 100, 300), n('rd', 'Średnica drążka', 30, 20, 38, 1, 'Mniejsza niż otwór tulejki (zwykle 40 mm).'), n('A', 'Odstęp drążka od ściany / półki', 70, 50, 120, 1, 'Połowa średnicy pełnej rolki i trochę zapasu.'), ...screwParams.map((q) => ({ ...q, show: (p: Params) => p.mode !== 'shelf' && (q.show ? q.show(p) : true) })), adv('Ud', 'Głębokość nasunięcia na półkę', 40, 20, 80, 1)],
+    params: [select('mode', 'Montaż', 'wall', [['wall', 'Na ścianę'], ['under', 'Pod szafkę (na wkręty)'], ['shelf', 'Nasuwany na półkę (U)']]), n('st', 'Grubość półki', 18, 5, 40, 0.5, { hint: 'Zmierz suwmiarką; uchwyt trzyma się na wcisk.', show: (p) => p.mode === 'shelf' }), n('RW', 'Szerokość rolki', 230, 100, 300), n('rd', 'Średnica drążka', 30, 20, 38, 1, { hint: 'Mniejsza niż otwór tulejki (zwykle 40 mm).' }), n('A', 'Odstęp drążka od ściany / półki', 70, 50, 120, 1, { hint: 'Połowa średnicy pełnej rolki i trochę zapasu.' }), ...screwParams.map((q) => ({ ...q, show: (p: Params) => p.mode !== 'shelf' && (q.show ? q.show(p) : true) })), adv('Ud', 'Głębokość nasunięcia na półkę', 40, 20, 80, 1)],
     build: paperTowelHolder,
   },
   {
@@ -1267,7 +1266,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'toiletPaperHolder', label: 'Uchwyt na papier toaletowy', category: 'useful', hole: false,
     description: 'Ramię z końcówką w górę, na wkręty albo taśmę. Opcjonalnie z półeczką na telefon nad rolką.',
-    params: [n('D', 'Długość ramienia', 115, 90, 150, 1, 'Szerokość rolki (ok. 100 mm) i trochę zapasu.'), n('hookW', 'Szerokość ramienia', 22, 15, 40), n('H', 'Wysokość płytki', 70, 50, 120), n('tip', 'Końcówka w górę', 10, 5, 20), { key: 'shelf', label: 'Półeczka na telefon', type: 'bool', def: false }, n('Ds', 'Głębokość półeczki', 70, 40, 100, 1, undefined, (p) => p.shelf === true), ...screwParams, adv('Ls', 'Szerokość z półeczką', 150, 100, 220, 1), adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
+    params: [n('D', 'Długość ramienia', 115, 90, 150, 1, { hint: 'Szerokość rolki (ok. 100 mm) i trochę zapasu.' }), n('hookW', 'Szerokość ramienia', 22, 15, 40), n('H', 'Wysokość płytki', 70, 50, 120), n('tip', 'Końcówka w górę', 10, 5, 20), { key: 'shelf', label: 'Półeczka na telefon', type: 'bool', def: false }, n('Ds', 'Głębokość półeczki', 70, 40, 100, 1, { show: (p) => p.shelf === true }), ...screwParams, adv('Ls', 'Szerokość z półeczką', 150, 100, 220, 1), adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
     build: toiletPaperHolder,
   },
   // ---- garden
@@ -1305,7 +1304,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'tapeHolder', label: 'Uchwyt na taśmy', category: 'useful', hole: false,
     description: 'Ramiona na rolki taśmy (izolacyjna, malarska, pakowa) na płytce do ściany. Długość ramienia = łączna szerokość rolek.',
-    params: [count('N', 'Liczba ramion', 2, 1, 6), n('D', 'Długość ramienia', 60, 20, 150), n('hookW', 'Szerokość ramienia', 20, 10, 40), n('gap', 'Odstęp ramion', 70, 30, 120, 1, 'Większy niż średnica rolki (zwykle 60–110).'), n('H', 'Wysokość płytki', 50, 30, 100), n('tip', 'Końcówka w górę', 6, 3, 15), ...screwParams, adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
+    params: [count('N', 'Liczba ramion', 2, 1, 6), n('D', 'Długość ramienia', 60, 20, 150), n('hookW', 'Szerokość ramienia', 20, 10, 40), n('gap', 'Odstęp ramion', 70, 30, 120, 1, { hint: 'Większy niż średnica rolki (zwykle 60–110).' }), n('H', 'Wysokość płytki', 50, 30, 100), n('tip', 'Końcówka w górę', 6, 3, 15), ...screwParams, adv('T', 'Grubość płytki', 5, 3, 8, 0.5)],
     build: tapeHolder,
   },
   {
@@ -1333,8 +1332,8 @@ export const USEFUL4_DEFS: PartDef[] = [
     params: [
       select('vesa', 'Rozstaw VESA', '100', [['75', '75 × 75'], ['100', '100 × 100']]),
       select('board', 'Płytka', 'rpi', [['rpi', 'Raspberry Pi (58 × 49, M2,5)'], ['uno', 'Arduino Uno'], ['custom', 'Własna (otwory w rogach)']]),
-      n('bw', 'Szerokość płytki', 80, 30, 150, 0.5, undefined, (p) => p.board === 'custom'),
-      n('bh', 'Wysokość płytki', 60, 30, 150, 0.5, undefined, (p) => p.board === 'custom'),
+      n('bw', 'Szerokość płytki', 80, 30, 150, 0.5, { show: (p) => p.board === 'custom' }),
+      n('bh', 'Wysokość płytki', 60, 30, 150, 0.5, { show: (p) => p.board === 'custom' }),
       adv('T', 'Grubość płyty', 5, 3, 8, 0.5),
       adv('hs', 'Wysokość kołków', 6, 3, 15, 0.5),
     ],
@@ -1350,7 +1349,7 @@ export const USEFUL4_DEFS: PartDef[] = [
   {
     type: 'marbleMaze', label: 'Labirynt na kulkę', category: 'useful', hole: false,
     description: 'Losowy labirynt ze ściankami na płytce; kulkę (kupioną stalową 6–8 mm albo wydrukowaną z dwóch połówek) prowadzisz od znaczka startu do dołka na mecie. Inny numer = inny labirynt.',
-    params: [count('N', 'Liczba pól w rzędzie', 8, 4, 20), n('ball', 'Średnica kulki', 8, 5, 16, 0.5), count('seed', 'Numer labiryntu', 1, 1, 999), bool('printBall', 'Kulka do druku', false, 'Dwie połówki do sklejenia, w środku miejsce na śrut albo nakrętkę (ciężar). Stalowa toczy się lepiej.')],
+    params: [count('N', 'Liczba pól w rzędzie', 8, 4, 20), n('ball', 'Średnica kulki', 8, 5, 16, 0.5), count('seed', 'Numer labiryntu', 1, 1, 999), bool('printBall', 'Kulka do druku', false, { hint: 'Dwie połówki do sklejenia, w środku miejsce na śrut albo nakrętkę (ciężar). Stalowa toczy się lepiej.' })],
     build: marbleMaze,
   },
   {

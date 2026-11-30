@@ -4,6 +4,11 @@ import { roundRect } from '../geom/edges';
 import type { ParamDef, Params } from './def';
 
 export const num = (p: Params, k: string) => Number(p[k]);
+/** A number that may be missing in a part saved before the field existed: `d` then. */
+export const nv = (p: Params, k: string, d: number) => {
+  const v = Number(p[k]);
+  return p[k] !== undefined && p[k] !== '' && Number.isFinite(v) ? v : d;
+};
 
 /** Manifold's 2D sections (circle, square, hull…). */
 export const C = () => M().CrossSection;
@@ -113,3 +118,26 @@ export const select = (key: string, label: string, def: string, options: [string
 });
 
 export const metric = (keys: string[], def: string): ParamDef => select('size', 'Rozmiar', def, keys.map((k) => [k, k]));
+
+// ------------------------------------------------------------------ size fields (one way for every model)
+
+/** Optional parts of a field: a hint under it, when it shows, „Więcej wymiarów”, its group in the panel. */
+export interface FieldOpts {
+  hint?: string;
+  show?: (p: Params) => boolean;
+  more?: boolean;
+  group?: string;
+  /** Letter of the element's end this field chooses. */
+  end?: string;
+}
+
+type NumberDef = Extract<ParamDef, { type: 'number' }>;
+
+/** A size in mm. */
+export const n = (key: string, label: string, def: number, min: number, max: number, step = 1, o: FieldOpts = {}): NumberDef => ({ key, label, type: 'number', def, min, max, step, unit: 'mm', ...o });
+/** A rarely changed size, under „Więcej wymiarów”. */
+export const adv = (key: string, label: string, def: number, min: number, max: number, step = 0.1, o: FieldOpts = {}): NumberDef => n(key, label, def, min, max, step, { ...o, more: true });
+/** A whole number of things (no unit). */
+export const count = (key: string, label: string, def: number, min: number, max: number, o: FieldOpts = {}): NumberDef => ({ key, label, type: 'number', def, min, max, step: 1, ...o });
+/** A yes / no switch. */
+export const bool = (key: string, label: string, def: boolean, o: FieldOpts = {}): ParamDef => ({ key, label, type: 'bool', def, ...o });

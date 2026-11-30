@@ -1,6 +1,6 @@
 import { matePhase } from '../parts/gears';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, hint } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -230,7 +230,7 @@ export const GEARBOX_WIZARD: Wizard = {
         const g = gearTrain(v);
         return [
           tiles('ratio', [3, 5, 10, 20, 50, 100].map((r) => ({ value: r, label: `1 : ${r}` })), 'Przełożenie', 3),
-          { kind: 'hint', text: `${plural(g.n, 'stopień', 'stopnie', 'stopni')}: zębnik ${g.z1} i koło ${g.z2} zębów, razem ${mm(g.ratio)} : 1.` },
+          hint(`${plural(g.n, 'stopień', 'stopnie', 'stopni')}: zębnik ${g.z1} i koło ${g.z2} zębów, razem ${mm(g.ratio)} : 1.`),
         ];
       },
     },

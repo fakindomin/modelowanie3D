@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Part, Vec3 } from '../types';
 import { M } from '../geom/manifold';
 import type { Params, PartDef } from './def';
-import { num, select } from './util';
+import { num, select, n } from './util';
 
 /**
  * Cut-outs for common connectors, as seen from outside the wall (x to the right, z up).
@@ -184,15 +184,15 @@ export const CONNECTOR_DEFS: PartDef[] = [
         ['socket', 'Gniazdo wkładane w ściankę'],
         ['plug', 'Wtyczka do gniazda na płytce w środku'],
       ]),
-      { key: 'd', label: 'Średnica', type: 'number', def: 8.1, min: 1, max: 60, step: 0.1, unit: 'mm', show: (p) => ['circle', 'dflat'].includes(CONNECTORS[String(p.kind)]?.shape) },
-      { key: 'luz', label: 'Luz na stronę', type: 'number', def: 0.2, min: 0, max: 1.5, step: 0.05, unit: 'mm', hint: 'Dodawany z każdej strony otworu. 0,2 mm zwykle daje wcisk bez szlifowania.' },
-      { key: 'wall', label: 'Grubość ścianki', type: 'number', def: 2, min: 0.6, max: 20, step: 0.2, unit: 'mm', hint: 'Ustawiana sama według zaznaczonego pudełka.' },
-      { key: 'fw', label: 'Szerokość wzmocnienia', type: 'number', def: 3, min: 1, max: 20, step: 0.5, unit: 'mm', group: 'Wzmocnienie od środka', hint: 'Ramka dookoła otworu po wewnętrznej stronie ścianki. Nie potrzebujesz jej? Usuń element „wzmocnienie”.' },
-      { key: 'ft', label: 'Grubość wzmocnienia', type: 'number', def: 2, min: 0.4, max: 20, step: 0.2, unit: 'mm', hint: 'Gniazda z gwintem (DC, jack, GX): gwint musi przejść przez ściankę i ramkę, żeby złapać nakrętkę.' },
+      n('d', 'Średnica', 8.1, 1, 60, 0.1, { show: (p) => ['circle', 'dflat'].includes(CONNECTORS[String(p.kind)]?.shape) }),
+      n('luz', 'Luz na stronę', 0.2, 0, 1.5, 0.05, { hint: 'Dodawany z każdej strony otworu. 0,2 mm zwykle daje wcisk bez szlifowania.' }),
+      n('wall', 'Grubość ścianki', 2, 0.6, 20, 0.2, { hint: 'Ustawiana sama według zaznaczonego pudełka.' }),
+      n('fw', 'Szerokość wzmocnienia', 3, 1, 20, 0.5, { group: 'Wzmocnienie od środka', hint: 'Ramka dookoła otworu po wewnętrznej stronie ścianki. Nie potrzebujesz jej? Usuń element „wzmocnienie”.' }),
+      n('ft', 'Grubość wzmocnienia', 2, 0.4, 20, 0.2, { hint: 'Gniazda z gwintem (DC, jack, GX): gwint musi przejść przez ściankę i ramkę, żeby złapać nakrętkę.' }),
       { key: 'screws', label: 'Otwory na śruby', type: 'bool', def: false, show: (p) => !!CONNECTORS[String(p.kind)]?.screws },
-      { key: 'sp', label: 'Rozstaw śrub', type: 'number', def: 15, min: 4, max: 100, step: 0.5, unit: 'mm', show: (p) => !!p.screws && !!CONNECTORS[String(p.kind)]?.screws },
-      { key: 'sd', label: 'Średnica otworów na śruby', type: 'number', def: 2.2, min: 1, max: 8, step: 0.1, unit: 'mm', show: (p) => !!p.screws && !!CONNECTORS[String(p.kind)]?.screws },
-      { key: 'snapT', label: 'Ścianka pod zatrzaskami', type: 'number', def: 1.6, min: 0.6, max: 5, step: 0.1, unit: 'mm', show: (p) => !!CONNECTORS[String(p.kind)]?.snap && p.mode !== 'plug', hint: 'Zatrzaski gniazd i wyłączników łapią ściankę 1–2 mm; grubsza zostaje pocieniona dookoła otworu.' },
+      n('sp', 'Rozstaw śrub', 15, 4, 100, 0.5, { show: (p) => !!p.screws && !!CONNECTORS[String(p.kind)]?.screws }),
+      n('sd', 'Średnica otworów na śruby', 2.2, 1, 8, 0.1, { show: (p) => !!p.screws && !!CONNECTORS[String(p.kind)]?.screws }),
+      n('snapT', 'Ścianka pod zatrzaskami', 1.6, 0.6, 5, 0.1, { show: (p) => !!CONNECTORS[String(p.kind)]?.snap && p.mode !== 'plug', hint: 'Zatrzaski gniazd i wyłączników łapią ściankę 1–2 mm; grubsza zostaje pocieniona dookoła otworu.' }),
     ],
     place: (sel, p, part) => {
       const pose = wallPose(sel, defaultSide(sel), part);

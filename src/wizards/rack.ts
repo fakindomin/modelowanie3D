@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { jointCore } from '../parts/useful4';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, slider, toggle } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -103,7 +103,7 @@ export const RACK_WIZARD: Wizard = {
       focusLabel: 'płyty',
       fields: () => [
         tiles('t', Object.entries(BOARDS).map(([k, l]) => ({ value: Number(k), label: `${k} mm`, desc: l.replace(/ \d+ mm$/, '') })), 'Grubość płyty', 4),
-        { kind: 'slider', key: 'D', label: 'Głębokość regału', min: 150, max: 500, step: 5, unit: 'mm' },
+        slider('D', 'Głębokość regału', 150, 500, 5, 'mm'),
       ],
     },
     {
@@ -112,10 +112,10 @@ export const RACK_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'regał',
       fields: () => [
-        { kind: 'slider', key: 'cols', label: 'Kolumny', min: 1, max: 6, step: 1, unit: '' },
-        { kind: 'slider', key: 'rows', label: 'Rzędy', min: 1, max: 6, step: 1, unit: '' },
-        { kind: 'slider', key: 'W', label: 'Szerokość przegródki', min: 150, max: 800, step: 5, unit: 'mm' },
-        { kind: 'slider', key: 'H', label: 'Wysokość przegródki', min: 150, max: 500, step: 5, unit: 'mm' },
+        slider('cols', 'Kolumny', 1, 6, 1, ''),
+        slider('rows', 'Rzędy', 1, 6, 1, ''),
+        slider('W', 'Szerokość przegródki', 150, 800, 5, 'mm'),
+        slider('H', 'Wysokość przegródki', 150, 500, 5, 'mm'),
       ],
     },
     {
@@ -124,8 +124,8 @@ export const RACK_WIZARD: Wizard = {
       focus: ['fit'],
       focusLabel: 'złączki',
       fields: () => [
-        { kind: 'slider', key: 'L', label: 'Długość złączki', min: 25, max: 80, step: 1, unit: 'mm' },
-        { kind: 'toggle', key: 'holes', label: 'Otwory na wkręty', desc: 'Regał nie rozjedzie się przy przesuwaniu.' },
+        slider('L', 'Długość złączki', 25, 80, 1, 'mm'),
+        toggle('holes', 'Otwory na wkręty', 'Regał nie rozjedzie się przy przesuwaniu.'),
       ],
     },
     { title: 'Drukarka', desc: 'Złączki są małe, mieszczą się na każdym stole.', focus: [], focusLabel: 'wielkość', fields: () => [printerField] },

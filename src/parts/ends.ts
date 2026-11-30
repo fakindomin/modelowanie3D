@@ -2,7 +2,7 @@ import type { Manifold } from 'manifold-3d';
 import * as THREE from 'three';
 import { M } from '../geom/manifold';
 import type { ParamDef, Params } from './def';
-import { box, cyl, cylX, num, select } from './util';
+import { box, cyl, cylX, num, select, n } from './util';
 import { externalThread, internalThreadCut, threadGap, FITS, type ThreadSpec } from './threads';
 
 /**
@@ -34,18 +34,6 @@ export const STOCK_ENDS: Record<StockKind, [string, string][]> = {
   ],
 };
 
-const n = (key: string, label: string, def: number, min: number, max: number, step: number, show: (p: Params) => boolean, hint?: string): ParamDef => ({
-  key,
-  label,
-  type: 'number',
-  def,
-  min,
-  max,
-  step,
-  unit: 'mm',
-  show,
-  hint,
-});
 const has = (p: Params, ...k: string[]) => k.includes(String(p.endA ?? 'plain')) || k.includes(String(p.endB ?? 'plain'));
 
 /** The „Koniec A / Koniec B” selects and the sizes the chosen ends need. */
@@ -54,17 +42,17 @@ export function stockEndParams(kind: StockKind): ParamDef[] {
   const sel = (l: 'A' | 'B'): ParamDef => ({ ...select(`end${l}`, `Koniec ${l}`, 'plain', ends), end: l });
   const out = [sel('A'), sel('B')];
   if (kind === 'bar') {
-    out.push(n('endAt', 'Otwór od końca', 10, 2, 500, 0.5, (p) => has(p, 'hole')), n('endD', 'Średnica otworu', 5, 1, 50, 0.1, (p) => has(p, 'hole')));
+    out.push(n('endAt', 'Otwór od końca', 10, 2, 500, 0.5, { show: (p) => has(p, 'hole') }), n('endD', 'Średnica otworu', 5, 1, 50, 0.1, { show: (p) => has(p, 'hole') }));
   } else if (kind === 'rhs') {
     out.push(
-      n('plugL', 'Długość czopu', 20, 5, 200, 1, (p) => has(p, 'plug')),
-      n('endAt', 'Otwory od końca', 10, 2, 500, 0.5, (p) => has(p, 'pin', 'screw', 'click'), 'Przy oknach na klik: tam, gdzie łapie zaczep łącznika (dobiera się samo w łączniku).'),
-      n('endD', 'Średnica otworów', 5, 1, 30, 0.1, (p) => has(p, 'pin', 'screw')),
-      n('clickW', 'Szerokość okienek', 9, 2, 40, 0.1, (p) => has(p, 'click')),
+      n('plugL', 'Długość czopu', 20, 5, 200, 1, { show: (p) => has(p, 'plug') }),
+      n('endAt', 'Otwory od końca', 10, 2, 500, 0.5, { hint: 'Przy oknach na klik: tam, gdzie łapie zaczep łącznika (dobiera się samo w łączniku).', show: (p) => has(p, 'pin', 'screw', 'click') }),
+      n('endD', 'Średnica otworów', 5, 1, 30, 0.1, { show: (p) => has(p, 'pin', 'screw') }),
+      n('clickW', 'Szerokość okienek', 9, 2, 40, 0.1, { show: (p) => has(p, 'click') }),
     );
   } else {
     out.push(
-      n('threadL', 'Długość gwintu / otworu', 15, 3, 200, 0.5, (p) => has(p, 'thread', 'tapped')),
+      n('threadL', 'Długość gwintu / otworu', 15, 3, 200, 0.5, { show: (p) => has(p, 'thread', 'tapped') }),
       { ...select('fit', 'Dopasowanie gwintu', 'normal', Object.entries(FITS).map(([k, v]) => [k, v.label] as [string, string])), show: (p) => has(p, 'thread', 'tapped') },
     );
   }

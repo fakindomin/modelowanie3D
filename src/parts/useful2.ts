@@ -1,8 +1,8 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
-import type { ParamDef, Params, PartDef } from './def';
-import { box, cyl, hex, knurled, num, select, union, C, ringCS, row } from './util';
-import { type P2, adv, arc, ccw, count, csHole, hookPlate, n, nv, onSide, screwOf, screwParams, stroke } from './useful';
+import type { Params, PartDef } from './def';
+import { box, cyl, hex, knurled, num, select, union, C, ringCS, row, adv, count, n, nv } from './util';
+import { type P2, arc, ccw, csHole, hookPlate, onSide, screwOf, screwParams, stroke } from './useful';
 
 /**
  * Second batch of everyday things: cables and desk, furniture and DIY, workshop.
@@ -539,56 +539,56 @@ export const USEFUL2_DEFS: PartDef[] = [
   {
     type: 'cableComb', label: 'Uchwyt grzebieniowy na wiązkę', category: 'useful', hole: false,
     description: 'Rząd szczelin na przewody, każda zwężona u góry: przewód wciska się i zostaje. Przykręcany albo na taśmę.',
-    params: [count('N', 'Liczba kanałów', 6, 1, 30), n('d', 'Średnica przewodu', 5, 1.5, 20, 0.5), n('W', 'Grubość grzebienia', 10, 4, 30), ...scr],
+    params: [count('N', 'Liczba kanałów', 6, 1, 30), n('d', 'Średnica przewodu', 5, 1.5, 20, 0.5), n('W', 'Grubość grzebienia', 10, 4, 30), ...scr, adv('wall', 'Grubość ząbków', 2.2, 1.2, 5, 0.1), adv('base', 'Grubość podstawy', 3, 1.6, 6, 0.2)],
     build: cableComb,
   },
   {
     type: 'cableLatch', label: 'Klips samoprzylepny z zapinką', category: 'useful', hole: false,
     description: 'Płaska podkładka pod taśmę i sprężyste ramię nad kablem; koniec ramienia zapina się za ząbek na słupku. Drukuje się na boku.',
-    params: [n('d', 'Średnica kabla (wiązki)', 6, 2, 25, 0.5), n('W', 'Szerokość', 10, 6, 30)],
+    params: [n('d', 'Średnica kabla (wiązki)', 6, 2, 25, 0.5), n('W', 'Szerokość', 10, 6, 30), adv('arm', 'Grubość ramienia', 1.3, 0.8, 2.5, 0.1, { hint: 'Cieńsze = łatwiej zapiąć.' }), adv('base', 'Grubość podkładki', 2.4, 1.2, 5, 0.2)],
     build: cableLatch,
   },
   {
     type: 'deskEdgeClip', label: 'Klips na krawędź blatu', category: 'useful', hole: false,
     description: 'Wsuwana na krawędź blatu litera C z kółkami na kable pod spodem. Bez wkrętów; górne ramię lekko pochylone, żeby trzymało.',
-    params: [n('T', 'Grubość blatu', 18, 8, 50, 0.5, 'Zmierz suwmiarką. Klips ma 0,3 mm wcisku.'), n('A', 'Głębokość wsunięcia', 25, 10, 60), count('N', 'Liczba kabli', 2, 1, 6), n('d', 'Średnica kabla', 6, 2, 15, 0.5), n('W', 'Szerokość', 12, 6, 30)],
+    params: [n('T', 'Grubość blatu', 18, 8, 50, 0.5, { hint: 'Zmierz suwmiarką. Klips ma 0,3 mm wcisku.' }), n('A', 'Głębokość wsunięcia', 25, 10, 60), count('N', 'Liczba kabli', 2, 1, 6), n('d', 'Średnica kabla', 6, 2, 15, 0.5), n('W', 'Szerokość', 12, 6, 30), adv('t', 'Grubość klipsa', 3, 2, 6, 0.2), adv('press', 'Wcisk na blat', 0.3, 0, 1, 0.05), adv('grip', 'Pochylenie górnego ramienia', 2, 0, 6, 0.5, { hint: 'Stopnie. Większe = mocniej ściska.' })],
     build: deskEdgeClip,
   },
   {
     type: 'cableCorner', label: 'Narożnik kanału kablowego 90°', category: 'useful', hole: false,
     description: 'Kanał w kształcie L do poprowadzenia kabli za róg biurka lub ściany, z zatrzaskową pokrywką. Wnętrze jak w kupnych listwach.',
-    params: [n('W', 'Szerokość kanału (wnętrze)', 16, 6, 60), n('H', 'Wysokość kanału (wnętrze)', 10, 5, 40), n('A', 'Długość ramion', 60, 30, 200), { key: 'lid', label: 'Pokrywka', type: 'bool', def: true }],
+    params: [n('W', 'Szerokość kanału (wnętrze)', 16, 6, 60), n('H', 'Wysokość kanału (wnętrze)', 10, 5, 40), n('A', 'Długość ramion', 60, 30, 200), { key: 'lid', label: 'Pokrywka', type: 'bool', def: true }, adv('wall', 'Grubość ścianki', 1.6, 1, 4, 0.2)],
     build: cableCorner,
   },
   {
     type: 'baseboardClip', label: 'Klips do listwy przypodłogowej', category: 'useful', hole: false,
     description: 'Cienki język wsuwany między listwę a ścianę i kółko na kabel na górze listwy. Bez wiercenia.',
-    params: [n('gap', 'Grubość języka', 1.2, 0.6, 3, 0.1, 'Ile wejdzie między listwę a ścianę.'), n('D', 'Głębokość wsunięcia', 20, 8, 50), n('B', 'Grubość listwy', 12, 5, 30, 0.5), n('d', 'Średnica kabla', 5, 2, 15, 0.5), n('W', 'Szerokość', 10, 6, 25)],
+    params: [n('gap', 'Grubość języka', 1.2, 0.6, 3, 0.1, { hint: 'Ile wejdzie między listwę a ścianę.' }), n('D', 'Głębokość wsunięcia', 20, 8, 50), n('B', 'Grubość listwy', 12, 5, 30, 0.5), n('d', 'Średnica kabla', 5, 2, 15, 0.5), n('W', 'Szerokość', 10, 6, 25)],
     build: baseboardClip,
   },
   {
     type: 'deskGrommet', label: 'Przelotka w blacie', category: 'useful', hole: false,
     description: 'Tuleja z kołnierzem do otworu w blacie i pokrywka z wycięciem na kable. Dwie części.',
-    params: [n('D', 'Średnica otworu w blacie', 60, 25, 120, 1, 'Typowo 60 lub 80 mm (otwornica).'), n('T', 'Grubość blatu', 25, 10, 50), n('slot', 'Szerokość wycięcia na kable', 14, 6, 40)],
+    params: [n('D', 'Średnica otworu w blacie', 60, 25, 120, 1, { hint: 'Typowo 60 lub 80 mm (otwornica).' }), n('T', 'Grubość blatu', 25, 10, 50), n('slot', 'Szerokość wycięcia na kable', 14, 6, 40), adv('wall', 'Ścianka tulei', 2, 1.2, 5, 0.2), adv('rim', 'Szerokość kołnierza', 6, 2, 20, 0.5), adv('f', 'Grubość kołnierza', 2.4, 1.2, 5, 0.2)],
     build: deskGrommet,
   },
   {
     type: 'zipTie', label: 'Opaska zaciskowa (print-in-place)', category: 'useful', hole: false,
     description: 'Pasek z ząbkami i zamek z języczkiem drukowane razem, na płasko. Drukuj z PETG albo nylonu: z PLA pęka przy zginaniu.',
-    params: [n('D', 'Największa średnica wiązki', 30, 5, 120), n('W', 'Szerokość paska', 5, 3.5, 10, 0.5)],
+    params: [n('D', 'Największa średnica wiązki', 30, 5, 120), n('W', 'Szerokość paska', 5, 3.5, 10, 0.5), adv('T', 'Grubość paska', 1.4, 1, 2.5, 0.1)],
     build: zipTie,
   },
   {
     type: 'cableSleeve', label: 'Osłona kabli modułowa', category: 'useful', hole: false,
     description: 'Segmenty w kształcie C zatrzaskiwane na wiązce i wkładane jeden w drugi: dowolna długość. Najlepiej z PETG lub TPU.',
-    params: [n('d', 'Średnica wiązki', 12, 4, 40, 0.5), n('L', 'Długość segmentu', 40, 15, 150), count('N', 'Liczba segmentów', 4, 1, 30)],
+    params: [n('d', 'Średnica wiązki', 12, 4, 40, 0.5), n('L', 'Długość segmentu', 40, 15, 150), count('N', 'Liczba segmentów', 4, 1, 30), adv('wall', 'Grubość ścianki', 1.6, 0.8, 4, 0.1), adv('spig', 'Długość wpustu', 6, 3, 20, 0.5)],
     build: cableSleeve,
   },
   // furniture and DIY
   {
     type: 'furnitureKnob', label: 'Gałka meblowa', category: 'useful', hole: false,
     description: 'Gałka do szuflady lub drzwiczek z kieszenią na nakrętkę: śruba wchodzi od środka szuflady. Drukuje się górą do stołu.',
-    params: [{ ...select('shape', 'Kształt', 'mushroom', [['mushroom', 'Grzybek'], ['cylinder', 'Walec'], ['cone', 'Stożek']]) }, n('D', 'Średnica', 30, 12, 80), n('H', 'Wysokość', 25, 12, 60), { ...msel('4', ['3', '4', '5']) }],
+    params: [{ ...select('shape', 'Kształt', 'mushroom', [['mushroom', 'Grzybek'], ['cylinder', 'Walec'], ['cone', 'Stożek']]) }, n('D', 'Średnica', 30, 12, 80), n('H', 'Wysokość', 25, 12, 60), { ...msel('4', ['3', '4', '5']) }, adv('stem', 'Średnica trzonka', 0, 0, 40, 0.5, { hint: '0 = dobiera się sama.' })],
     build: furnitureKnob,
   },
   {
@@ -612,19 +612,19 @@ export const USEFUL2_DEFS: PartDef[] = [
   {
     type: 'furnitureFoot', label: 'Nóżka meblowa', category: 'useful', hole: false,
     description: 'Okrągła albo kwadratowa, zwężana, z wnęką na filc lub gumę i otworem na wkręt w środku wnęki.',
-    params: [{ ...select('shape', 'Kształt', 'round', [['round', 'Okrągła'], ['square', 'Kwadratowa']]) }, n('D', 'Średnica / bok', 40, 15, 120), n('H', 'Wysokość', 30, 5, 200), n('taper', 'Zwężenie ku dołowi', 15, 0, 50, 1, '% zwężenia od góry do podłogi.'), n('pad', 'Wnęka na filc', 1.5, 0, 5, 0.5, '0 = bez wnęki.'), n('screwD', 'Średnica wkrętu', 4, 0, 6, 0.5, '0 = bez otworu (do przyklejenia).')],
+    params: [{ ...select('shape', 'Kształt', 'round', [['round', 'Okrągła'], ['square', 'Kwadratowa']]) }, n('D', 'Średnica / bok', 40, 15, 120), n('H', 'Wysokość', 30, 5, 200), n('taper', 'Zwężenie ku dołowi', 15, 0, 50, 1, { hint: '% zwężenia od góry do podłogi.' }), n('pad', 'Wnęka na filc', 1.5, 0, 5, 0.5, { hint: '0 = bez wnęki.' }), n('screwD', 'Średnica wkrętu', 4, 0, 6, 0.5, { hint: '0 = bez otworu (do przyklejenia).' })],
     build: furnitureFoot,
   },
   {
     type: 'cornerGuard', label: 'Narożnik wzmacniający', category: 'useful', hole: false,
     description: 'Zewnętrzny: nakładka na róg skrzyni (trzy ścianki). Wewnętrzny: kątownik z żebrem do środka ramy. Z otworami na wkręty albo bez.',
-    params: [{ ...select('kind', 'Rodzaj', 'outer', [['outer', 'Zewnętrzny (na róg)'], ['inner', 'Wewnętrzny (kątownik z żebrem)']]) }, n('S', 'Długość ramion', 35, 15, 120), n('W', 'Szerokość', 20, 10, 80, 1, undefined, (p) => p.kind === 'inner'), n('T', 'Grubość', 3, 2, 8, 0.5), ...scr],
+    params: [{ ...select('kind', 'Rodzaj', 'outer', [['outer', 'Zewnętrzny (na róg)'], ['inner', 'Wewnętrzny (kątownik z żebrem)']]) }, n('S', 'Długość ramion', 35, 15, 120), n('W', 'Szerokość', 20, 10, 80, 1, { show: (p) => p.kind === 'inner' }), n('T', 'Grubość', 3, 2, 8, 0.5), ...scr],
     build: cornerGuard,
   },
   {
     type: 'profileCap', label: 'Zaślepka do rury lub profilu', category: 'useful', hole: false,
     description: 'Zaślepka do kupnej rury lub profilu (stal, aluminium): płaski kołnierz i wciskany korek z żeberkami. Podaj wymiar zewnętrzny i grubość ścianki.',
-    params: [{ ...select('shape', 'Kształt', 'square', [['round', 'Okrągła'], ['square', 'Kwadratowa'], ['rect', 'Prostokątna']]) }, n('A', 'Wymiar zewnętrzny (średnica / bok)', 25, 8, 120, 0.5), n('B', 'Drugi bok', 40, 8, 120, 0.5, undefined, (p) => p.shape === 'rect'), n('wall', 'Grubość ścianki rury', 1.5, 0.5, 6, 0.1), n('P', 'Głębokość korka', 12, 5, 30)],
+    params: [{ ...select('shape', 'Kształt', 'square', [['round', 'Okrągła'], ['square', 'Kwadratowa'], ['rect', 'Prostokątna']]) }, n('A', 'Wymiar zewnętrzny (średnica / bok)', 25, 8, 120, 0.5), n('B', 'Drugi bok', 40, 8, 120, 0.5, { show: (p) => p.shape === 'rect' }), n('wall', 'Grubość ścianki rury', 1.5, 0.5, 6, 0.1), n('P', 'Głębokość korka', 12, 5, 30), adv('f', 'Grubość kołnierza', 2.4, 1, 6, 0.2), adv('pw', 'Ścianka korka', 1.6, 1, 4, 0.1), adv('rib', 'Wysokość żeberek', 0.35, 0, 1, 0.05, { hint: 'Wcisk korka w rurę.' })],
     build: profileCap,
   },
   {
@@ -636,13 +636,13 @@ export const USEFUL2_DEFS: PartDef[] = [
   {
     type: 'magnetCatch', label: 'Zatrzask magnetyczny', category: 'useful', hole: false,
     description: 'Para klocków z gniazdami na magnesy walcowe: jeden na korpus, drugi na drzwiczki. Magnes wklej na kropli kleju.',
-    params: [n('d', 'Średnica magnesu', 8, 3, 25, 0.5), n('h', 'Grubość magnesu', 3, 1, 10, 0.5), ...scr, { key: 'single', label: 'Tylko klocek do szafki', type: 'bool', def: false, show: (p) => !!p.single }],
+    params: [n('d', 'Średnica magnesu', 8, 3, 25, 0.5), n('h', 'Grubość magnesu', 3, 1, 10, 0.5), ...scr, { key: 'single', label: 'Tylko klocek do szafki', type: 'bool', def: false, show: (p) => !!p.single }, adv('floor', 'Grubość pod magnesem', 1.2, 0.4, 4, 0.2, { hint: 'Cieńsza = mocniej trzyma.' }), adv('side', 'Ścianka wokół magnesu', 3, 1.2, 8, 0.2)],
     build: magnetCatch,
   },
   {
     type: 'wallBumper', label: 'Odbój ścienny', category: 'useful', hole: false,
     description: 'Okrągły odbój na ścianę za klamkę albo na drzwi, z wnęką na filc lub gumę przyklejaną na czoło.',
-    params: [n('D', 'Średnica', 35, 15, 80), n('H', 'Wysokość', 20, 6, 60), n('screwD', 'Średnica wkrętu', 4, 0, 6, 0.5, '0 = bez otworu (na taśmę).')],
+    params: [n('D', 'Średnica', 35, 15, 80), n('H', 'Wysokość', 20, 6, 60), n('screwD', 'Średnica wkrętu', 4, 0, 6, 0.5, { hint: '0 = bez otworu (na taśmę).' }), adv('pad', 'Głębokość wnęki na filc', 2, 0, 5, 0.2)],
     build: wallBumper,
   },
   {
@@ -652,10 +652,10 @@ export const USEFUL2_DEFS: PartDef[] = [
       { ...select('mode', 'Rodzaj', 'wedge', [['wedge', 'Klin'], ['shims', 'Podkładki poziomujące']]) },
       n('L', 'Długość', 60, 15, 200), n('W', 'Szerokość', 25, 8, 100),
       { key: 'angle', label: 'Kąt', type: 'number', def: 10, min: 1, max: 40, step: 0.5, unit: '°', show: (p) => p.mode !== 'shims' },
-      n('h0', 'Grubość cieńszego końca', 1, 0.4, 20, 0.2, undefined, (p) => p.mode !== 'shims'),
+      n('h0', 'Grubość cieńszego końca', 1, 0.4, 20, 0.2, { show: (p) => p.mode !== 'shims' }),
       { key: 'ribbed', label: 'Ryflowanie', type: 'bool', def: true, show: (p) => p.mode !== 'shims' },
-      n('t0', 'Najcieńsza podkładka', 1, 0.4, 10, 0.2, undefined, (p) => p.mode === 'shims'),
-      n('step', 'Co ile grubsza', 1, 0.2, 5, 0.2, undefined, (p) => p.mode === 'shims'),
+      n('t0', 'Najcieńsza podkładka', 1, 0.4, 10, 0.2, { show: (p) => p.mode === 'shims' }),
+      n('step', 'Co ile grubsza', 1, 0.2, 5, 0.2, { show: (p) => p.mode === 'shims' }),
       count('N', 'Ile podkładek', 5, 1, 12),
     ],
     build: wedgeShim,
@@ -663,25 +663,25 @@ export const USEFUL2_DEFS: PartDef[] = [
   {
     type: 'ventGrille', label: 'Kratka wentylacyjna', category: 'useful', hole: false,
     description: 'Okrągła z kołnierzem do rury (Ø100/125/150) albo prostokątna na wkręty; szczeliny, otwory albo drobna siatka przeciw owadom.',
-    params: [{ ...select('shape', 'Kształt', 'round', [['round', 'Okrągła na rurę'], ['rect', 'Prostokątna']]) }, n('D', 'Średnica rury', 100, 40, 200, 1, undefined, (p) => p.shape !== 'rect'), n('W', 'Szerokość', 120, 40, 250, 1, undefined, (p) => p.shape === 'rect'), n('H', 'Wysokość', 80, 40, 250, 1, undefined, (p) => p.shape === 'rect'), { ...select('pattern', 'Otwory', 'slots', [['slots', 'Szczeliny'], ['holes', 'Okrągłe otwory'], ['mesh', 'Siatka przeciw owadom']]) }, n('open', 'Szerokość szczeliny / otworu', 5, 2, 15, 0.5)],
+    params: [{ ...select('shape', 'Kształt', 'round', [['round', 'Okrągła na rurę'], ['rect', 'Prostokątna']]) }, n('D', 'Średnica rury', 100, 40, 200, 1, { show: (p) => p.shape !== 'rect' }), n('W', 'Szerokość', 120, 40, 250, 1, { show: (p) => p.shape === 'rect' }), n('H', 'Wysokość', 80, 40, 250, 1, { show: (p) => p.shape === 'rect' }), { ...select('pattern', 'Otwory', 'slots', [['slots', 'Szczeliny'], ['holes', 'Okrągłe otwory'], ['mesh', 'Siatka przeciw owadom']]) }, n('open', 'Szerokość szczeliny / otworu', 5, 2, 15, 0.5), adv('T', 'Grubość kratki', 2, 1.2, 5, 0.2), adv('spig', 'Długość kołnierza na rurę', 15, 5, 40, 1), adv('rim', 'Szerokość ramki', 8, 3, 25, 0.5)],
     build: ventGrille,
   },
   {
     type: 'reducer', label: 'Tuleja redukcyjna', category: 'useful', hole: false,
     description: 'Z wałka lub rury jednej średnicy na otwór drugiej: koło na inny wałek, rura w większe gniazdo. Opcjonalnie spłaszczenie D, kołnierz, rozcięcie.',
-    params: [n('d1', 'Średnica wałka (w środku)', 8, 1, 100, 0.1), n('d2', 'Średnica otworu (na zewnątrz)', 12, 2, 120, 0.1), n('L', 'Długość', 15, 2, 100), { key: 'flat', label: 'Spłaszczenie D na wałek', type: 'bool', def: false }, n('flange', 'Kołnierz', 0, 0, 15, 0.5, '0 = bez kołnierza.'), { key: 'slit', label: 'Rozcięcie wzdłuż (zaciska się)', type: 'bool', def: false }],
+    params: [n('d1', 'Średnica wałka (w środku)', 8, 1, 100, 0.1), n('d2', 'Średnica otworu (na zewnątrz)', 12, 2, 120, 0.1), n('L', 'Długość', 15, 2, 100), { key: 'flat', label: 'Spłaszczenie D na wałek', type: 'bool', def: false }, n('flange', 'Kołnierz', 0, 0, 15, 0.5, { hint: '0 = bez kołnierza.' }), { key: 'slit', label: 'Rozcięcie wzdłuż (zaciska się)', type: 'bool', def: false }],
     build: reducer,
   },
   {
     type: 'linkBin', label: 'Pojemnik łączony (jaskółczy ogon)', category: 'useful', hole: false,
     description: 'Pojemnik z pionowymi wpustami na dwóch ściankach i rowkami na dwóch pozostałych: wsuwasz jeden w drugi i budujesz organizer z kilku.',
-    params: [n('W', 'Szerokość', 60, 30, 200), n('D', 'Głębokość', 60, 30, 200), n('H', 'Wysokość', 40, 10, 150)],
+    params: [n('W', 'Szerokość', 60, 30, 200), n('D', 'Głębokość', 60, 30, 200), n('H', 'Wysokość', 40, 10, 150), adv('wall', 'Grubość ścianki', 1.8, 1.2, 4, 0.2), adv('r', 'Zaokrąglenie narożników', 3, 0.5, 15, 0.5)],
     build: linkBin,
   },
   {
     type: 'linearSlide', label: 'Prowadnica liniowa (print-in-place)', category: 'useful', hole: false,
     description: 'Szyna z rombowym profilem i wózek drukowane razem, z luzem; wszystkie ścianki pod 45°, bez podpór. Ograniczniki na końcach szyny.',
-    params: [n('L', 'Długość szyny', 120, 40, 250), n('Lc', 'Długość wózka', 30, 15, 100), n('s', 'Wielkość rombu', 8, 5, 20, 0.5), n('gap', 'Luz', 0.35, 0.2, 0.6, 0.05, 'Dla P1S i PLA 0,3–0,35 mm.')],
+    params: [n('L', 'Długość szyny', 120, 40, 250), n('Lc', 'Długość wózka', 30, 15, 100), n('s', 'Wielkość rombu', 8, 5, 20, 0.5), n('gap', 'Luz', 0.35, 0.2, 0.6, 0.05, { hint: 'Dla P1S i PLA 0,3–0,35 mm.' })],
     build: linearSlide,
   },
   {
@@ -702,19 +702,20 @@ export const USEFUL2_DEFS: PartDef[] = [
     description: 'Przyrząd do wiercenia: kołki w krawędzi deski (środek wypada sam), zawias puszkowy 35 mm albo uchwyty meblowe z rozstawem.',
     params: [
       { ...select('mode', 'Do czego', 'dowel', [['dowel', 'Kołki w krawędzi'], ['hinge', 'Zawias puszkowy 35 mm'], ['handle', 'Uchwyty meblowe']]) },
-      n('T', 'Grubość deski', 18, 8, 40, 0.5, undefined, (p) => p.mode === 'dowel'),
+      n('T', 'Grubość deski', 18, 8, 40, 0.5, { show: (p) => p.mode === 'dowel' }),
       { ...select('d', 'Wiertło', '8', [['5', '5 mm'], ['6', '6 mm'], ['8', '8 mm'], ['10', '10 mm']]), show: (p: Params) => p.mode !== 'hinge' },
       count('N', 'Liczba kołków', 2, 1, 6),
-      n('pitch', 'Rozstaw kołków', 32, 16, 128, 1, 'System 32 mm.', (p) => p.mode === 'dowel'),
-      n('e', 'Odległość od krawędzi', 22, 3, 60, 0.5, 'Zawias: środek puszki ok. 21,5–22,5 mm.', (p) => p.mode !== 'dowel'),
-      n('c', 'Rozstaw uchwytu', 96, 32, 320, 1, undefined, (p) => p.mode === 'handle'),
+      n('pitch', 'Rozstaw kołków', 32, 16, 128, 1, { hint: 'System 32 mm.', show: (p) => p.mode === 'dowel' }),
+      n('e', 'Odległość od krawędzi', 22, 3, 60, 0.5, { hint: 'Zawias: środek puszki ok. 21,5–22,5 mm.', show: (p) => p.mode !== 'dowel' }),
+      n('c', 'Rozstaw uchwytu', 96, 32, 320, 1, { show: (p) => p.mode === 'handle' }),
+      adv('plate', 'Grubość płyty z tulejami', 10, 5, 30, 0.5, { hint: 'Grubsza = wiertło prowadzi się prościej.' }), adv('fence', 'Wysokość oporu', 12, 5, 40, 0.5), adv('fw4', 'Grubość oporu', 4, 2, 10, 0.5),
     ],
     build: drillGuide,
   },
   {
     type: 'wrench', label: 'Klucz lub nasadka na wymiar', category: 'useful', hole: false,
     description: 'Klucz płaski, oczkowy albo nasadka (kwadrat 1/4" lub trzpień bitu 1/4") na nietypowy rozmiar nakrętki. Do lekkich prac, nie na duży moment.',
-    params: [{ ...select('kind', 'Rodzaj', 'open', [['open', 'Płaski + oczkowy'], ['ring', 'Oczkowy z obu stron'], ['socket', 'Nasadka 1/4" (kwadrat)'], ['bit', 'Nasadka na trzpień bitu 1/4"']]) }, n('af', 'Rozmiar (pod klucz)', 10, 3, 32, 0.1), n('L', 'Długość', 100, 40, 200, 1, undefined, (p) => p.kind === 'open' || p.kind === 'ring' || !p.kind), n('T', 'Grubość', 5, 3, 12, 0.5, undefined, (p) => p.kind === 'open' || p.kind === 'ring' || !p.kind)],
+    params: [{ ...select('kind', 'Rodzaj', 'open', [['open', 'Płaski + oczkowy'], ['ring', 'Oczkowy z obu stron'], ['socket', 'Nasadka 1/4" (kwadrat)'], ['bit', 'Nasadka na trzpień bitu 1/4"']]) }, n('af', 'Rozmiar (pod klucz)', 10, 3, 32, 0.1), n('L', 'Długość', 100, 40, 200, 1, { show: (p) => p.kind === 'open' || p.kind === 'ring' || !p.kind }), n('T', 'Grubość', 5, 3, 12, 0.5, { show: (p) => p.kind === 'open' || p.kind === 'ring' || !p.kind })],
     build: wrench,
   },
   {
@@ -722,11 +723,12 @@ export const USEFUL2_DEFS: PartDef[] = [
     description: 'Lutownica i opalarka: podstawa z dwoma widełkami (narzędzie leży pochylone), przy lutownicy wnęka na gąbkę. Wkrętarka: wieszak ścienny.',
     params: [
       { ...select('kind', 'Na co', 'iron', [['iron', 'Lutownica'], ['gun', 'Opalarka'], ['drill', 'Wkrętarka (wieszak)']]) },
-      n('d', 'Średnica rączki / szerokość korpusu', 22, 8, 80, 0.5, 'Wkrętarka: szerokość korpusu nad akumulatorem.'),
-      n('W', 'Szerokość podstawy', 80, 40, 200, 1, undefined, (p) => p.kind !== 'drill'),
-      n('Lb', 'Długość podstawy', 140, 60, 250, 1, undefined, (p) => p.kind !== 'drill'),
-      n('reach', 'Wysięg ramion', 70, 30, 150, 1, undefined, (p) => p.kind === 'drill'),
+      n('d', 'Średnica rączki / szerokość korpusu', 22, 8, 80, 0.5, { hint: 'Wkrętarka: szerokość korpusu nad akumulatorem.' }),
+      n('W', 'Szerokość podstawy', 80, 40, 200, 1, { show: (p) => p.kind !== 'drill' }),
+      n('Lb', 'Długość podstawy', 140, 60, 250, 1, { show: (p) => p.kind !== 'drill' }),
+      n('reach', 'Wysięg ramion', 70, 30, 150, 1, { show: (p) => p.kind === 'drill' }),
       ...scr.map((q) => ({ ...q, show: (p: Params) => p.kind === 'drill' && (q.show ? q.show(p) : true) })),
+      adv('base', 'Grubość podstawy', 6, 3, 20, 0.5), adv('hF', 'Wysokość przednich widełek', 15, 5, 80, 1), adv('hB', 'Wysokość tylnych widełek', 0, 0, 150, 1, { hint: '0 = dobiera się z długości podstawy.' }),
     ],
     normalize: (prev, next) => (prev.kind !== next.kind ? { ...next, d: next.kind === 'gun' ? 45 : next.kind === 'drill' ? 50 : 22 } : next),
     build: toolStand,
@@ -734,13 +736,13 @@ export const USEFUL2_DEFS: PartDef[] = [
   {
     type: 'funnel', label: 'Lejek', category: 'useful', hole: false,
     description: 'Lejek z rowkiem powietrznym na wylewce. Ścianki nie bardziej płaskie niż 45°, więc wysokość rośnie sama przy szerokim wlocie.',
-    params: [n('D1', 'Średnica wlotu', 80, 20, 200), n('D2', 'Średnica wylewki', 10, 3, 40, 0.5), n('Ls', 'Długość wylewki', 25, 5, 80), n('H', 'Wysokość stożka', 40, 10, 150)],
+    params: [n('D1', 'Średnica wlotu', 80, 20, 200), n('D2', 'Średnica wylewki', 10, 3, 40, 0.5), n('Ls', 'Długość wylewki', 25, 5, 80), n('H', 'Wysokość stożka', 40, 10, 150), adv('wall', 'Grubość ścianki', 1.6, 0.8, 4, 0.1)],
     build: funnel,
   },
   {
     type: 'measureCup', label: 'Miarka', category: 'useful', hole: false,
     description: 'Miarka o zadanej pojemności (do pełna): wysokość liczy się sama ze średnicy. Na przyprawy, karmę, nawozy.',
-    params: [n('V', 'Pojemność', 50, 1, 500, 1, 'ml (= cm³).'), n('D', 'Średnica', 45, 15, 120)],
+    params: [n('V', 'Pojemność', 50, 1, 500, 1, { hint: 'ml (= cm³).' }), n('D', 'Średnica', 45, 15, 120), adv('wall', 'Grubość ścianki', 1.8, 1, 4, 0.1), adv('floor', 'Grubość dna', 2, 1, 5, 0.2)],
     build: measureCup,
   },
   {
@@ -750,25 +752,3 @@ export const USEFUL2_DEFS: PartDef[] = [
     build: clampSquare,
   },
 ];
-
-/** Fixed sizes chosen for printing, adjustable under „Więcej wymiarów”. */
-const ADV: Record<string, ParamDef[]> = {
-  cableComb: [adv('wall', 'Grubość ząbków', 2.2, 1.2, 5, 0.1), adv('base', 'Grubość podstawy', 3, 1.6, 6, 0.2)],
-  cableLatch: [adv('arm', 'Grubość ramienia', 1.3, 0.8, 2.5, 0.1, 'Cieńsze = łatwiej zapiąć.'), adv('base', 'Grubość podkładki', 2.4, 1.2, 5, 0.2)],
-  deskEdgeClip: [adv('t', 'Grubość klipsa', 3, 2, 6, 0.2), adv('press', 'Wcisk na blat', 0.3, 0, 1, 0.05), adv('grip', 'Pochylenie górnego ramienia', 2, 0, 6, 0.5, 'Stopnie. Większe = mocniej ściska.')],
-  cableCorner: [adv('wall', 'Grubość ścianki', 1.6, 1, 4, 0.2)],
-  deskGrommet: [adv('wall', 'Ścianka tulei', 2, 1.2, 5, 0.2), adv('rim', 'Szerokość kołnierza', 6, 2, 20, 0.5), adv('f', 'Grubość kołnierza', 2.4, 1.2, 5, 0.2)],
-  zipTie: [adv('T', 'Grubość paska', 1.4, 1, 2.5, 0.1)],
-  cableSleeve: [adv('wall', 'Grubość ścianki', 1.6, 0.8, 4, 0.1), adv('spig', 'Długość wpustu', 6, 3, 20, 0.5)],
-  furnitureKnob: [adv('stem', 'Średnica trzonka', 0, 0, 40, 0.5, '0 = dobiera się sama.')],
-  profileCap: [adv('f', 'Grubość kołnierza', 2.4, 1, 6, 0.2), adv('pw', 'Ścianka korka', 1.6, 1, 4, 0.1), adv('rib', 'Wysokość żeberek', 0.35, 0, 1, 0.05, 'Wcisk korka w rurę.')],
-  drillGuide: [adv('plate', 'Grubość płyty z tulejami', 10, 5, 30, 0.5, 'Grubsza = wiertło prowadzi się prościej.'), adv('fence', 'Wysokość oporu', 12, 5, 40, 0.5), adv('fw4', 'Grubość oporu', 4, 2, 10, 0.5)],
-  toolStand: [adv('base', 'Grubość podstawy', 6, 3, 20, 0.5), adv('hF', 'Wysokość przednich widełek', 15, 5, 80, 1), adv('hB', 'Wysokość tylnych widełek', 0, 0, 150, 1, '0 = dobiera się z długości podstawy.')],
-  funnel: [adv('wall', 'Grubość ścianki', 1.6, 0.8, 4, 0.1)],
-  measureCup: [adv('wall', 'Grubość ścianki', 1.8, 1, 4, 0.1), adv('floor', 'Grubość dna', 2, 1, 5, 0.2)],
-  magnetCatch: [adv('floor', 'Grubość pod magnesem', 1.2, 0.4, 4, 0.2, 'Cieńsza = mocniej trzyma.'), adv('side', 'Ścianka wokół magnesu', 3, 1.2, 8, 0.2)],
-  ventGrille: [adv('T', 'Grubość kratki', 2, 1.2, 5, 0.2), adv('spig', 'Długość kołnierza na rurę', 15, 5, 40, 1), adv('rim', 'Szerokość ramki', 8, 3, 25, 0.5)],
-  linkBin: [adv('wall', 'Grubość ścianki', 1.8, 1.2, 4, 0.2), adv('r', 'Zaokrąglenie narożników', 3, 0.5, 15, 0.5)],
-  wallBumper: [adv('pad', 'Głębokość wnęki na filc', 2, 0, 5, 0.2)],
-};
-for (const d of USEFUL2_DEFS) if (ADV[d.type]) d.params.push(...ADV[d.type]);

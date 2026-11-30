@@ -3,7 +3,7 @@ import type { Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
 import { FITS, THREADS, externalThread, internalThreadCut, threadGap, type ThreadSpec } from './threads';
-import { box, cyl, hex, num, poly, select, union } from './util';
+import { box, cyl, hex, num, poly, select, union, n, count } from './util';
 import { DEG } from '../lib/math';
 
 // ------------------------------------------------------------------------------------- sizes
@@ -613,8 +613,6 @@ export const clipWidth = (p: Params) => num(p, 'pinD') + 3;
 
 // ------------------------------------------------------------------------------------- defs
 
-const n = (key: string, label: string, def: number, min: number, max: number, step = 0.5, extra: Partial<ParamDef> = {}): ParamDef =>
-  ({ key, label, type: 'number', def, min, max, step, unit: 'mm', ...extra }) as ParamDef;
 
 /** Ends in use: the main one and the arms' own (hidden arms may keep an old choice, which is harmless here). */
 const endsOf = (p: Params) => [String(p.end), ...Array.from({ length: 6 }, (_, i) => String(p[`e${i}`] ?? 'same')).filter((e) => e !== 'same')];
@@ -636,7 +634,7 @@ const threaded = (p: Params) => uses(p, 'male', 'female');
 const screwParams = (round: boolean): ParamDef[] => [
   { ...select('screw', 'Skręcanie śrubą', 'none', [['none', 'Bez śrub'], ['M3', 'M3'], ['M4', 'M4'], ['M5', 'M5'], ['M6', 'M6'], ['M8', 'M8']]), hint: 'Otwór w łączniku (z gniazdem na łeb) i pasujący otwór w rurze. Przy „Dodaj pasujące rury” otwory w rurach wstawiają się same.', show: (p) => notOnly(p, 'pin') },
   { ...select('screwMode', 'Rodzaj', 'pilot', [['pilot', 'Wkręt w rurę (otwór pod wkręt)'], ['through', 'Śruba na wylot z nakrętką']]), show: (p) => p.screw !== 'none' && notOnly(p, 'pin') && uses(p, 'socket', 'female', 'bayonet', 'click') },
-  { key: 'screwN', label: 'Śrub na ramię', type: 'number', def: 1, min: 1, max: 2, step: 1, show: (p) => p.screw !== 'none' && notOnly(p, 'pin') && p.screwMode !== 'through' },
+  count('screwN', 'Śrub na ramię', 1, 1, 2, { show: (p) => p.screw !== 'none' && notOnly(p, 'pin') && p.screwMode !== 'through' }),
   { key: 'screwAt', label: 'Położenie śruby wzdłuż ramienia', type: 'number', def: 0.5, min: 0.15, max: 0.85, step: 0.05, show: (p) => p.screw !== 'none' && notOnly(p, 'pin'), hint: '0,5 = środek wsuniętej części.' },
   { key: 'screwAngle', label: 'Kąt śruby wokół ramienia', type: 'number', def: 0, min: -180, max: 180, step: round ? 15 : 90, unit: '°', show: (p) => p.screw !== 'none' && notOnly(p, 'pin') } as ParamDef,
 ];

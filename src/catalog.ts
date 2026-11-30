@@ -6,7 +6,7 @@ import { PUDELKO_DEFS } from './parts/pudelko';
 import type { Manifold } from 'manifold-3d';
 import { M, settle } from './geom/manifold';
 import type { Category, ParamDef, Params, PartDef } from './parts/def';
-import { L, T, bar, block, rblock, clearance, cube, cyl, hex, metric, num, poly, rect, select } from './parts/util';
+import { L, T, bar, block, rblock, clearance, cube, cyl, hex, metric, num, poly, rect, select, count, n } from './parts/util';
 import { THREAD_DEFS } from './parts/threads';
 import { JOINT_DEFS } from './parts/joints';
 import { FITTING_DEFS } from './parts/fittings';
@@ -30,8 +30,8 @@ export type { Category, ParamDef, ParamValue, Params, PartDef } from './parts/de
 /** A cross-section (drawn in Y, Z) run along X from 0 to L, with its ends A and B, then centred like bar(). */
 /** Optional row of holes along a bar lying on X from 0 to L: perfD 0 = none. */
 const perfParams: ParamDef[] = [
-  { key: 'perfD', label: 'Otwory: średnica', type: 'number', def: 0, min: 0, max: 30, step: 0.5, unit: 'mm', hint: '0 = bez otworów. Np. 4,5 pod M4, 5,5 pod M5.' },
-  { key: 'perfP', label: 'Otwory: rozstaw', type: 'number', def: 15, min: 3, max: 200, step: 0.5, unit: 'mm', show: (p) => Number(p.perfD) > 0 },
+  n('perfD', 'Otwory: średnica', 0, 0, 30, 0.5, { hint: '0 = bez otworów. Np. 4,5 pod M4, 5,5 pod M5.' }),
+  n('perfP', 'Otwory: rozstaw', 15, 3, 200, 0.5, { show: (p) => Number(p.perfD) > 0 }),
 ];
 function perforate(m: Manifold, p: Params, L: number, rows: { y: number; z: number; axis: 'y' | 'z'; len: number }[]): Manifold {
   const d = Number(p.perfD) || 0, pitch = Math.max(d + 1.5, Number(p.perfP) || 15);
@@ -183,9 +183,9 @@ const DIVIDER_PARAMS: ParamDef[] = [
     ['grid', 'Na krzyż (siatka)'],
     ['radial', 'Promieniowe (jak tort)'],
   ]),
-  { key: 'nx', label: 'Przegródki wzdłuż', type: 'number', def: 1, min: 1, max: 20, step: 1, show: gridOn },
-  { key: 'ny', label: 'Przegródki w poprzek', type: 'number', def: 1, min: 1, max: 20, step: 1, show: gridOn },
-  { key: 'nr', label: 'Liczba komór', type: 'number', def: 4, min: 2, max: 24, step: 1, show: radial },
+  count('nx', 'Przegródki wzdłuż', 1, 1, 20, { show: gridOn }),
+  count('ny', 'Przegródki w poprzek', 1, 1, 20, { show: gridOn }),
+  count('nr', 'Liczba komór', 4, 2, 24, { show: radial }),
   { key: 'rot', label: 'Obrót przegródek', type: 'number', def: 0, min: -180, max: 180, step: 5, unit: '°', show: radial },
   { key: 'ring', label: 'Pierścień w środku (średnica)', type: 'number', def: 0, min: 0, max: 500, unit: 'mm', show: radial, hint: '0 = bez pierścienia.' },
 ];
@@ -226,7 +226,7 @@ const BASE: PartDef[] = [
     params: [
       { key: 'W', label: 'Szerokość (X)', type: 'number', def: 100, min: 1, max: 1000, unit: 'mm' },
       { key: 'D', label: 'Głębokość (Y)', type: 'number', def: 60, min: 1, max: 1000, unit: 'mm' },
-      { key: 'T', label: 'Grubość', type: 'number', def: 3, min: 0.4, max: 100, step: 0.2, unit: 'mm' },
+      n('T', 'Grubość', 3, 0.4, 100, 0.2),
     ],
     build: (p) => block(num(p, 'W'), num(p, 'D'), num(p, 'T')),
   },
@@ -242,7 +242,7 @@ const BASE: PartDef[] = [
       { key: 'D', label: 'Głębokość', type: 'number', def: 60, min: 5, max: 500, unit: 'mm', show: rectOnly },
       { key: 'H', label: 'Wysokość', type: 'number', def: 40, min: 3, max: 500, unit: 'mm' },
       T(2),
-      { key: 'B', label: 'Grubość dna', type: 'number', def: 2, min: 0.4, max: 20, step: 0.2, unit: 'mm' },
+      n('B', 'Grubość dna', 2, 0.4, 20, 0.2),
       ...DIVIDER_PARAMS,
       RAD((p) => rectOnly(p) && !p.slide),
       { key: 'slide', label: 'Rowki na wsuwaną pokrywkę', type: 'bool', def: false, show: rectOnly, hint: 'Rowki w ściankach pod górną krawędzią; pokrywka wsuwa się od przodu (ścianka min. 2 mm).' },
@@ -310,16 +310,16 @@ const BASE: PartDef[] = [
       SHAPE,
       { key: 'W', label: 'Szerokość pudełka', type: 'number', def: 80, min: 5, max: 500, unit: 'mm' },
       { key: 'D', label: 'Głębokość pudełka', type: 'number', def: 60, min: 5, max: 500, unit: 'mm', show: rectOnly },
-      { key: 'T', label: 'Grubość pokrywki', type: 'number', def: 2, min: 0.4, max: 20, step: 0.2, unit: 'mm' },
-      { key: 'wall', label: 'Ścianka pudełka', type: 'number', def: 2, min: 0.4, max: 20, step: 0.2, unit: 'mm' },
+      n('T', 'Grubość pokrywki', 2, 0.4, 20, 0.2),
+      n('wall', 'Ścianka pudełka', 2, 0.4, 20, 0.2),
       { key: 'R', label: 'Wysokość rantu', type: 'number', def: 4, min: 0, max: 50, unit: 'mm' },
       clearance(0.3),
       RAD(rectOnly),
-      { key: 'nx', label: 'Szczeliny na przegródki wzdłuż', type: 'number', def: 1, min: 1, max: 20, step: 1, show: (p) => gridOn(p) && num(p, 'R') > 0 && !p.div, hint: 'Tyle samo co przegródek w pudełku: rant dostaje szczeliny tam, gdzie stoją przegródki.' },
-      { key: 'ny', label: 'Szczeliny na przegródki w poprzek', type: 'number', def: 1, min: 1, max: 20, step: 1, show: (p) => gridOn(p) && num(p, 'R') > 0 && !p.div },
+      count('nx', 'Szczeliny na przegródki wzdłuż', 1, 1, 20, { show: (p) => gridOn(p) && num(p, 'R') > 0 && !p.div, hint: 'Tyle samo co przegródek w pudełku: rant dostaje szczeliny tam, gdzie stoją przegródki.' }),
+      count('ny', 'Szczeliny na przegródki w poprzek', 1, 1, 20, { show: (p) => gridOn(p) && num(p, 'R') > 0 && !p.div }),
       // A screw-on cap takes these from its box (they are synced, so not shown).
       ...jarParams(() => false),
-      { key: 'gasketT', label: 'Grubość uszczelki', type: 'number', def: 1.5, min: 0, max: 5, step: 0.1, unit: 'mm', show: isJar, hint: 'Miejsce na płaską uszczelkę pod wieczkiem. Zakręcenie ściska ją o 0,3 mm. 0 = bez uszczelki.' },
+      n('gasketT', 'Grubość uszczelki', 1.5, 0, 5, 0.1, { show: isJar, hint: 'Miejsce na płaską uszczelkę pod wieczkiem. Zakręcenie ściska ją o 0,3 mm. 0 = bez uszczelki.' }),
       { key: 'grip', label: 'Radełko na obwodzie', type: 'bool', def: true, show: isJar },
     ],
     build: (p) => {
@@ -359,9 +359,9 @@ const BASE: PartDef[] = [
     hole: false,
     description: 'Płaski pierścień uszczelniający, np. pod zakręcaną pokrywkę. Drukuj z TPU (elastyczny filament) albo wytnij z gumy.',
     params: [
-      { key: 'OD', label: 'Średnica zewn.', type: 'number', def: 40, min: 3, max: 500, step: 0.1, unit: 'mm' },
-      { key: 'ID', label: 'Średnica wewn.', type: 'number', def: 32, min: 1, max: 500, step: 0.1, unit: 'mm' },
-      { key: 'T', label: 'Grubość', type: 'number', def: 1.5, min: 0.4, max: 10, step: 0.1, unit: 'mm' },
+      n('OD', 'Średnica zewn.', 40, 3, 500, 0.1),
+      n('ID', 'Średnica wewn.', 32, 1, 500, 0.1),
+      n('T', 'Grubość', 1.5, 0.4, 10, 0.1),
     ],
     build: gasket,
   },
@@ -377,9 +377,9 @@ const BASE: PartDef[] = [
       { key: 'D', label: 'Głębokość', type: 'number', def: 80, min: 10, max: 500, unit: 'mm' },
       { key: 'H', label: 'Wysokość', type: 'number', def: 30, min: 5, max: 300, unit: 'mm' },
       T(1.6),
-      { key: 'B', label: 'Grubość dna', type: 'number', def: 1.6, min: 0.4, max: 10, step: 0.2, unit: 'mm' },
-      { key: 'nx', label: 'Przegródki wzdłuż', type: 'number', def: 1, min: 1, max: 20, step: 1 },
-      { key: 'ny', label: 'Przegródki w poprzek', type: 'number', def: 1, min: 1, max: 20, step: 1 },
+      n('B', 'Grubość dna', 1.6, 0.4, 10, 0.2),
+      count('nx', 'Przegródki wzdłuż', 1, 1, 20),
+      count('ny', 'Przegródki w poprzek', 1, 1, 20),
       RAD(),
       CATCH,
       {
@@ -429,8 +429,8 @@ const BASE: PartDef[] = [
       { key: 'w', label: 'Szerokość otworu', type: 'number', def: 60, min: 10, max: 400, unit: 'mm' },
       { key: 'h', label: 'Wysokość otworu', type: 'number', def: 30, min: 5, max: 300, unit: 'mm' },
       { key: 'D', label: 'Głębokość', type: 'number', def: 85, min: 10, max: 500, unit: 'mm' },
-      { key: 'cols', label: 'Kolumny', type: 'number', def: 2, min: 1, max: 10, step: 1 },
-      { key: 'rows', label: 'Rzędy', type: 'number', def: 3, min: 1, max: 20, step: 1 },
+      count('cols', 'Kolumny', 2, 1, 10),
+      count('rows', 'Rzędy', 3, 1, 20),
       T(2),
       CATCH,
     ],
@@ -461,8 +461,8 @@ const BASE: PartDef[] = [
     params: [
       { key: 'W', label: 'Szerokość', type: 'number', def: 60, min: 5, max: 500, unit: 'mm' },
       { key: 'D', label: 'Głębokość', type: 'number', def: 40, min: 5, max: 500, unit: 'mm' },
-      { key: 'T', label: 'Grubość', type: 'number', def: 3, min: 0.4, max: 50, step: 0.2, unit: 'mm' },
-      { key: 'hole', label: 'Średnica otworów', type: 'number', def: 3.4, min: 0, max: 20, step: 0.1, unit: 'mm' },
+      n('T', 'Grubość', 3, 0.4, 50, 0.2),
+      n('hole', 'Średnica otworów', 3.4, 0, 20, 0.1),
       { key: 'inset', label: 'Odsunięcie od krawędzi', type: 'number', def: 5, min: 1, max: 100, unit: 'mm' },
       RAD(),
     ],
@@ -484,9 +484,9 @@ const BASE: PartDef[] = [
     params: [
       { key: 'W', label: 'Szerokość (X)', type: 'number', def: 100, min: 5, max: 1000, unit: 'mm' },
       { key: 'D', label: 'Głębokość (Y)', type: 'number', def: 60, min: 5, max: 1000, unit: 'mm' },
-      { key: 'T', label: 'Grubość', type: 'number', def: 2, min: 0.4, max: 50, step: 0.2, unit: 'mm' },
-      { key: 'hole', label: 'Średnica otworów', type: 'number', def: 4, min: 0.5, max: 50, step: 0.1, unit: 'mm' },
-      { key: 'pitch', label: 'Rozstaw otworów', type: 'number', def: 7, min: 1, max: 100, step: 0.5, unit: 'mm' },
+      n('T', 'Grubość', 2, 0.4, 50, 0.2),
+      n('hole', 'Średnica otworów', 4, 0.5, 50, 0.1),
+      n('pitch', 'Rozstaw otworów', 7, 1, 100, 0.5),
       { key: 'margin', label: 'Pełny margines', type: 'number', def: 5, min: 0, max: 100, unit: 'mm' },
       select('grid', 'Układ', 'hex', [
         ['hex', 'Plaster miodu (przesunięte rzędy)'],
@@ -519,7 +519,7 @@ const BASE: PartDef[] = [
     params: [
       L(100),
       { key: 'W', label: 'Szerokość', type: 'number', def: 20, min: 1, max: 500, unit: 'mm' },
-      { key: 'T', label: 'Grubość', type: 'number', def: 3, min: 0.4, max: 100, step: 0.2, unit: 'mm' },
+      n('T', 'Grubość', 3, 0.4, 100, 0.2),
       ...perfParams,
       ...stockEndParams('bar'),
     ],
@@ -640,7 +640,7 @@ const BASE: PartDef[] = [
     category: 'profile',
     hole: false,
     description: 'Pełny okrągły pręt (leży wzdłuż osi X). Koniec A i B: gładki, fazka, gwint zewnętrzny albo otwór gwintowany w czole.',
-    params: [L(100), { key: 'D', label: 'Średnica', type: 'number', def: 8, min: 0.5, max: 300, step: 0.5, unit: 'mm' }, ...stockEndParams('rod')],
+    params: [L(100), n('D', 'Średnica', 8, 0.5, 300, 0.5), ...stockEndParams('rod')],
     build: (p) => stock(M().CrossSection.circle(num(p, 'D') / 2), num(p, 'L'), 'rod', p, { D: num(p, 'D') }),
     endMarks: stockMarks,
   },
@@ -716,7 +716,7 @@ const BASE: PartDef[] = [
     hole: true,
     description: 'Wycina okrągły otwór w bryle, w której się znajduje.',
     params: [
-      { key: 'D', label: 'Średnica', type: 'number', def: 5, min: 0.2, max: 500, step: 0.1, unit: 'mm' },
+      n('D', 'Średnica', 5, 0.2, 500, 0.1),
       { key: 'H', label: 'Głębokość', type: 'number', def: 10, min: 0.2, max: 1000, unit: 'mm' },
       clearance(0),
     ],
@@ -746,9 +746,9 @@ const BASE: PartDef[] = [
     hole: false,
     description: 'Kołek do łączenia części. „Dodaj pasujący otwór” zrobi gniazdo z luzem.',
     params: [
-      { key: 'D', label: 'Średnica', type: 'number', def: 6, min: 0.5, max: 100, step: 0.1, unit: 'mm' },
+      n('D', 'Średnica', 6, 0.5, 100, 0.1),
       { key: 'H', label: 'Wysokość', type: 'number', def: 8, min: 0.5, max: 200, unit: 'mm' },
-      { key: 'F', label: 'Faza na końcu', type: 'number', def: 0.6, min: 0, max: 5, step: 0.1, unit: 'mm' },
+      n('F', 'Faza na końcu', 0.6, 0, 5, 0.1),
     ],
     build: (p) => {
       const r = num(p, 'D') / 2, h = num(p, 'H'), f = Math.min(num(p, 'F'), r * 0.9, h * 0.5);
@@ -762,7 +762,7 @@ const BASE: PartDef[] = [
     hole: false,
     description: 'Kwadratowy czop, nie obraca się w gnieździe.',
     params: [
-      { key: 'W', label: 'Bok', type: 'number', def: 6, min: 0.5, max: 100, step: 0.1, unit: 'mm' },
+      n('W', 'Bok', 6, 0.5, 100, 0.1),
       { key: 'H', label: 'Wysokość', type: 'number', def: 8, min: 0.5, max: 200, unit: 'mm' },
     ],
     build: (p) => block(num(p, 'W'), num(p, 'W'), num(p, 'H')),

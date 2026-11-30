@@ -1,5 +1,5 @@
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -94,10 +94,10 @@ export const IRRIGATION_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'rośliny',
       fields: () => [
-        { kind: 'slider', key: 'plants', label: 'Liczba roślin', min: 1, max: 20, step: 1, unit: '' },
-        { kind: 'slider', key: 'gap', label: 'Odstęp między roślinami', min: 10, max: 100, step: 1, unit: 'cm' },
-        { kind: 'slider', key: 'branch', label: 'Odgałęzienie do rośliny', min: 5, max: 60, step: 1, unit: 'cm' },
-        { kind: 'slider', key: 'feed', label: 'Dopływ od pojemnika', min: 30, max: 500, step: 10, unit: 'cm' },
+        slider('plants', 'Liczba roślin', 1, 20, 1, ''),
+        slider('gap', 'Odstęp między roślinami', 10, 100, 1, 'cm'),
+        slider('branch', 'Odgałęzienie do rośliny', 5, 60, 1, 'cm'),
+        slider('feed', 'Dopływ od pojemnika', 30, 500, 10, 'cm'),
       ],
     },
     {

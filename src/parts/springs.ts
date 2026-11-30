@@ -1,7 +1,7 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { box, cyl, num, select, union } from './util';
+import { box, cyl, num, select, union, count, n } from './util';
 import { DEG } from '../lib/math';
 
 type Pt = [number, number];
@@ -151,9 +151,9 @@ export const BOUGHT: Record<string, { label: string; D: number; L: number }> = {
 };
 
 const wireParams = (D: number, w: number): ParamDef[] => [
-  { key: 'D', label: 'Średnica zewnętrzna', type: 'number', def: D, min: 3, max: 200, step: 0.5, unit: 'mm' },
-  { key: 'w', label: 'Szerokość drutu', type: 'number', def: w, min: 0.6, max: 20, step: 0.1, unit: 'mm', hint: 'Mierzona w poprzek osi. Grubszy drut = twardsza sprężyna.' },
-  { key: 'hw', label: 'Wysokość drutu', type: 'number', def: w, min: 0.6, max: 20, step: 0.1, unit: 'mm', hint: 'Mierzona wzdłuż osi. Prostokątny drut drukuje się lepiej niż okrągły.' },
+  n('D', 'Średnica zewnętrzna', D, 3, 200, 0.5),
+  n('w', 'Szerokość drutu', w, 0.6, 20, 0.1, { hint: 'Mierzona w poprzek osi. Grubszy drut = twardsza sprężyna.' }),
+  n('hw', 'Wysokość drutu', w, 0.6, 20, 0.1, { hint: 'Mierzona wzdłuż osi. Prostokątny drut drukuje się lepiej niż okrągły.' }),
 ];
 
 export const SPRING_DEFS: PartDef[] = [
@@ -165,11 +165,11 @@ export const SPRING_DEFS: PartDef[] = [
     description: 'Drukuje się na płasko, więc wychodzi najpewniej. Do zatrzasków, klawiszy i dociskania. Najlepiej z PETG albo TPU; PLA z czasem traci siłę.',
     params: [
       select('style', 'Kształt', 'zigzag', [['zigzag', 'Zygzak'], ['wave', 'Fala']]),
-      { key: 'L', label: 'Długość', type: 'number', def: 40, min: 5, max: 300, step: 0.5, unit: 'mm' },
-      { key: 'B', label: 'Szerokość', type: 'number', def: 12, min: 2, max: 100, step: 0.5, unit: 'mm' },
-      { key: 'n', label: 'Liczba zgięć', type: 'number', def: 6, min: 1, max: 40, step: 1 },
-      { key: 't', label: 'Grubość pasa', type: 'number', def: 1.2, min: 0.4, max: 10, step: 0.1, unit: 'mm', hint: 'Cieńszy = miększa sprężyna. Najmniej 2 ścieżki dyszy (0,8 mm przy 0,4).' },
-      { key: 'H', label: 'Wysokość', type: 'number', def: 6, min: 0.6, max: 100, step: 0.2, unit: 'mm' },
+      n('L', 'Długość', 40, 5, 300, 0.5),
+      n('B', 'Szerokość', 12, 2, 100, 0.5),
+      count('n', 'Liczba zgięć', 6, 1, 40),
+      n('t', 'Grubość pasa', 1.2, 0.4, 10, 0.1, { hint: 'Cieńszy = miększa sprężyna. Najmniej 2 ścieżki dyszy (0,8 mm przy 0,4).' }),
+      n('H', 'Wysokość', 6, 0.6, 100, 0.2),
       { key: 'pads', label: 'Stopki na końcach', type: 'bool', def: true },
     ],
     build: (p) => flatSpring(num(p, 'L'), num(p, 'B'), num(p, 'n'), num(p, 't'), num(p, 'H'), p.style === 'wave', !!p.pads),
@@ -182,8 +182,8 @@ export const SPRING_DEFS: PartDef[] = [
     description: 'Klasyczna sprężyna naciskowa z drutem o prostokątnym przekroju i płaskimi końcami. Drukuj na stojąco, z PETG albo TPU.',
     params: [
       ...wireParams(12, 1.6),
-      { key: 'n', label: 'Liczba zwojów', type: 'number', def: 6, min: 1, max: 60, step: 1 },
-      { key: 'L', label: 'Długość (luźna)', type: 'number', def: 30, min: 3, max: 400, step: 0.5, unit: 'mm', hint: 'Skok to w przybliżeniu suma przerw między zwojami. Przerwa musi mieć co najmniej 0,4 mm.' },
+      count('n', 'Liczba zwojów', 6, 1, 60),
+      n('L', 'Długość (luźna)', 30, 3, 400, 0.5, { hint: 'Skok to w przybliżeniu suma przerw między zwojami. Przerwa musi mieć co najmniej 0,4 mm.' }),
       { key: 'ends', label: 'Płaskie końce', type: 'bool', def: true },
     ],
     build: (p) => compressionSpring(num(p, 'D'), num(p, 'w'), num(p, 'hw'), Math.round(num(p, 'n')), num(p, 'L'), !!p.ends),
@@ -196,10 +196,10 @@ export const SPRING_DEFS: PartDef[] = [
     description: 'Zwoje z dwoma ramionami, do zawiasów i klapek, które same się zamykają, oraz klamerek. Kąt ramion to położenie bez naprężenia.',
     params: [
       ...wireParams(10, 1.6),
-      { key: 'n', label: 'Liczba zwojów', type: 'number', def: 3, min: 1, max: 30, step: 1 },
-      { key: 'gap', label: 'Przerwa między zwojami', type: 'number', def: 0.5, min: MIN_GAP, max: 5, step: 0.1, unit: 'mm' },
+      count('n', 'Liczba zwojów', 3, 1, 30),
+      n('gap', 'Przerwa między zwojami', 0.5, MIN_GAP, 5, 0.1),
       { key: 'ang', label: 'Kąt między ramionami', type: 'number', def: 90, min: 0, max: 359, step: 5, unit: '°' },
-      { key: 'La', label: 'Długość ramion', type: 'number', def: 15, min: 2, max: 200, step: 0.5, unit: 'mm' },
+      n('La', 'Długość ramion', 15, 2, 200, 0.5),
     ],
     build: (p) => torsionSpring(num(p, 'D'), num(p, 'w'), num(p, 'hw'), num(p, 'n'), num(p, 'gap'), num(p, 'ang'), num(p, 'La')),
   },
@@ -211,13 +211,13 @@ export const SPRING_DEFS: PartDef[] = [
     description: 'Płaska spirala z piastą na wałek i oczkiem na końcu. Sprawia, że pokrętło albo korbka wraca do pozycji. Drukuj na płasko.',
     params: [
       { key: 'n', label: 'Liczba zwojów', type: 'number', def: 4, min: 1, max: 20, step: 0.25 },
-      { key: 't', label: 'Grubość pasa', type: 'number', def: 1, min: 0.4, max: 5, step: 0.1, unit: 'mm' },
-      { key: 'g', label: 'Przerwa między zwojami', type: 'number', def: 1.5, min: MIN_GAP, max: 10, step: 0.1, unit: 'mm', hint: 'Większa przerwa = więcej obrotu, zanim zwoje się zetkną.' },
-      { key: 'H', label: 'Wysokość', type: 'number', def: 5, min: 0.6, max: 50, step: 0.2, unit: 'mm' },
-      { key: 'hub', label: 'Średnica piasty', type: 'number', def: 10, min: 3, max: 100, step: 0.5, unit: 'mm' },
+      n('t', 'Grubość pasa', 1, 0.4, 5, 0.1),
+      n('g', 'Przerwa między zwojami', 1.5, MIN_GAP, 10, 0.1, { hint: 'Większa przerwa = więcej obrotu, zanim zwoje się zetkną.' }),
+      n('H', 'Wysokość', 5, 0.6, 50, 0.2),
+      n('hub', 'Średnica piasty', 10, 3, 100, 0.5),
       select('shaftT', 'Otwór w piaście', 'square', [['square', 'Kwadratowy'], ['dflat', 'Okrągły ze ścięciem (D)'], ['round', 'Okrągły'], ['none', 'Bez otworu']]),
-      { key: 'shaft', label: 'Wymiar otworu', type: 'number', def: 4, min: 1, max: 50, step: 0.1, unit: 'mm', show: (p) => p.shaftT !== 'none' },
-      { key: 'eye', label: 'Oczko na końcu', type: 'number', def: 3, min: 1, max: 20, step: 0.1, unit: 'mm', hint: 'Średnica otworu na bolec, który trzyma zewnętrzny koniec.' },
+      n('shaft', 'Wymiar otworu', 4, 1, 50, 0.1, { show: (p) => p.shaftT !== 'none' }),
+      n('eye', 'Oczko na końcu', 3, 1, 20, 0.1, { hint: 'Średnica otworu na bolec, który trzyma zewnętrzny koniec.' }),
     ],
     build: (p) => spiralSpring(p),
   },
@@ -229,11 +229,11 @@ export const SPRING_DEFS: PartDef[] = [
     description: 'Kieszeń z bolcem prowadzącym pod typową sprężynkę (np. z długopisu). Kupna stalowa sprężyna jest najtrwalsza. Wstaw w ściankę albo dno.',
     params: [
       select('kind', 'Sprężyna', 'pen', Object.entries(BOUGHT).map(([k, v]) => [k, v.label] as [string, string])),
-      { key: 'D', label: 'Średnica sprężyny', type: 'number', def: 4, min: 1.5, max: 60, step: 0.1, unit: 'mm' },
-      { key: 'depth', label: 'Głębokość kieszeni', type: 'number', def: 10, min: 1, max: 200, step: 0.5, unit: 'mm', hint: 'Zwykle 1/3–1/2 długości sprężyny, żeby się nie wyginała.' },
+      n('D', 'Średnica sprężyny', 4, 1.5, 60, 0.1),
+      n('depth', 'Głębokość kieszeni', 10, 1, 200, 0.5, { hint: 'Zwykle 1/3–1/2 długości sprężyny, żeby się nie wyginała.' }),
       { key: 'pin', label: 'Bolec prowadzący w środku', type: 'bool', def: true },
-      { key: 'pinH', label: 'Wysokość bolca', type: 'number', def: 6, min: 0.5, max: 200, step: 0.5, unit: 'mm', show: (p) => !!p.pin },
-      { key: 'luz', label: 'Luz', type: 'number', def: 0.4, min: 0, max: 2, step: 0.05, unit: 'mm' },
+      n('pinH', 'Wysokość bolca', 6, 0.5, 200, 0.5, { show: (p) => !!p.pin }),
+      n('luz', 'Luz', 0.4, 0, 2, 0.05),
     ],
     normalize: (prev, next) => {
       if (next.kind === prev.kind || next.kind === 'custom') return next;

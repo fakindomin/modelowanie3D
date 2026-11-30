@@ -2,7 +2,7 @@ import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import { latticeHoles } from '../geom/lattice';
 import type { ParamDef, Params, PartDef } from './def';
-import { cyl, hex, num, select, union } from './util';
+import { cyl, hex, num, select, union, count, n } from './util';
 import { DEG } from '../lib/math';
 
 type Pt = [number, number];
@@ -92,9 +92,9 @@ export const BORES: [string, string][] = [
 
 const boreParams = (d = 5): ParamDef[] => [
   select('boreT', 'Otwór w środku', 'round', BORES),
-  { key: 'bore', label: 'Średnica otworu', type: 'number', def: d, min: 1, max: 100, step: 0.1, unit: 'mm', show: (p) => ['round', 'dflat', 'hex'].includes(String(p.boreT)), hint: 'Dla sześciokąta: rozmiar pod klucz. Luz 0,2 mm jest już dodany.' },
-  { key: 'hubD', label: 'Piasta: średnica', type: 'number', def: 0, min: 0, max: 200, step: 0.5, unit: 'mm', hint: '0 = bez piasty. Piasta wystaje nad zębatkę i trzyma wał pewniej.' },
-  { key: 'hubH', label: 'Piasta: wysokość', type: 'number', def: 6, min: 1, max: 100, step: 0.5, unit: 'mm', show: (p) => num(p, 'hubD') > 0 },
+  n('bore', 'Średnica otworu', d, 1, 100, 0.1, { show: (p) => ['round', 'dflat', 'hex'].includes(String(p.boreT)), hint: 'Dla sześciokąta: rozmiar pod klucz. Luz 0,2 mm jest już dodany.' }),
+  n('hubD', 'Piasta: średnica', 0, 0, 200, 0.5, { hint: '0 = bez piasty. Piasta wystaje nad zębatkę i trzyma wał pewniej.' }),
+  n('hubH', 'Piasta: wysokość', 6, 1, 100, 0.5, { show: (p) => num(p, 'hubD') > 0 }),
   { key: 'screw', label: 'Otwór na śrubę M3 w piaście', type: 'bool', def: false, show: (p) => num(p, 'hubD') > 0, hint: 'Poprzeczny otwór 2,8 mm: śruba M3 wkręcona w plastik dociska wał.' },
 ];
 
@@ -132,10 +132,10 @@ const webParams = (): ParamDef[] => [
     ['holes', 'Otwory'],
     ['truss', 'Kratownica'],
   ]),
-  { key: 'spokes', label: 'Liczba szprych / otworów', type: 'number', def: 5, min: 3, max: 12, step: 1, show: (p) => p.web === 'spokes' || p.web === 'holes' },
-  { key: 'rib', label: 'Szerokość szprychy / żebra', type: 'number', def: 3, min: 0.8, max: 30, step: 0.2, unit: 'mm', show: (p) => p.web !== undefined && p.web !== 'full', hint: 'Co najmniej 2 ścieżki dyszy (0,8 mm przy dyszy 0,4).' },
-  { key: 'rim', label: 'Wieniec pod zębami', type: 'number', def: 2.5, min: 1, max: 30, step: 0.5, unit: 'mm', show: (p) => p.web !== undefined && p.web !== 'full', hint: 'Pełny pierścień pod zębami, żeby ząb się nie wyłamał.' },
-  { key: 'webT', label: 'Grubość środnika', type: 'number', def: 0, min: 0, max: 50, step: 0.2, unit: 'mm', show: (p) => p.web !== undefined && p.web !== 'full', hint: '0 = otwory przelotowe. Więcej = cienka ścianka w środku wysokości (kieszenie z obu stron).' },
+  count('spokes', 'Liczba szprych / otworów', 5, 3, 12, { show: (p) => p.web === 'spokes' || p.web === 'holes' }),
+  n('rib', 'Szerokość szprychy / żebra', 3, 0.8, 30, 0.2, { show: (p) => p.web !== undefined && p.web !== 'full', hint: 'Co najmniej 2 ścieżki dyszy (0,8 mm przy dyszy 0,4).' }),
+  n('rim', 'Wieniec pod zębami', 2.5, 1, 30, 0.5, { show: (p) => p.web !== undefined && p.web !== 'full', hint: 'Pełny pierścień pod zębami, żeby ząb się nie wyłamał.' }),
+  n('webT', 'Grubość środnika', 0, 0, 50, 0.2, { show: (p) => p.web !== undefined && p.web !== 'full', hint: '0 = otwory przelotowe. Więcej = cienka ścianka w środku wysokości (kieszenie z obu stron).' }),
 ];
 
 /** Openings of the web in the ring rIn…rOut, as a solid to subtract from a gear of height h. */
@@ -227,7 +227,7 @@ export const GEAR_DEFS: PartDef[] = [
     params: [
       moduleParam(),
       teeth(20),
-      { key: 'h', label: 'Grubość', type: 'number', def: 8, min: 1, max: 200, step: 0.5, unit: 'mm' },
+      n('h', 'Grubość', 8, 1, 200, 0.5),
       select('kind', 'Zęby', 'spur', [
         ['spur', 'Proste'],
         ['helical', 'Skośne (cichsze)'],
@@ -255,8 +255,8 @@ export const GEAR_DEFS: PartDef[] = [
     params: [
       moduleParam(),
       teeth(48, 12),
-      { key: 'h', label: 'Grubość', type: 'number', def: 8, min: 1, max: 200, step: 0.5, unit: 'mm' },
-      { key: 'wall', label: 'Ścianka na zewnątrz', type: 'number', def: 4, min: 1, max: 50, step: 0.5, unit: 'mm' },
+      n('h', 'Grubość', 8, 1, 200, 0.5),
+      n('wall', 'Ścianka na zewnątrz', 4, 1, 50, 0.5),
       fitParam(),
     ],
     build: (p) => ringGear(num(p, 'm'), Math.round(num(p, 'z')), num(p, 'h'), num(p, 'wall'), backlash(p), 0),
@@ -269,11 +269,11 @@ export const GEAR_DEFS: PartDef[] = [
     description: 'Prosta listwa z zębami: z kołem zębatym zamienia obrót na przesuw. „Dodaj pasującą zębatkę” stawia koło nad listwą.',
     params: [
       moduleParam(),
-      { key: 'n', label: 'Liczba zębów', type: 'number', def: 20, min: 2, max: 500, step: 1, hint: 'Długość = liczba zębów × 3,14 × moduł.' },
-      { key: 'h', label: 'Grubość', type: 'number', def: 8, min: 1, max: 200, step: 0.5, unit: 'mm' },
-      { key: 'base', label: 'Grzbiet pod zębami', type: 'number', def: 5, min: 1, max: 100, step: 0.5, unit: 'mm' },
+      count('n', 'Liczba zębów', 20, 2, 500, { hint: 'Długość = liczba zębów × 3,14 × moduł.' }),
+      n('h', 'Grubość', 8, 1, 200, 0.5),
+      n('base', 'Grzbiet pod zębami', 5, 1, 100, 0.5),
       fitParam(),
-      { key: 'holes', label: 'Otwory na śruby M3', type: 'number', def: 0, min: 0, max: 50, step: 1, hint: 'Rozłożone równo w grzbiecie, przelotowe od góry.' },
+      count('holes', 'Otwory na śruby M3', 0, 0, 50, { hint: 'Rozłożone równo w grzbiecie, przelotowe od góry.' }),
     ],
     build: (p) => {
       const m = num(p, 'm'), n = Math.max(2, Math.round(num(p, 'n'))), h = num(p, 'h'), base = num(p, 'base');
@@ -297,9 +297,9 @@ export const GEAR_DEFS: PartDef[] = [
     params: [
       moduleParam(),
       teeth(20, 8),
-      { key: 'zMate', label: 'Zęby drugiej zębatki', type: 'number', def: 20, min: 8, max: 200, step: 1, hint: 'Od tego zależy kąt stożka (np. 20 i 20 = 45°).' },
-      { key: 'b', label: 'Szerokość zęba', type: 'number', def: 8, min: 1, max: 100, step: 0.5, unit: 'mm', hint: 'Najwyżej 1/3 długości stożka; więcej jest przycinane.' },
-      { key: 'back', label: 'Podstawa pod zębami', type: 'number', def: 2, min: 0, max: 50, step: 0.5, unit: 'mm' },
+      count('zMate', 'Zęby drugiej zębatki', 20, 8, 200, { hint: 'Od tego zależy kąt stożka (np. 20 i 20 = 45°).' }),
+      n('b', 'Szerokość zęba', 8, 1, 100, 0.5, { hint: 'Najwyżej 1/3 długości stożka; więcej jest przycinane.' }),
+      n('back', 'Podstawa pod zębami', 2, 0, 50, 0.5),
       fitParam(),
       ...boreParams(5),
     ],
@@ -325,9 +325,9 @@ export const GEAR_DEFS: PartDef[] = [
     description: 'Śruba napędowa do ślimacznicy: duże przełożenie (obrót ślimaka = 1 ząb koła) i przekładnia sama się nie cofa. Drukuj na stojąco.',
     params: [
       moduleParam(),
-      { key: 'dw', label: 'Średnica podziałowa', type: 'number', def: 15, min: 4, max: 200, step: 0.5, unit: 'mm', hint: 'Zwykle 10 × moduł. Ślimacznica musi mieć tę samą wartość.' },
-      { key: 'starts', label: 'Liczba zwojów', type: 'number', def: 1, min: 1, max: 4, step: 1, hint: '1 = największe przełożenie i samohamowność.' },
-      { key: 'L', label: 'Długość', type: 'number', def: 25, min: 3, max: 300, step: 0.5, unit: 'mm' },
+      n('dw', 'Średnica podziałowa', 15, 4, 200, 0.5, { hint: 'Zwykle 10 × moduł. Ślimacznica musi mieć tę samą wartość.' }),
+      count('starts', 'Liczba zwojów', 1, 1, 4, { hint: '1 = największe przełożenie i samohamowność.' }),
+      n('L', 'Długość', 25, 3, 300, 0.5),
       select('hand', 'Kierunek', 'right', [['right', 'Prawy'], ['left', 'Lewy']]),
       fitParam(),
       ...boreParams(5).filter((d) => !['hubD', 'hubH', 'screw'].includes(d.key)),
@@ -350,9 +350,9 @@ export const GEAR_DEFS: PartDef[] = [
     params: [
       moduleParam(),
       teeth(30, 12),
-      { key: 'h', label: 'Grubość', type: 'number', def: 8, min: 1, max: 200, step: 0.5, unit: 'mm' },
-      { key: 'dw', label: 'Średnica ślimaka', type: 'number', def: 15, min: 4, max: 200, step: 0.5, unit: 'mm' },
-      { key: 'starts', label: 'Zwoje ślimaka', type: 'number', def: 1, min: 1, max: 4, step: 1 },
+      n('h', 'Grubość', 8, 1, 200, 0.5),
+      n('dw', 'Średnica ślimaka', 15, 4, 200, 0.5),
+      count('starts', 'Zwoje ślimaka', 1, 1, 4),
       select('hand', 'Kierunek', 'right', [['right', 'Prawy'], ['left', 'Lewy']]),
       fitParam(),
       ...boreParams(5),
@@ -379,16 +379,16 @@ export const GEAR_DEFS: PartDef[] = [
     ],
     params: [
       moduleParam(1.5),
-      { key: 'zs', label: 'Zęby słońca', type: 'number', def: 15, min: 8, max: 120, step: 1 },
-      { key: 'zp', label: 'Zęby satelity', type: 'number', def: 15, min: 8, max: 120, step: 1, hint: 'Wieniec ma zęby słońca + 2 × zęby satelity.' },
-      { key: 'n', label: 'Liczba satelitów', type: 'number', def: 3, min: 2, max: 6, step: 1 },
-      { key: 'h', label: 'Grubość', type: 'number', def: 8, min: 2, max: 100, step: 0.5, unit: 'mm' },
-      { key: 'wall', label: 'Ścianka wieńca', type: 'number', def: 4, min: 1, max: 30, step: 0.5, unit: 'mm' },
-      { key: 'pin', label: 'Bolce jarzma', type: 'number', def: 4, min: 1.5, max: 30, step: 0.5, unit: 'mm' },
-      { key: 'ct', label: 'Grubość jarzma', type: 'number', def: 3, min: 1, max: 30, step: 0.5, unit: 'mm' },
+      count('zs', 'Zęby słońca', 15, 8, 120),
+      count('zp', 'Zęby satelity', 15, 8, 120, { hint: 'Wieniec ma zęby słońca + 2 × zęby satelity.' }),
+      count('n', 'Liczba satelitów', 3, 2, 6),
+      n('h', 'Grubość', 8, 2, 100, 0.5),
+      n('wall', 'Ścianka wieńca', 4, 1, 30, 0.5),
+      n('pin', 'Bolce jarzma', 4, 1.5, 30, 0.5),
+      n('ct', 'Grubość jarzma', 3, 1, 30, 0.5),
       fitParam(),
       select('boreT', 'Otwór w słońcu', 'dflat', BORES.filter(([k]) => k !== '608' && k !== '625')),
-      { key: 'bore', label: 'Średnica otworu', type: 'number', def: 5, min: 1, max: 50, step: 0.1, unit: 'mm', show: (p) => p.boreT !== 'none' },
+      n('bore', 'Średnica otworu', 5, 1, 50, 0.1, { show: (p) => p.boreT !== 'none' }),
     ],
     build: (p) => planetaryPiece(p, String(p.piece ?? 'sun')),
   },
@@ -399,8 +399,8 @@ export const GEAR_DEFS: PartDef[] = [
     hole: false,
     description: 'Koło do paska zębatego GT2 (podziałka 2 mm, pasek 6 lub 10 mm), z kołnierzami i piastą na wał silnika.',
     params: [
-      { key: 'z', label: 'Liczba zębów', type: 'number', def: 20, min: 10, max: 200, step: 1 },
-      { key: 'w', label: 'Szerokość paska', type: 'number', def: 6, min: 3, max: 30, step: 1, unit: 'mm' },
+      count('z', 'Liczba zębów', 20, 10, 200),
+      n('w', 'Szerokość paska', 6, 3, 30, 1),
       { key: 'flange', label: 'Kołnierze', type: 'bool', def: true },
       ...boreParams(5).map((d): ParamDef => (d.key === 'hubD' && d.type === 'number' ? { ...d, def: 16 } : d.key === 'screw' && d.type === 'bool' ? { ...d, def: true } : d)),
     ],

@@ -1,6 +1,6 @@
 import { stackSizes } from '../parts/useful4';
 import type { Vec3, WizValues } from '../types';
-import { addLabel, bedOf, mm, printerField, r1, tiles } from './common';
+import { addLabel, bedOf, mm, printerField, r1, tiles, slider, toggle } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
@@ -77,8 +77,8 @@ export const STACK_WIZARD: Wizard = {
       focusLabel: 'podstawa',
       fields: () => [
         tiles('size', Object.entries(SIZES).map(([k, s]) => ({ value: k, label: s.label, desc: `${s.W} × ${s.D} mm` })), undefined, 3),
-        { kind: 'slider', key: 'W', label: 'Szerokość', min: 40, max: 300, step: 1, unit: 'mm' },
-        { kind: 'slider', key: 'D', label: 'Głębokość', min: 40, max: 300, step: 1, unit: 'mm' },
+        slider('W', 'Szerokość', 40, 300, 1, 'mm'),
+        slider('D', 'Głębokość', 40, 300, 1, 'mm'),
       ],
     },
     {
@@ -88,7 +88,7 @@ export const STACK_WIZARD: Wizard = {
       focusLabel: 'pojemniki',
       fields: () => [
         tiles('levels', [2, 3, 4, 5].map((k) => ({ value: k, label: String(k) })), 'Liczba pięter', 4),
-        { kind: 'slider', key: 'H', label: 'Wysokość pojemnika', min: 20, max: 200, step: 1, unit: 'mm' },
+        slider('H', 'Wysokość pojemnika', 20, 200, 1, 'mm'),
       ],
     },
     {
@@ -97,8 +97,8 @@ export const STACK_WIZARD: Wizard = {
       focus: ['box'],
       focusLabel: 'przegródki',
       fields: () => [
-        { kind: 'slider', key: 'nx', label: 'Przegródki wzdłuż', min: 1, max: 8, step: 1, unit: '' },
-        { kind: 'slider', key: 'ny', label: 'Przegródki w poprzek', min: 1, max: 8, step: 1, unit: '' },
+        slider('nx', 'Przegródki wzdłuż', 1, 8, 1, ''),
+        slider('ny', 'Przegródki w poprzek', 1, 8, 1, ''),
       ],
     },
     {
@@ -107,10 +107,10 @@ export const STACK_WIZARD: Wizard = {
       focus: [],
       focusLabel: 'dodatki',
       fields: () => [
-        { kind: 'toggle', key: 'grab', label: 'Wycięcie z przodu', desc: 'Sięgasz do środka bez zdejmowania pięter wyżej.' },
-        { kind: 'toggle', key: 'lid', label: 'Pokrywka na górę', desc: 'Płyta ze stopką, zamyka najwyższy pojemnik.' },
+        toggle('grab', 'Wycięcie z przodu', 'Sięgasz do środka bez zdejmowania pięter wyżej.'),
+        toggle('lid', 'Pokrywka na górę', 'Płyta ze stopką, zamyka najwyższy pojemnik.'),
         { kind: 'text', key: 'text', label: 'Napis z przodu', placeholder: 'np. ŚRUBY', max: 14 },
-        { kind: 'toggle', key: 'numbers', label: 'Numery pięter', desc: 'Dopisuje 1, 2, 3… do napisu.' },
+        toggle('numbers', 'Numery pięter', 'Dopisuje 1, 2, 3… do napisu.'),
       ],
     },
     { title: 'Drukarka', desc: 'Sprawdzam, czy pojemnik mieści się na stole.', focus: [], focusLabel: 'wielkość', fields: () => [printerField] },

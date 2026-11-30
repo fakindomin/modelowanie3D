@@ -1,7 +1,7 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { Params, PartDef } from './def';
-import { num, select } from './util';
+import { num, select, n } from './util';
 import sansBold from './fonts/sans-bold.json';
 import sans from './fonts/sans.json';
 import serifBold from './fonts/serif-bold.json';
@@ -134,8 +134,8 @@ export const TEXT_DEFS: PartDef[] = [
     description: 'Napis z liter stojących na powierzchni. Wstawiony przy zaznaczonym elemencie staje na jego górze; obróć go, żeby dać na ściankę.',
     params: [
       ...common(false),
-      { key: 'plate', label: 'Tabliczka pod napisem', type: 'number', def: 0, min: 0, max: 20, step: 0.2, unit: 'mm', hint: 'Grubość tabliczki pod literami. 0 = same litery.' },
-      { key: 'margin', label: 'Margines tabliczki', type: 'number', def: 3, min: 0, max: 50, step: 0.5, unit: 'mm', show: (p) => num(p, 'plate') > 0 },
+      n('plate', 'Tabliczka pod napisem', 0, 0, 20, 0.2, { hint: 'Grubość tabliczki pod literami. 0 = same litery.' }),
+      n('margin', 'Margines tabliczki', 3, 0, 50, 0.5, { show: (p) => num(p, 'plate') > 0 }),
     ],
     build: (p) => buildText(p, false),
   },

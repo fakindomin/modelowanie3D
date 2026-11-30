@@ -1,9 +1,9 @@
 import type { Params } from '../catalog';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, boxOf, printerField, r1, tiles } from './common';
+import { bedOf, boxOf, printerField, r1, tiles, slider, hint } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
-import type { Field, Plan, Wizard } from './types';
+import type { Plan, Wizard } from './types';
 import { plural } from '../lib/format';
 
 // ------------------------------------------------------------------------------------- wall holders
@@ -13,59 +13,58 @@ interface Kind {
   desc: string;
   type: string;
   /** Size fields shown when the kind is picked: key in the wizard values → the part's parameter. */
-  fields: (Field & { kind: 'slider' })[];
+  fields: ReturnType<typeof slider>[];
   params: (v: WizValues) => Params;
   material: 'PLA' | 'PETG';
   screws: number;
   where: string;
 }
 
-const s = (key: string, label: string, min: number, max: number, step = 1, unit = 'mm'): Field & { kind: 'slider' } => ({ kind: 'slider', key, label, min, max, step, unit });
 
 const KINDS: Record<string, Kind> = {
   drivers: {
     label: 'Wkrętaki', desc: 'Półka z okrągłymi otworami.', type: 'toolRail', material: 'PLA', screws: 2, where: 'Warsztat, nad blatem',
-    fields: [s('drN', 'Wkrętaki: ile sztuk', 3, 20), s('drD', 'Wkrętaki: średnica trzonka', 4, 14, 0.5)],
+    fields: [slider('drN', 'Wkrętaki: ile sztuk', 3, 20), slider('drD', 'Wkrętaki: średnica trzonka', 4, 14, 0.5)],
     params: (v) => ({ kind: 'holes', N: v.drN, d: Number(v.drD) + 1, gap: Math.max(14, Number(v.drD) + 7) }),
   },
   pliers: {
     label: 'Szczypce i klucze', desc: 'Półka ze szczelinami od przodu.', type: 'toolRail', material: 'PLA', screws: 2, where: 'Warsztat, nad blatem',
-    fields: [s('plN', 'Szczypce: ile sztuk', 2, 12), s('plT', 'Szczypce: grubość narzędzia', 6, 20, 0.5)],
+    fields: [slider('plN', 'Szczypce: ile sztuk', 2, 12), slider('plT', 'Szczypce: grubość narzędzia', 6, 20, 0.5)],
     params: (v) => ({ kind: 'slots', N: v.plN, d: Number(v.plT) + 1.5, gap: 28, D: 40 }),
   },
   hooks: {
     label: 'Haczyki', desc: 'Listwa na klucze, smycze, ścierki.', type: 'hookRail', material: 'PLA', screws: 2, where: 'Przedpokój albo kuchnia',
-    fields: [s('hkN', 'Haczyki: ile sztuk', 2, 12)],
+    fields: [slider('hkN', 'Haczyki: ile sztuk', 2, 12)],
     params: (v) => ({ N: v.hkN, gap: 24 }),
   },
   coats: {
     label: 'Kurtki i torby', desc: 'Pojedyncze mocne haczyki.', type: 'wallHook', material: 'PETG', screws: 2, where: 'Przedpokój',
-    fields: [s('ctN', 'Haczyki na kurtki: ile sztuk', 1, 8)],
+    fields: [slider('ctN', 'Haczyki na kurtki: ile sztuk', 1, 8)],
     params: () => ({ H: 60, hookW: 20, D: 45, tip: 10, T: 5 }),
   },
   tape: {
     label: 'Taśmy', desc: 'Ramiona na rolki taśmy.', type: 'tapeHolder', material: 'PLA', screws: 2, where: 'Warsztat',
-    fields: [s('tpN', 'Taśmy: ile ramion', 1, 4)],
+    fields: [slider('tpN', 'Taśmy: ile ramion', 1, 4)],
     params: (v) => ({ N: v.tpN }),
   },
   cables: {
     label: 'Kable', desc: 'Grzebień na wiązkę przewodów.', type: 'cableComb', material: 'PLA', screws: 2, where: 'Pod biurkiem albo przy listwie',
-    fields: [s('cbN', 'Kable: ile przewodów', 2, 16), s('cbD', 'Kable: średnica przewodu', 3, 12, 0.5)],
+    fields: [slider('cbN', 'Kable: ile przewodów', 2, 16), slider('cbD', 'Kable: średnica przewodu', 3, 12, 0.5)],
     params: (v) => ({ N: v.cbN, d: v.cbD }),
   },
   broom: {
     label: 'Miotła i mop', desc: 'Zatrzaski na kije.', type: 'broomHolder', material: 'PETG', screws: 2, where: 'Spiżarka, schowek',
-    fields: [s('brN', 'Kije: ile sztuk', 1, 6), s('brD', 'Kije: średnica', 16, 40)],
+    fields: [slider('brN', 'Kije: ile sztuk', 1, 6), slider('brD', 'Kije: średnica', 16, 40)],
     params: (v) => ({ N: v.brN, d: v.brD }),
   },
   keys: {
     label: 'Klucze z półką', desc: 'Haczyki i półeczka na drobiazgi.', type: 'keyShelf', material: 'PLA', screws: 2, where: 'Przy drzwiach',
-    fields: [s('kyN', 'Klucze: ile haczyków', 2, 8)],
+    fields: [slider('kyN', 'Klucze: ile haczyków', 2, 8)],
     params: (v) => ({ N: v.kyN, L: Math.max(120, Number(v.kyN) * 35) }),
   },
   bike: {
     label: 'Rower', desc: 'Hak na koło, rower wisi pionowo.', type: 'wallHook', material: 'PETG', screws: 3, where: 'Garaż, piwnica',
-    fields: [s('bkN', 'Rowery: ile sztuk', 1, 4), s('bkW', 'Rower: szerokość opony', 25, 60)],
+    fields: [slider('bkN', 'Rowery: ile sztuk', 1, 4), slider('bkW', 'Rower: szerokość opony', 25, 60)],
     params: (v) => ({ H: 150, hookW: Number(v.bkW) + 10, D: 110, tip: 25, T: 9 }),
   },
 };
@@ -146,7 +145,7 @@ export const HOLDERS_WIZARD: Wizard = {
       focusLabel: 'wymiary',
       fields: (v) => {
         const f = picked(v).flatMap((k) => KINDS[k].fields);
-        return f.length ? f : [{ kind: 'hint', text: 'Najpierw wybierz, co chcesz powiesić.' }];
+        return f.length ? f : [hint('Najpierw wybierz, co chcesz powiesić.')];
       },
     },
     {

@@ -1,7 +1,7 @@
 import type { Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { cyl, hex, knurled, num, select, union } from './util';
+import { cyl, hex, knurled, num, select, union, n } from './util';
 
 export interface ThreadSpec {
   d: number;
@@ -170,8 +170,8 @@ const handParam: ParamDef = select('hand', 'Kierunek gwintu', 'right', [
 ]);
 /** A left-hand thread is the right-hand part mirrored (the rest of these parts is symmetric). */
 const handed = (p: Params, m: Manifold) => (p.hand === 'left' ? m.mirror([1, 0, 0]) : m);
-const customD: ParamDef = { key: 'D', label: 'Średnica gwintu', type: 'number', def: 10, min: 3, max: 120, step: 0.1, unit: 'mm', show: custom };
-const customP: ParamDef = { key: 'P', label: 'Skok', type: 'number', def: 1.5, min: 0.5, max: 8, step: 0.05, unit: 'mm', show: custom };
+const customD: ParamDef = n('D', 'Średnica gwintu', 10, 3, 120, 0.1, { show: custom });
+const customP: ParamDef = n('P', 'Skok', 1.5, 0.5, 8, 0.05, { show: custom });
 
 export const THREAD_DEFS: PartDef[] = [
   {
@@ -207,7 +207,7 @@ export const THREAD_DEFS: PartDef[] = [
         ['knurl', 'Walcowy radełkowany'],
         ['none', 'Bez łba (pręt)'],
       ]),
-      { key: 'bore', label: 'Otwór w środku', type: 'number', def: 0, min: 0, max: 100, step: 0.5, unit: 'mm', hint: '0 = pełna śruba. Większy otwór robi króciec / złączkę.' },
+      n('bore', 'Otwór w środku', 0, 0, 100, 0.5, { hint: '0 = pełna śruba. Większy otwór robi króciec / złączkę.' }),
       ...fitParams('out'),
       handParam,
     ],

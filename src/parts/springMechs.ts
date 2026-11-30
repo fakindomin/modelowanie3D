@@ -1,7 +1,7 @@
 import type { Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { Params, PartDef, PieceDef } from './def';
-import { box, cyl, cylX, knurled, num, union } from './util';
+import { box, cyl, cylX, knurled, num, union, n } from './util';
 import { compressionSpring, flatSpring, ring, sector, stroke, torsionSpring } from './springs';
 import { DEG, TO_DEG } from '../lib/math';
 
@@ -305,10 +305,10 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     description: 'Klawisz, sprężyna, obudowa i pierścień, który trzyma klawisz w środku. Z opcją otworu na mikrostyk 6 × 6 mm od spodu (Arduino, Raspberry Pi).',
     pieces: [piece('housing', 'obudowa'), piece('key', 'klawisz'), piece('spring', 'sprężyna'), piece('ring', 'pierścień')],
     params: [
-      { key: 'D', label: 'Średnica klawisza', type: 'number', def: 12, min: 5, max: 60, step: 0.5, unit: 'mm' },
-      { key: 's', label: 'Skok', type: 'number', def: 3, min: 0.5, max: 20, step: 0.5, unit: 'mm' },
-      { key: 'hc', label: 'Klawisz wystaje o', type: 'number', def: 4, min: 1, max: 30, step: 0.5, unit: 'mm' },
-      { key: 't', label: 'Ścianka obudowy', type: 'number', def: 1.6, min: 0.8, max: 6, step: 0.2, unit: 'mm' },
+      n('D', 'Średnica klawisza', 12, 5, 60, 0.5),
+      n('s', 'Skok', 3, 0.5, 20, 0.5),
+      n('hc', 'Klawisz wystaje o', 4, 1, 30, 0.5),
+      n('t', 'Ścianka obudowy', 1.6, 0.8, 6, 0.2),
       { key: 'tact', label: 'Otwór na mikrostyk 6 × 6', type: 'bool', def: false },
       luzParam(),
     ],
@@ -321,11 +321,11 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     hole: false,
     description: 'Cienka wygięta blaszka w ramce: naciśnięta przeskakuje z kliknięciem na drugą stronę, naciśnięta od tyłu wraca. Drukuj na płasko, najlepiej z PETG.',
     params: [
-      { key: 'L', label: 'Długość', type: 'number', def: 30, min: 15, max: 100, step: 0.5, unit: 'mm' },
-      { key: 'W', label: 'Szerokość', type: 'number', def: 12, min: 8, max: 50, step: 0.5, unit: 'mm' },
-      { key: 'H', label: 'Wysokość', type: 'number', def: 5, min: 1, max: 30, step: 0.5, unit: 'mm' },
-      { key: 't', label: 'Grubość blaszki', type: 'number', def: 0.6, min: 0.4, max: 2, step: 0.05, unit: 'mm', hint: 'Klika, gdy ugięcie jest co najmniej 2,5 × większe od grubości.' },
-      { key: 'sag', label: 'Ugięcie blaszki', type: 'number', def: 1.5, min: 0.5, max: 8, step: 0.1, unit: 'mm' },
+      n('L', 'Długość', 30, 15, 100, 0.5),
+      n('W', 'Szerokość', 12, 8, 50, 0.5),
+      n('H', 'Wysokość', 5, 1, 30, 0.5),
+      n('t', 'Grubość blaszki', 0.6, 0.4, 2, 0.05, { hint: 'Klika, gdy ugięcie jest co najmniej 2,5 × większe od grubości.' }),
+      n('sag', 'Ugięcie blaszki', 1.5, 0.5, 8, 0.1),
     ],
     build: (p) => clicker(p),
   },
@@ -337,8 +337,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     description: 'Naciśnij raz: suwak zostaje wciśnięty. Naciśnij drugi raz: sprężyna go wypycha. Kołek na sprężystym ramieniu jedzie po torze w kształcie serca. Do szuflad i klapek otwieranych naciśnięciem. Próbny: wydrukuj go najpierw osobno.',
     pieces: [piece('base', 'podstawa z ramieniem'), piece('slider', 'suwak'), piece('spring', 'sprężyna')],
     params: [
-      { key: 'W', label: 'Szerokość suwaka', type: 'number', def: 12, min: 10, max: 30, step: 0.5, unit: 'mm' },
-      { key: 'hs', label: 'Grubość suwaka', type: 'number', def: 4, min: 3, max: 15, step: 0.5, unit: 'mm' },
+      n('W', 'Szerokość suwaka', 12, 10, 30, 0.5),
+      n('hs', 'Grubość suwaka', 4, 3, 15, 0.5),
       luzParam(),
     ],
     build: (p) => pushPushPiece(p),
@@ -351,8 +351,8 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     description: 'Pokrętło klika co wybrany kąt: dwa sprężyste ramiona z ząbkami wskakują w wycięcia podstawy. Trzyma je śruba M3 z podkładką.',
     pieces: [piece('base', 'podstawa'), piece('knob', 'pokrętło')],
     params: [
-      { key: 'D', label: 'Średnica pokrętła', type: 'number', def: 30, min: 16, max: 100, step: 0.5, unit: 'mm' },
-      { key: 'H', label: 'Wysokość pokrętła', type: 'number', def: 14, min: 9, max: 60, step: 0.5, unit: 'mm' },
+      n('D', 'Średnica pokrętła', 30, 16, 100, 0.5),
+      n('H', 'Wysokość pokrętła', 14, 9, 60, 0.5),
       { key: 'step', label: 'Klik co', type: 'number', def: 15, min: 5, max: 90, step: 1, unit: '°' },
       luzParam(0.3),
     ],
@@ -366,10 +366,10 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     description: 'Rygiel ze ściętym czołem: zamykane drzwiczki same go wciskają, a sprężyna wypycha z powrotem. Odciągasz go za trzpień. Obudowa przykręcana 4 wkrętami.',
     pieces: [piece('housing', 'obudowa'), piece('bolt', 'rygiel'), piece('spring', 'sprężyna')],
     params: [
-      { key: 'bw', label: 'Szerokość rygla', type: 'number', def: 8, min: 4, max: 30, step: 0.5, unit: 'mm' },
-      { key: 'bh', label: 'Wysokość rygla', type: 'number', def: 5, min: 3, max: 20, step: 0.5, unit: 'mm' },
-      { key: 'bl', label: 'Długość rygla', type: 'number', def: 30, min: 15, max: 100, step: 0.5, unit: 'mm' },
-      { key: 's', label: 'Wysuw', type: 'number', def: 8, min: 2, max: 30, step: 0.5, unit: 'mm' },
+      n('bw', 'Szerokość rygla', 8, 4, 30, 0.5),
+      n('bh', 'Wysokość rygla', 5, 3, 20, 0.5),
+      n('bl', 'Długość rygla', 30, 15, 100, 0.5),
+      n('s', 'Wysuw', 8, 2, 30, 0.5),
       luzParam(),
     ],
     build: (p) => latchPiece(p),
@@ -381,12 +381,12 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     hole: false,
     description: 'Jednoczęściowa klamerka: dwie szczęki i pętla, która działa jak sprężyna. Wsuwasz krawędź między rozchylone końce i szczęki ją ściskają. Z PETG trzyma długo, z PLA słabnie.',
     params: [
-      { key: 'L', label: 'Długość', type: 'number', def: 40, min: 15, max: 200, step: 0.5, unit: 'mm' },
-      { key: 'H', label: 'Szerokość', type: 'number', def: 8, min: 2, max: 50, step: 0.5, unit: 'mm' },
-      { key: 'R', label: 'Promień pętli', type: 'number', def: 6, min: 3, max: 30, step: 0.5, unit: 'mm' },
-      { key: 't', label: 'Grubość szczęk', type: 'number', def: 2.4, min: 1, max: 8, step: 0.1, unit: 'mm' },
-      { key: 'lt', label: 'Grubość pętli', type: 'number', def: 1.4, min: 0.6, max: 5, step: 0.1, unit: 'mm', hint: 'Cieńsza pętla = słabszy docisk.' },
-      { key: 'gap', label: 'Szczelina między szczękami', type: 'number', def: 0.4, min: 0.2, max: 20, step: 0.1, unit: 'mm' },
+      n('L', 'Długość', 40, 15, 200, 0.5),
+      n('H', 'Szerokość', 8, 2, 50, 0.5),
+      n('R', 'Promień pętli', 6, 3, 30, 0.5),
+      n('t', 'Grubość szczęk', 2.4, 1, 8, 0.1),
+      n('lt', 'Grubość pętli', 1.4, 0.6, 5, 0.1, { hint: 'Cieńsza pętla = słabszy docisk.' }),
+      n('gap', 'Szczelina między szczękami', 0.4, 0.2, 20, 0.1),
     ],
     build: (p) => clampClip(p),
   },
@@ -398,13 +398,13 @@ export const SPRING_MECH_DEFS: PartDef[] = [
     description: 'Zawias na bolcu (Ø 3 mm, np. kawałek filamentu albo śruba M3) ze sprężyną skrętną w środku. Ramiona sprężyny wchodzą kołkami w otwory skrzydełek. Otwarta klapka wraca do kąta, w którym sprężyna jest luźna.',
     pieces: [piece('A', 'skrzydełko A'), piece('B', 'skrzydełko B'), piece('spring', 'sprężyna')],
     params: [
-      { key: 'L', label: 'Długość zawiasu', type: 'number', def: 44, min: 25, max: 300, step: 0.5, unit: 'mm' },
-      { key: 'D', label: 'Średnica oczek', type: 'number', def: 9, min: 6, max: 30, step: 0.5, unit: 'mm' },
-      { key: 'T', label: 'Grubość skrzydełek', type: 'number', def: 2.5, min: 1.5, max: 10, step: 0.1, unit: 'mm' },
-      { key: 'hA', label: 'Szerokość skrzydełka A', type: 'number', def: 20, min: 8, max: 200, step: 0.5, unit: 'mm' },
-      { key: 'hB', label: 'Szerokość skrzydełka B', type: 'number', def: 20, min: 8, max: 200, step: 0.5, unit: 'mm' },
+      n('L', 'Długość zawiasu', 44, 25, 300, 0.5),
+      n('D', 'Średnica oczek', 9, 6, 30, 0.5),
+      n('T', 'Grubość skrzydełek', 2.5, 1.5, 10, 0.1),
+      n('hA', 'Szerokość skrzydełka A', 20, 8, 200, 0.5),
+      n('hB', 'Szerokość skrzydełka B', 20, 8, 200, 0.5),
       { key: 'ang', label: 'Kąt spoczynku', type: 'number', def: 20, min: 0, max: 170, step: 5, unit: '°', hint: '0° = klapka zamknięta. Małe kąty mocniej domykają.' },
-      { key: 'pin', label: 'Średnica bolca', type: 'number', def: 3, min: 1.5, max: 10, step: 0.1, unit: 'mm' },
+      n('pin', 'Średnica bolca', 3, 1.5, 10, 0.1),
       luzParam(0.35),
     ],
     build: (p) => shPiece(p),

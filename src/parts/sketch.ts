@@ -1,6 +1,7 @@
 import type { PartDef, Params } from './def';
 import { M } from '../geom/manifold';
 import { parseNodes, tessellate, type Pt } from '../geom/sketch2d';
+import { n } from './util';
 
 export type { Pt };
 
@@ -69,7 +70,7 @@ export const SKETCH_DEFS: PartDef[] = [
     description: 'Narysuj obrys z góry, a powstanie z niego bryła o podanej wysokości. Klik w bok albo punkt (w panelu lub w modelu 3D) otwiera menu: długość, łuk, kąt, zaokrąglenie. Punkty przeciągasz.',
     params: [
       { key: 'pts', label: 'Obrys', type: 'text', def: encodePts(SKETCH_PRESETS.house.pts), show: () => false },
-      { key: 'H', label: 'Wysokość', type: 'number', def: 10, min: 0.2, max: 1000, step: 0.5, unit: 'mm' },
+      n('H', 'Wysokość', 10, 0.2, 1000, 0.5),
       { key: 'top', label: 'Góra zwężona do', type: 'number', def: 100, min: 0, max: 300, step: 5, unit: '%', hint: '100% = proste ścianki, mniej = ścięte do środka (piramida przy 0%).' },
       { key: 'twist', label: 'Skręt', type: 'number', def: 0, min: -720, max: 720, step: 15, unit: '°' },
     ],
