@@ -2,7 +2,7 @@ import { StateIcon } from './KindIcons';
 import { useRef, useState } from 'react';
 import { useStore } from '../store';
 import type { Part } from '../types';
-import { NumberInput } from './Panels';
+import { NumberInput } from './panels/fields';
 import * as THREE from 'three';
 import { REVOLVE_PRESETS, SKETCH_PRESETS, sketchFrame } from '../parts/sketch';
 import {

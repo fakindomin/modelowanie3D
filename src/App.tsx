@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Viewport } from './scene/Viewport';
 import { LogoMark, ToolIcon } from './ui/KindIcons';
-import { Library, Outliner, PrinterPicker, Properties } from './ui/Panels';
+import { Outliner, Properties } from './ui/Panels';
+import { Library } from './ui/panels/Library';
+import { PrinterPicker } from './ui/panels/PrinterPicker';
 import { WIZARDS } from './wizards';
 import { mainOf } from './simple';
 import { MeasurePanel } from './ui/MeasurePanel';

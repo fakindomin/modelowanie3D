@@ -2,7 +2,7 @@ import { StateIcon } from './KindIcons';
 import { useStore } from '../store';
 import { DEFS, paramsOf } from '../catalog';
 import { distance, type Feature } from '../scene/measure';
-import { NumberInput } from './Panels';
+import { NumberInput } from './panels/fields';
 
 /** Part parameters whose value is one of the measured numbers: those can be edited right here. */
 function matches(f: Feature) {

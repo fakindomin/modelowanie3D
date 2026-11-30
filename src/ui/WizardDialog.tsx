@@ -8,7 +8,7 @@ import { buildBodies, built } from '../geom/parts';
 import { WIZARDS, WIZARD_GROUPS } from '../wizards';
 import { estimate, fmtH, fmtKg, type Estimate } from '../wizards/estimate';
 import type { Field, Plan, Wizard } from '../wizards/types';
-import { SizeRow } from './Panels';
+import { SizeRow } from './panels/fields';
 import { withLoading } from './loading';
 
 /** Tiles that offer sizes in millimetres (wall 1,6 / 2 / 3 mm): the tiles stay as quick picks, and the exact value has its field and slider. */
