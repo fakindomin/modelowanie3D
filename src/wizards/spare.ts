@@ -4,6 +4,7 @@ import { bedOf, printerField, r1, tiles, slider, hint, toggle } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Field, Plan, Wizard } from './types';
+import { ARMY, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- spare part from caliper measurements
 
@@ -82,11 +83,11 @@ function sparePlan(v: WizValues): Plan {
   const k = KINDS[kind] ?? KINDS.sleeve;
   const fit = (FIT[String(v.fit)] ?? FIT.normal).v;
   const built = host.simulate((t) => {
-    const id = t.add('measured', { name: k.label, params: { kind, fit, ...k.params(v) }, position: [0, 0, 0], color: '#6b7530' });
+    const id = t.add('measured', { name: k.label, params: { kind, fit, ...k.params(v) }, position: [0, 0, 0], color: ARMY });
     if (v.test) {
       const p = t.parts().find((q) => q.id === id)!;
       const w = Math.max(Number(v.OD) || 0, Number(v.D) || 0, (Number(v.A) || 0) + 6, 20);
-      t.add('measured', { name: 'Próbka pasowania', params: { kind, fit, ...k.params(v), ...k.test(v) }, position: [r1(p.position[0] + w + 10), 0, 0], color: '#f26419' });
+      t.add('measured', { name: 'Próbka pasowania', params: { kind, fit, ...k.params(v), ...k.test(v) }, position: [r1(p.position[0] + w + 10), 0, 0], color: ORANGE });
     }
   });
   const { parts, items, size } = rawPlan(built, (main) =>

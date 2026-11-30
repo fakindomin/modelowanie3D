@@ -5,6 +5,7 @@ import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
 import { plural } from '../lib/format';
+import { ARMY, ARMY_LIGHT } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- wall holders
 
@@ -85,7 +86,7 @@ function holdersPlan(v: WizValues): Plan {
       const kd = KINDS[k];
       const n = COPIES[k] ? Number(v[COPIES[k]]) : 1;
       for (let i = 0; i < n; i++) {
-        const id = t.add(kd.type, { name: kd.label, params: { ...kd.params(v), ...(tape && k === 'bike' ? { screwS: 'screw', screwD: 5 } : screw) }, position: [0, 0, 0], color: i % 2 ? '#8a9440' : '#6b7530' });
+        const id = t.add(kd.type, { name: kd.label, params: { ...kd.params(v), ...(tape && k === 'bike' ? { screwS: 'screw', screwD: 5 } : screw) }, position: [0, 0, 0], color: i % 2 ? ARMY_LIGHT : ARMY });
         // Side by side, as they will hang on the wall.
         const p = t.parts().find((q) => q.id === id)!;
         const bb = boxOf(p);

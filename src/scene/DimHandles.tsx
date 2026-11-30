@@ -11,6 +11,7 @@ import type { Part, Vec3 } from '../types';
 import { isBlock, mainOf } from '../simple';
 import { DEG } from '../lib/math';
 import { fmt } from '../lib/format';
+import { ORANGE_LIGHT, WHITE } from '../lib/colors';
 
 
 /** Which parameter sets the size along one local axis, and how much the size grows per unit of it. */
@@ -477,7 +478,7 @@ function DimLine({ pts, active }: { pts: THREE.Vector3[]; active: boolean }) {
   useEffect(() => () => geo.dispose(), [geo]);
   return (
     <lineSegments geometry={geo} renderOrder={6}>
-      <lineBasicMaterial color={active ? '#ff9a5c' : '#dfe6e0'} transparent opacity={active ? 1 : 0.8} depthTest={false} depthWrite={false} />
+      <lineBasicMaterial color={active ? ORANGE_LIGHT : '#dfe6e0'} transparent opacity={active ? 1 : 0.8} depthTest={false} depthWrite={false} />
     </lineSegments>
   );
 }
@@ -504,7 +505,7 @@ function Dot({ position, visible, active, ...ev }: { position: THREE.Vector3; vi
   return (
     <mesh ref={ref} position={position} userData={{ handle: true }} renderOrder={7} raycast={visible ? THREE.Mesh.prototype.raycast : noHit} {...ev}>
       <sphereGeometry args={[active ? 1.8 : 1.3, 16, 12]} />
-      <meshBasicMaterial color={active ? '#ff9a5c' : '#ffffff'} transparent opacity={visible ? 1 : 0} depthTest={false} depthWrite={false} />
+      <meshBasicMaterial color={active ? ORANGE_LIGHT : WHITE} transparent opacity={visible ? 1 : 0} depthTest={false} depthWrite={false} />
     </mesh>
   );
 }

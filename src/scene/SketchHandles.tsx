@@ -11,6 +11,7 @@ import { SketchMenu, sketchPatch } from '../ui/SketchEditor';
 import type { Part } from '../types';
 import { DEG } from '../lib/math';
 import { fmt } from '../lib/format';
+import { ORANGE_LIGHT } from '../lib/colors';
 
 
 /** Outline with edge i moved d mm along its outward normal; the neighbours stretch to follow. */
@@ -224,7 +225,7 @@ function Handles({ part }: { part: Part }) {
           key={'p' + i}
           position={to3(q.x, q.y).add(lift)}
           visible={near.includes(i) || (mine?.kind === 'pt' && mine.i === i) || bad.pts.has(i)}
-          color={mine?.kind === 'pt' && mine.i === i ? '#ff9a5c' : bad.pts.has(i) ? '#ff6b6b' : '#e9e9e7'}
+          color={mine?.kind === 'pt' && mine.i === i ? ORANGE_LIGHT : bad.pts.has(i) ? '#ff6b6b' : '#e9e9e7'}
           onPointerDown={(e) => press(e, 'pt', i)}
         />
       ))}

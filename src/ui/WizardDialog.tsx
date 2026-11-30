@@ -22,6 +22,7 @@ function sizeOf(f: Field): { label: string; min: number; max: number; step: numb
 import type { Part, WizValues } from '../types';
 import { DEG } from '../lib/math';
 import { PRINTERS } from '../printers';
+import { WHITE } from '../lib/colors';
 
 
 /** Project wizards: a gallery, then steps on the left, the model building itself in the middle and a running summary on the right. */
@@ -358,7 +359,7 @@ function PreviewCanvas({ plan, focus, ghost }: { plan: Plan; focus: string[]; gh
   return (
     <Canvas dpr={[1, 2]} camera={{ position: [1500, -2000, 1500], fov: 35, near: 5, far: 50000, up: [0, 0, 1] }}>
       <color attach="background" args={['#161718']} />
-      <hemisphereLight args={['#ffffff', '#404448', 1.1]} />
+      <hemisphereLight args={[WHITE, '#404448', 1.1]} />
       <directionalLight position={[2000, -3000, 4000]} intensity={1.4} />
       <directionalLight position={[-2000, 2000, 1500]} intensity={0.4} />
       <gridHelper args={[6000, 60, '#3a3d42', '#26282b']} rotation-x={Math.PI / 2} />

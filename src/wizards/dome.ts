@@ -5,6 +5,7 @@ import { bedOf, mm, printerField, r1, tiles, slider, hint } from './common';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
 import { TO_DEG } from '../lib/math';
 import { plural } from '../lib/format';
+import { ORANGE } from '../lib/colors';
 
 /** What the struts are made of: outer diameter, colour in the preview, and how to buy them. */
 const STRUTS: Record<string, { label: string; desc: string; d: number; color: string; buy: string; stock: number; maxD: number }> = {
@@ -58,7 +59,7 @@ function domePlan(v: WizValues): Plan {
     params: { d: st.d, luz, depth, wall, core, sockets: socketsToString(kind.sockets), label: roleOf.get(k)! },
     qty: kind.n,
     group: 'hub',
-    color: '#f26419',
+    color: ORANGE,
     material: 'PETG',
     where: `Gniazda: ${kind.sockets.map((s) => s.cls).join('-')}`,
     how: 'Płaską stroną (z literami) do stołu, bez podpór.',

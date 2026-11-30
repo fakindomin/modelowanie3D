@@ -6,6 +6,7 @@ import { host, type WizTools } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
 import { plural } from '../lib/format';
+import { GRAY, GRAY_LIGHT, ORANGE } from '../lib/colors';
 
 /** Half-round finger notch in the top of the front wall. */
 function addNotch(t: WizTools, box: Part) {
@@ -53,7 +54,7 @@ function organizer(v: WizValues): Plan {
           name: bins ? 'Pojemnik' : 'Wkład',
           params: { ...base, W: r1(W - GAP), D: r1(D - GAP), nx: cx, ny: cy, div: '' },
           position: [r1(x + W / 2), r1(y + D / 2), 0],
-          color: '#d2d4cb',
+          color: GRAY_LIGHT,
           textures: faceTextures(v, ['front', 'back', 'left', 'right']),
         });
         const box = t.parts().find((p) => p.id === id)!;
@@ -215,7 +216,7 @@ function boxPlan(v: WizValues): Plan {
     let id: string;
     if (close === 'hinge') id = t.addHinged(params);
     else {
-      id = t.add('box', { name: 'Pudełko', params, color: '#b3b6aa' });
+      id = t.add('box', { name: 'Pudełko', params, color: GRAY });
       if (close === 'magnet') t.addMagnets(id, { size: String(v.mag), layout: shape === 'hex' ? '6' : '4', hidden: false, lid: 'flat' });
       else t.addLid(id);
       if (params.ends === 'both') {
@@ -239,8 +240,8 @@ function boxPlan(v: WizValues): Plan {
       const away = lidFace(lid) === 'bottom';
       const cx = away ? r1(b.max.x + 20) : r1((b.min.x + b.max.x) / 2), cy = r1((b.min.y + b.max.y) / 2);
       const z = away ? 0 : r1(b.max.z);
-      if (knob === 'knob') t.add('cylinder', { name: 'Gałka', params: { D: 16, H: 10 }, position: [cx, cy, z], color: '#f26419', edges: { kind: 'round', r: 2, vertical: false, top: true, bottom: false } });
-      else t.add('cube', { name: 'Uchwyt', params: { W: r1(Math.min(40, (b.max.x - b.min.x) * 0.4)), D: 8, H: 6 }, position: [away ? r1(b.max.x + 10 + Math.min(20, (b.max.x - b.min.x) * 0.2)) : cx, r1(b.min.y + 8), z], color: '#f26419', edges: { kind: 'round', r: 1.5, vertical: true, top: true, bottom: false } });
+      if (knob === 'knob') t.add('cylinder', { name: 'Gałka', params: { D: 16, H: 10 }, position: [cx, cy, z], color: ORANGE, edges: { kind: 'round', r: 2, vertical: false, top: true, bottom: false } });
+      else t.add('cube', { name: 'Uchwyt', params: { W: r1(Math.min(40, (b.max.x - b.min.x) * 0.4)), D: 8, H: 6 }, position: [away ? r1(b.max.x + 10 + Math.min(20, (b.max.x - b.min.x) * 0.2)) : cx, r1(b.min.y + 8), z], color: ORANGE, edges: { kind: 'round', r: 1.5, vertical: true, top: true, bottom: false } });
     }
     if (label) {
       if (v.textOn === 'lid' && lid) {

@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { initManifold } from '../geom/manifold';
 import type { Part } from '../types';
 import { DEG } from '../lib/math';
+import { ORANGE } from '../lib/colors';
 
 export type Key = 'W' | 'D' | 'H';
 export type ShowState = { W: number; D: number; H: number; lid: string; text: boolean; tex: boolean; active: Key | null };
@@ -73,7 +74,7 @@ export async function engineView(view: HTMLElement, plan: ShowState[]): Promise<
     // Magnets show in their sockets on the box's rim (orange, as in the editor).
     for (const p of parts)
       if (p.type === 'magnet' && p.hole && p.body === boxPart!.body) {
-        const m = new THREE.Mesh(built({ ...p, hole: false } as Part).geometry.clone(), mat('#f26419'));
+        const m = new THREE.Mesh(built({ ...p, hole: false } as Part).geometry.clone(), mat(ORANGE));
         m.position.set(...p.position);
         m.rotation.set(...(p.rotation.map((r) => (r * Math.PI) / 180) as [number, number, number]));
         root.add(m);

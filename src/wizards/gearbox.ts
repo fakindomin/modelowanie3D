@@ -6,6 +6,7 @@ import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
 import { TO_DEG } from '../lib/math';
 import { plural } from '../lib/format';
+import { ORANGE } from '../lib/colors';
 
 /**
  * Spur gear train between two plates. Every stage is the same pinion + wheel; the gears on one axle are printed
@@ -133,7 +134,7 @@ function gearboxPlan(v: WizValues): Plan {
     let spin = 0;
     axes.forEach((p, k) => {
       const out = k === n, inp = k === 0;
-      const color = k % 2 ? '#f26419' : '#4f8fd6';
+      const color = k % 2 ? ORANGE : '#4f8fd6';
       const bore = motor && inp ? { boreT: 'dflat', bore: 5 } : { boreT: 'round', bore: r1(axle + 0.3) };
       let body: number | undefined;
       if (!inp) {

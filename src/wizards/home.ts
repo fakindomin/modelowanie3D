@@ -6,6 +6,7 @@ import { phoneStandProfile } from '../parts/ready/desk';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { ARMY } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- flower pot with a saucer
 
@@ -138,7 +139,7 @@ function standPlan(v: WizValues): Plan {
   const Db = r1(phoneStandProfile({ W, t, L, T, angle: a, lip: lipH }).Db);
   const label = String(v.text ?? '').trim();
   const built = host.simulate((tt) => {
-    const id = tt.add('phoneStand', { name: 'Stojak', params: { W, t, L, T, angle: a, lip: lipH, slot: !!v.slot }, position: [0, r1(Db / 2), 0], color: '#6b7530' });
+    const id = tt.add('phoneStand', { name: 'Stojak', params: { W, t, L, T, angle: a, lip: lipH, slot: !!v.slot }, position: [0, r1(Db / 2), 0], color: ARMY });
     if (label) {
       // On the lip, not halfway up the back; beside the cable slot when there is one.
       addLabel(tt, tt.parts().find((p) => p.id === id)!, label, 'front', true, v.slot ? W / 2 - 14 : W * 0.8, baseT + lipH);

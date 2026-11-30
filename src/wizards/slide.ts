@@ -4,6 +4,7 @@ import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { ARMY, GRAY, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- linear guide on two rods
 
@@ -25,10 +26,10 @@ function slidePlan(v: WizValues): Plan {
   const stroke = Number(v.stroke);
   const Lrod = stroke + Lc + 2 * Te;
   const built = host.simulate((t) => {
-    t.add('linearRail', { name: 'Podpora końcowa', params: { ...base, piece: 'end' }, position: [0, 0, 0], color: '#6b7530' });
-    t.add('linearRail', { name: 'Podpora końcowa', params: { ...base, piece: 'end' }, position: [r1(Lrod - Te), 0, 0], color: '#6b7530' });
+    t.add('linearRail', { name: 'Podpora końcowa', params: { ...base, piece: 'end' }, position: [0, 0, 0], color: ARMY });
+    t.add('linearRail', { name: 'Podpora końcowa', params: { ...base, piece: 'end' }, position: [r1(Lrod - Te), 0, 0], color: ARMY });
     // The carriage is printed plate down and turned over onto the rods; here it stands at the start of its travel.
-    t.add('linearRail', { name: 'Wózek', params: { ...base, piece: 'carriage' }, position: [r1(Te + Lc / 2 + stroke / 2), 0, r1(h + zc)], rotation: [180, 0, 0], color: '#f26419' });
+    t.add('linearRail', { name: 'Wózek', params: { ...base, piece: 'carriage' }, position: [r1(Te + Lc / 2 + stroke / 2), 0, r1(h + zc)], rotation: [180, 0, 0], color: ORANGE });
   });
   const { parts, items, size } = rawPlan(built, (main) =>
     main.params.piece === 'end'
@@ -36,7 +37,7 @@ function slidePlan(v: WizValues): Plan {
       : { role: 'W', name: 'Wózek', group: 'box', material: 'PETG', where: 'Na prętach', how: 'Płytą do stołu (do góry nogami), bez podpór.' },
   );
   const dx = parts[0].position[0] - built[0].position[0], dy = parts[0].position[1] - built[0].position[1];
-  const rods: Plan['rods'] = [-1, 1].map((sg) => ({ a: [dx, dy + (sg * base.S) / 2, h] as Vec3, b: [dx + Lrod, dy + (sg * base.S) / 2, h] as Vec3, d: rod.d, color: '#b3b6aa' }));
+  const rods: Plan['rods'] = [-1, 1].map((sg) => ({ a: [dx, dy + (sg * base.S) / 2, h] as Vec3, b: [dx + Lrod, dy + (sg * base.S) / 2, h] as Vec3, d: rod.d, color: GRAY }));
   const buy: Plan['buy'] = [{ name: rod.what, qty: `2 szt. × ${mm(Lrod)} mm`, note: 'Końce lekko zfazuj pilnikiem, żeby nie zarysowały łożysk.' }];
   if (lm) buy.push({ name: `Łożysko liniowe ${rod.lm!.name}`, qty: `${Lc >= 2 * rod.lm!.L ? 4 : 2} szt.`, note: 'Wciśnij z obu końców obudowy aż do wewnętrznego rantu.' });
   buy.push({ name: 'Wkręty 3 mm do podstawy', qty: '4 szt.', note: 'Po dwa w każdą podporę końcową.' });

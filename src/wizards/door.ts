@@ -4,6 +4,7 @@ import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { ARMY, ARMY_LIGHT, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- door with a hinge
 
@@ -18,11 +19,11 @@ function doorPlan(v: WizValues): Plan {
   const { W, H, xs, Wf } = doorSizes(base);
   const nMag = magnets ? (H > 120 ? 2 : 1) : 0;
   const built = host.simulate((t) => {
-    t.add('hingedDoor', { name: 'Drzwiczki', params: { ...base, piece: 'door' }, position: [0, 0, 0], color: '#6b7530' });
-    t.add('hingedDoor', { name: 'Listwa zawiasu', params: { ...base, piece: 'strip' }, position: [0, 0, 0], color: '#8a9440' });
+    t.add('hingedDoor', { name: 'Drzwiczki', params: { ...base, piece: 'door' }, position: [0, 0, 0], color: ARMY });
+    t.add('hingedDoor', { name: 'Listwa zawiasu', params: { ...base, piece: 'strip' }, position: [0, 0, 0], color: ARMY_LIGHT });
     // The catches and the knob go beside the door on the bed.
-    for (let i = 0; i < nMag; i++) t.add('magnetCatch', { name: 'Zatrzask magnetyczny', params: { d: mag.d, h: mag.h, screwS: 'screw', screwD: Number(v.screwD), single: true }, position: [r1(W / 2 + 40), r1(-H / 2 + 20 + i * 30), 0], color: '#f26419' });
-    if (v.handle === 'knob') t.add('furnitureKnob', { name: 'Gałka', params: { shape: 'mushroom', D: 30, H: 25, M: '4' }, position: [r1(W / 2 + 40), r1(H / 2 - 25), 0], color: '#f26419' });
+    for (let i = 0; i < nMag; i++) t.add('magnetCatch', { name: 'Zatrzask magnetyczny', params: { d: mag.d, h: mag.h, screwS: 'screw', screwD: Number(v.screwD), single: true }, position: [r1(W / 2 + 40), r1(-H / 2 + 20 + i * 30), 0], color: ORANGE });
+    if (v.handle === 'knob') t.add('furnitureKnob', { name: 'Gałka', params: { shape: 'mushroom', D: 30, H: 25, M: '4' }, position: [r1(W / 2 + 40), r1(H / 2 - 25), 0], color: ORANGE });
   });
   const { parts, items, size } = rawPlan(built, (main) =>
     main.type === 'magnetCatch'

@@ -20,6 +20,7 @@ import { DimHandles } from './DimHandles';
 import { useMobile } from '../ui/useMobile';
 import { DEG } from '../lib/math';
 import { PRINTERS } from '../printers';
+import { ARMY_LIGHT, GRAY, ORANGE_LIGHT, WHITE } from '../lib/colors';
 
 const BED = 220;
 const noRaycast = () => null;
@@ -93,7 +94,7 @@ function PartMesh({ part, look, ghost }: { part: Part; look: Look; ghost: boolea
         const zone = !!segKey && (hov?.motion === segKey || picked?.motion === segKey);
         // In a model with named places only the pointed or clicked place is lit, never the whole piece or its set.
         const quiet = zoned;
-        const edge = heavy ? null : zone ? '#ffffff' : quiet ? null : look.selected ? '#ffffff' : look.snap ? '#8a9440' : hovered ? '#ff9a5c' : look.sibling ? '#c94f10' : null;
+        const edge = heavy ? null : zone ? WHITE : quiet ? null : look.selected ? WHITE : look.snap ? ARMY_LIGHT : hovered ? ORANGE_LIGHT : look.sibling ? '#c94f10' : null;
         const tint = zone && heavy ? '#5a5a5a' : quiet ? '#000000' : look.selected && heavy ? '#5a3c22' : hovered ? '#3e3a36' : '#000000';
         const pose = sg.m ? motionPose(sg.m, shown?.[sg.m.key] ?? 0) : null;
         return (
@@ -183,7 +184,7 @@ function MergedMember({ part, look }: { part: Part; look: Look }) {
       {(look.selected || look.hovered) && geometry.attributes.position.count <= EDGE_LIMIT && (
         <mesh geometry={geometry} raycast={noRaycast}>
           <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          <Edges threshold={20} color={look.selected ? '#ffffff' : '#ff9a5c'} lineWidth={1.5} />
+          <Edges threshold={20} color={look.selected ? WHITE : ORANGE_LIGHT} lineWidth={1.5} />
         </mesh>
       )}
     </group>
@@ -820,7 +821,7 @@ function FaceHoverMark() {
 }
 
 const HOVER_COLOR = '#ffd54a';
-const PIN_COLOR = '#8a9440';
+const PIN_COLOR = ARMY_LIGHT;
 
 /** Highlight of one measured feature: its faces, or its edge line. */
 function FeatureMark({ f, color }: { f: Feature; color: string }) {
@@ -913,7 +914,7 @@ function BedLabel({ text, y }: { text: string; y: number }) {
     c.width = Math.ceil(ctx.measureText(text).width) + 48;
     c.height = 84;
     ctx.font = font;
-    ctx.fillStyle = '#b3b6aa';
+    ctx.fillStyle = GRAY;
     ctx.textBaseline = 'middle';
     ctx.fillText(text, 24, 44);
     const t = new THREE.CanvasTexture(c);
@@ -986,7 +987,7 @@ export function Viewport() {
   const lights = useMemo(
     () => (
       <>
-        <hemisphereLight args={['#ffffff', '#4a4946', 1.6]} />
+        <hemisphereLight args={[WHITE, '#4a4946', 1.6]} />
         <directionalLight position={[150, -200, 300]} intensity={1.6} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-250} shadow-camera-right={250} shadow-camera-top={250} shadow-camera-bottom={-250} shadow-bias={-0.0004} shadow-normalBias={0.6} />
         <directionalLight position={[-200, 150, 120]} intensity={0.5} />
       </>

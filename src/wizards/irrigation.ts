@@ -4,6 +4,7 @@ import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
 import { plural } from '../lib/format';
+import { ARMY, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- drip irrigation from a container
 
@@ -27,8 +28,8 @@ function irrigationPlan(v: WizValues): Plan {
     for (let i = 0; i < n; i++) {
       const x = i * gap;
       // A tee at each plant on the line (an elbow at the last one), and the stake at the end of its branch.
-      if (n > 1) t.add('hoseTee', { name: i === n - 1 ? 'Kolanko' : 'Trójnik', params: { kind: i === n - 1 ? 'elbow' : 'tee', d: tube.d, La: 16 }, position: [r1(x), 0, 0], rotation: [0, 0, 180], color: '#6b7530' });
-      t.add('dripStake', { name: 'Kroplownik', params: { d: tube.d, L: 70, out }, position: [r1(x), r1(-branch), 0], rotation: [0, 0, 90], color: '#f26419' });
+      if (n > 1) t.add('hoseTee', { name: i === n - 1 ? 'Kolanko' : 'Trójnik', params: { kind: i === n - 1 ? 'elbow' : 'tee', d: tube.d, La: 16 }, position: [r1(x), 0, 0], rotation: [0, 0, 180], color: ARMY });
+      t.add('dripStake', { name: 'Kroplownik', params: { d: tube.d, L: 70, out }, position: [r1(x), r1(-branch), 0], rotation: [0, 0, 90], color: ORANGE });
     }
   });
   const { parts, items, size } = rawPlan(built, (main) =>

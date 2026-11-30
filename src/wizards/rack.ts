@@ -6,6 +6,7 @@ import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
 import { plural } from '../lib/format';
+import { ARMY, ARMY_LIGHT, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- modular rack of boards
 
@@ -43,7 +44,7 @@ function rackPlan(v: WizValues): Plan {
         const want = (i < cols ? 'r' : '') + (i > 0 ? 'l' : '') + (j < rows ? 'u' : '') + (j > 0 ? 'd' : '');
         const { shape, turn } = orient(want);
         for (const y of [L / 2, D - L / 2])
-          tt.add('boardJoint', { name: SHAPES[shape].name, params: { ...base, arms: shape }, position: [r1(c0 + i * W), r1(y), r1(c0 + j * H)], rotation: [0, turn, 0], color: shape === 'rlud' ? '#f26419' : shape === 'rlu' ? '#8a9440' : '#6b7530' });
+          tt.add('boardJoint', { name: SHAPES[shape].name, params: { ...base, arms: shape }, position: [r1(c0 + i * W), r1(y), r1(c0 + j * H)], rotation: [0, turn, 0], color: shape === 'rlud' ? ORANGE : shape === 'rlu' ? ARMY_LIGHT : ARMY });
       }
   });
   const { parts, items, size } = rawPlan(built, (main) => {

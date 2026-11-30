@@ -6,6 +6,7 @@ import { bedOf, mm, printerField, r1, tiles, slider, toggle } from './common';
 import { eulerFor, originFor } from './frame';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
 import { plural } from '../lib/format';
+import { ARMY_LIGHT, GRAY, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- frame of bought square profiles
 
@@ -67,7 +68,7 @@ function profilePlan(v: WizValues): Plan {
         const p = fit(kind);
         const geo = fittingGeo(p, true);
         stop[kind] = geo.stop;
-        const it = use(kind, () => ({ role: kind === 'corner3' ? 'N' : 'C', name: NAMES[kind][0], type: 'profileFitting', params: p, qty: 0, group: 'fit', color: kind === 'corner3' ? '#f26419' : '#8a9440', material: 'PETG', where: NAMES[kind][1], how: 'Stoi na jednym ramieniu, podpory drzewkowe pod ramionami poziomymi.' }));
+        const it = use(kind, () => ({ role: kind === 'corner3' ? 'N' : 'C', name: NAMES[kind][0], type: 'profileFitting', params: p, qty: 0, group: 'fit', color: kind === 'corner3' ? ORANGE : ARMY_LIGHT, material: 'PETG', where: NAMES[kind][1], how: 'Stoi na jednym ramieniu, podpory drzewkowe pod ramionami poziomymi.' }));
         const rot = eulerFor(geo.dirs, dirs);
         placements.push({ role: it.role, rotation: rot, position: originFor(rot, new THREE.Vector3(0, 0, fittingLift(p, true)), new THREE.Vector3(x, y, z)) });
       });
@@ -82,7 +83,7 @@ function profilePlan(v: WizValues): Plan {
   });
   // The bought profiles, drawn in the preview only.
   const rods: Plan['rods'] = [];
-  const rod = (a: Vec3, b: Vec3) => rods.push({ a, b, d: S, color: st.end === 'socket' ? '#c8a27a' : '#b3b6aa' });
+  const rod = (a: Vec3, b: Vec3) => rods.push({ a, b, d: S, color: st.end === 'socket' ? '#c8a27a' : GRAY });
   for (const x of xs) for (const y of ys) rod([x, y, zs[0]], [x, y, zs[levels]]);
   for (const z of zs) {
     for (const y of ys) rod([xs[0], y, z], [xs[1], y, z]);

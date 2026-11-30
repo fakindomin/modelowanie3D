@@ -5,6 +5,7 @@ import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
 import { plural } from '../lib/format';
+import { ARMY, ARMY_LIGHT, ORANGE } from '../lib/colors';
 
 // ------------------------------------------------------------------------------------- stackable bins
 
@@ -23,7 +24,7 @@ function stackPlan(v: WizValues): Plan {
   const rise = H - f - c; // each bin's foot sits in the one below
   const built = host.simulate((t) => {
     for (let i = 0; i < n; i++) {
-      const id = t.add('stackBin', { name: `Pojemnik ${i + 1}`, params: { ...base, kind: 'bin' }, position: [0, 0, r1(i * rise)], color: i % 2 ? '#8a9440' : '#6b7530' });
+      const id = t.add('stackBin', { name: `Pojemnik ${i + 1}`, params: { ...base, kind: 'bin' }, position: [0, 0, r1(i * rise)], color: i % 2 ? ARMY_LIGHT : ARMY });
       const text = v.numbers ? `${label ? `${label} ` : ''}${i + 1}` : label;
       if (text) {
         // Below the front opening when there is one (same size as in the part), else in the middle of the front.
@@ -33,7 +34,7 @@ function stackPlan(v: WizValues): Plan {
         if (txt) t.update(txt.id, { position: [txt.position[0], txt.position[1], r1(i * rise + (z0 + z1) / 2)] });
       }
     }
-    if (v.lid) t.add('stackBin', { name: 'Pokrywka', params: { ...base, kind: 'lid' }, position: [0, 0, r1(n * rise)], color: '#f26419' });
+    if (v.lid) t.add('stackBin', { name: 'Pokrywka', params: { ...base, kind: 'lid' }, position: [0, 0, r1(n * rise)], color: ORANGE });
   });
   const { parts, items, size } = rawPlan(built, (main) =>
     main.params.kind === 'lid'
