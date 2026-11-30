@@ -11,7 +11,8 @@ import { Manual } from './Manual';
 import { CornerSuggest } from './CornerSuggest';
 import { useProjectActions } from './projectActions';
 import { mainOf } from '../simple';
-import { groupBody, useStore } from '../store';
+import { useStore } from '../store';
+import { groupBody } from '../model/bodies';
 import type { Tab } from '../types';
 
 type Sheet = 'add' | 'list' | 'props';

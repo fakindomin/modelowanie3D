@@ -1,5 +1,6 @@
 import { StateIcon, WizardIcon } from './KindIcons';
-import { groupBody, groupId, useStore } from '../store';
+import { useStore } from '../store';
+import { groupBody, groupId } from '../model/bodies';
 import { isBlock, mainOf } from '../simple';
 import { NumberInput } from './panels/fields';
 import { PartProperties } from './panels/PartProperties';

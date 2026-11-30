@@ -1,7 +1,8 @@
 /** Printer on the top bar: bed size, and whether the model fits it. */
 import * as THREE from 'three';
 import { StateIcon, ToolIcon } from '../KindIcons';
-import { bodyBox, useStore } from '../../store';
+import { useStore } from '../../store';
+import { bodyBox } from '../../model/bodies';
 import { Part, Vec3 } from '../../types';
 import { mainOf, printable } from '../../simple';
 import { PRINTERS } from '../../printers';

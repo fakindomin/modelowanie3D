@@ -2,7 +2,8 @@
 import { printable } from '../simple';
 import { swietaFileName } from '../figurines/swieta';
 import { useRef } from 'react';
-import { loadBed, useStore } from '../store';
+import { useStore } from '../store';
+import { loadBed } from '../model/bed';
 import { buildBodies, built } from '../geom/parts';
 import * as THREE from 'three';
 import { type ColoredBody, export3MF, exportSTL, groupPrintWith, saveJSON } from '../export';

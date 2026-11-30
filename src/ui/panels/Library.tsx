@@ -2,7 +2,8 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { CatIcon, ReadyIcon, StateIcon, WizardIcon } from '../KindIcons';
 import { DEFS } from '../../catalog';
-import { loadBed, useStore } from '../../store';
+import { useStore } from '../../store';
+import { loadBed } from '../../model/bed';
 import { FIG_MODELS, FIG_ORDER, XMAS_ORDER } from '../../parts/figurine';
 import { Icon } from '../Icon';
 import { FAMILIES, type Family } from '../../families';
