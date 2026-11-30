@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { initManifold } from '../geom/manifold';
 import type { Part } from '../types';
+import { DEG } from '../lib/math';
 
 export type Key = 'W' | 'D' | 'H';
 export type ShowState = { W: number; D: number; H: number; lid: string; text: boolean; tex: boolean; active: Key | null };
@@ -311,7 +312,7 @@ export async function engineView(view: HTMLElement, plan: ShowState[]): Promise<
     const [w, h] = resize();
     now.c.lerp(aim.c, 0.08);
     now.r += (aim.r - now.r) * 0.08;
-    const half = (FOV / 2) * (Math.PI / 180);
+    const half = (FOV / 2) * DEG;
     const fit = Math.min(Math.tan(half), Math.tan(half) * cam.aspect);
     cam.position.copy(now.c).addScaledVector(dir, (now.r / Math.sin(Math.atan(fit))) * (w < 500 ? 1.25 : 1.12));
     cam.lookAt(now.c);

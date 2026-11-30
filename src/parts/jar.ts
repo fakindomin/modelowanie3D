@@ -61,7 +61,6 @@ export function jarBox(p: Params): Manifold {
   const b = open ? -1 : num(p, 'B');
   const Hn = Math.min(d.L, (both ? H / 2 : H - Math.max(0, b)) - 1);
   const lo = both ? Hn : 0;
-  const ri = d.W / 2 - d.t;
   const neck = externalThread(d.spec, Hn, threadGap(p, 'out'), true, false);
   let m = cyl(H - Hn - lo, d.W / 2).translate([0, 0, lo]).add(neck.translate([0, 0, H - Hn]));
   if (both) m = m.add(neck.rotate([180, 0, 0]).translate([0, 0, Hn]));

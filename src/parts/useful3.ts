@@ -1,13 +1,12 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { box, cyl, num, union } from './util';
+import { box, cyl, num, union, C } from './util';
 import { FONT, textOutline } from './text';
 import { type P2, adv, arc, ccw, count, csHole, n, nv, onSide, screwOf, screwParams, stroke } from './useful';
 
 /** Bathroom and kids: third batch of everyday things, same rules as useful.ts (no supports as built). */
 
-const C = () => M().CrossSection;
 
 // ================================================================== bathroom
 /** Hook over a glass shower door: an upside-down U on the glass and a J hook outside (printed on its side). */

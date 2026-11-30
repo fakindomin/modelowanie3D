@@ -172,23 +172,3 @@ export function opOff(part: Part, op: Op): OpOff | null {
   if (!g && DEFS[part.type]?.category === 'useful') return usefulOff(part.type, op);
   return (g && OFF[g]?.[op]) || null;
 }
-
-const SENSITIVE: Record<string, string> = {
-  thread: 'gwint', gear: 'zębatkę', rack: 'listwę zębatą', joint: 'zawias lub zatrzask', fitting: 'przepust', coupling: 'łącznik rur',
-};
-const SENSITIVE_HOLES: Record<string, string> = { threadHole: 'otwór z gwintem' };
-
-/**
- * Elements a whole-body operation would spoil: threads, gears, hinges, glands (as solids or
- * threaded holes). The message names them; empty when nothing is at risk.
- */
-export function bodyRisk(parts: Part[], body: number, op: 'bend' | 'xform' | 'split'): string {
-  const hit = parts.filter((p) => p.body === body && (p.hole ? SENSITIVE_HOLES[p.type] : SENSITIVE[GROUPS[p.type]]));
-  if (!hit.length) return '';
-  const names = [...new Set(hit.map((p) => (p.hole ? SENSITIVE_HOLES[p.type] : SENSITIVE[GROUPS[p.type]])))].join(', ');
-  const what =
-    op === 'bend' ? 'Gięcie zniekształci te miejsca, jeśli wpadną w strefę gięcia: ustaw zgięcie z dala od nich.'
-    : op === 'xform' ? 'Skala zmieni skok gwintu, moduł zębów i luzy, a lustro odwróci kierunek gwintu. Do zmiany rozmiaru użyj Wymiarów.'
-    : 'Nie tnij przez nie: przesuń płaszczyznę podziału obok.';
-  return `W tej bryle jest ${names}. ${what}`;
-}

@@ -1,7 +1,7 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { box, cyl, hex, knurled, num, select, union } from './util';
+import { box, cyl, hex, knurled, num, select, union, C, ringCS, row } from './util';
 import { type P2, adv, arc, ccw, count, csHole, hookPlate, n, nv, onSide, screwOf, screwParams, stroke } from './useful';
 
 /**
@@ -9,19 +9,6 @@ import { type P2, adv, arc, ccw, count, csHole, hookPlate, n, nv, onSide, screwO
  * Same rules as useful.ts: sized from what the user measures, printed without supports as built.
  */
 
-const C = () => M().CrossSection;
-const ring = (ro: number, ri: number, seg = 48) => C().circle(ro, seg).subtract(C().circle(ri, seg));
-/** Side-by-side layout of separate pieces along X, each on the bed. */
-function row(ms: Manifold[], gap = 5): Manifold {
-  let x = 0;
-  const out: Manifold[] = [];
-  for (const m of ms) {
-    const b = settle(m).boundingBox();
-    out.push(settle(m).translate([x - b.min[0], 0, 0]));
-    x += b.max[0] - b.min[0] + gap;
-  }
-  return settle(union(out));
-}
 /** Metric nut across flats and height, and screw clearance. */
 const NUT: Record<string, { af: number; h: number; head: number; headH: number }> = {
   '3': { af: 5.5, h: 2.4, head: 5.5, headH: 3 },
@@ -80,7 +67,7 @@ function deskEdgeClip(p: Params) {
   const pitch = d + 2 * 1.6 + 1;
   for (let i = 0; i < k; i++) {
     const x = 2 + d / 2 + i * pitch, y = -t - d / 2 + 0.4;
-    parts.push(ring(d / 2 + 1.6, d / 2).subtract(C().square([d * 0.7, d], true).translate([0, -d / 2 - 0.8])).translate([x, y]));
+    parts.push(ringCS(d / 2 + 1.6, d / 2).subtract(C().square([d * 0.7, d], true).translate([0, -d / 2 - 0.8])).translate([x, y]));
   }
   return settle(onSide(C().union(parts), w));
 }
@@ -107,7 +94,7 @@ function baseboardClip(p: Params) {
   const s = num(p, 'gap'), D = num(p, 'D'), B = num(p, 'B'), d = num(p, 'd') + 0.3, w = num(p, 'W');
   const tongue = C().square([s, D]).translate([0, -D]);
   const cap = stroke([[s / 2, 0.6], [s + B + 1.2, 0.6], [s + B + 1.2, -4]], 1.2);
-  const r = ring(d / 2 + 1.4, d / 2).subtract(C().square([d * 0.7, d], true).translate([d / 2 + 0.7, d / 2 + 0.7])).translate([s + d / 2 + 1.9, 1.2 + d / 2 + 0.6]);
+  const r = ringCS(d / 2 + 1.4, d / 2).subtract(C().square([d * 0.7, d], true).translate([d / 2 + 0.7, d / 2 + 0.7])).translate([s + d / 2 + 1.9, 1.2 + d / 2 + 0.6]);
   return settle(onSide(C().union([tongue, cap, r]), w));
 }
 
@@ -427,7 +414,7 @@ function ventGrille(p: Params) {
       for (let x = b.min[0] + ((Math.round((y - b.min[1]) / (pitch * 0.866)) % 2) * pitch) / 2; x <= b.max[0]; x += pitch) cuts.push(C().circle(hd / 2, pat === 'mesh' ? 6 : 16).translate([x, y]));
   } else for (let y = b.min[1] + open / 2 + 1; y <= b.max[1] - open / 2; y += open + 2.4) cuts.push(C().square([b.max[0] - b.min[0] + 2, open], true).translate([(b.min[0] + b.max[0]) / 2, y]));
   let plate = face.subtract(C().union(cuts).intersect(area)).extrude(t);
-  if (round) plate = plate.add(ring(D / 2 - 0.4, D / 2 - 2.2, 128).extrude(spig).translate([0, 0, t - 0.01]));
+  if (round) plate = plate.add(ringCS(D / 2 - 0.4, D / 2 - 2.2, 128).extrude(spig).translate([0, 0, t - 0.01]));
   else for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) plate = plate.subtract(csHole(x * (W / 2 - 4.5), y * (H / 2 - 4.5), t, 3.5));
   return settle(plate);
 }
@@ -438,7 +425,7 @@ function reducer(p: Params) {
   let bore = C().circle(di / 2, 64);
   if (p.flat === true) bore = bore.subtract(C().square([di, di], true).translate([0, di / 2 + di / 2 - di * 0.1]));
   let m = C().circle(Do / 2, 64).subtract(bore).extrude(L);
-  if (num(p, 'flange') > 0) m = m.add(ring(Do / 2 + num(p, 'flange'), Do / 2 - 0.5, 64).subtract(bore).extrude(2));
+  if (num(p, 'flange') > 0) m = m.add(ringCS(Do / 2 + num(p, 'flange'), Do / 2 - 0.5, 64).subtract(bore).extrude(2));
   if (p.slit === true) m = m.subtract(box(-0.6, 0, -1, 0.6, Do, L + 2));
   return settle(m);
 }

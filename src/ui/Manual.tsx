@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store';
 import { itemPicture, makeManual, modelPicture, piecesText, type Manual as ManualData } from '../manual';
 import { fmtH, fmtKg } from '../wizards/estimate';
+import { fmt } from '../lib/format';
 
-const mm = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 /** Project manual over the editor: prints (or saves as PDF) on white pages. */
 export function Manual() {
@@ -113,7 +113,7 @@ export function Manual() {
                     <dl>
                       <dt>Wymiary</dt>
                       <dd>
-                        {mm(it.size[0])} × {mm(it.size[1])} × {mm(it.size[2])} mm
+                        {fmt(it.size[0])} × {fmt(it.size[1])} × {fmt(it.size[2])} mm
                       </dd>
                       <dt>Materiał</dt>
                       <dd>

@@ -1,5 +1,6 @@
 import type { Manifold } from 'manifold-3d';
 import { M } from './manifold';
+import { KEYS, readJSON } from '../lib/storage';
 
 /** Triangle mesh of an imported model, millimetres, Z up. */
 export interface MeshData {
@@ -10,7 +11,6 @@ export interface MeshData {
 /** Imported meshes by reference; parts point at them, so undo and copies never duplicate the data. */
 const MESHES = new Map<string, MeshData>();
 const SOLIDS = new Map<string, Manifold>();
-const STORAGE_KEY = 'modelowanie3d-meshes';
 
 /** Reads binary or text STL; vertices shared by triangles are merged. */
 export function parseSTL(buf: ArrayBuffer): MeshData {
@@ -58,21 +58,6 @@ export function toSolid(d: MeshData): Manifold | string {
   } catch (e) {
     return String((e as Error)?.message ?? e);
   }
-}
-
-function hash(d: MeshData) {
-  let h = 2166136261;
-  const bytes = new Uint8Array(d.vert.buffer, d.vert.byteOffset, d.vert.byteLength);
-  for (let i = 0; i < bytes.length; i += 7) h = Math.imul(h ^ bytes[i], 16777619);
-  return `m${(h >>> 0).toString(36)}${d.tri.length.toString(36)}`;
-}
-
-/** Keeps a mesh (and its solid) under a short reference. */
-export function registerMesh(d: MeshData, solid?: Manifold): string {
-  const ref = hash(d);
-  MESHES.set(ref, d);
-  if (solid) SOLIDS.set(ref, solid);
-  return ref;
 }
 
 export function meshSolid(ref: string): Manifold {
@@ -128,7 +113,7 @@ export function persistMeshes(used: Set<string>) {
   if (key === saved) return;
   saved = key;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(encodeMeshes(used)));
+    localStorage.setItem(KEYS.meshes, JSON.stringify(encodeMeshes(used)));
   } catch {
     /* too big for storage: the project file still carries them */
   }
@@ -136,8 +121,8 @@ export function persistMeshes(used: Set<string>) {
 
 export function loadStoredMeshes() {
   try {
-    decodeMeshes(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as MeshBlobs);
+    decodeMeshes(readJSON<MeshBlobs>(KEYS.meshes, {}));
   } catch {
-    /* nothing stored */
+    /* nothing stored, or not readable */
   }
 }

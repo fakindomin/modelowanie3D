@@ -15,6 +15,7 @@ import { cyl } from '../parts/util';
 import { TEXTURE_LABELS, applyTexture } from '../geom/texture';
 import type { Texture, TextureFace } from '../types';
 import { engrave, engraveAt, findSpot, markOutline, markWidth } from './mark';
+import { fmt as fmtNum } from '../lib/format';
 
 export type Value = number | string | boolean;
 export type Values = Record<string, Value>;
@@ -69,7 +70,6 @@ interface Impl extends LiteModel {
 }
 
 const num = (v: Values, k: string) => Number(v[k]);
-const mm = (x: number) => `${Math.round(x * 10) / 10}`.replace('.', ',');
 /** Builds a library part with its own defaults, the shop's fixed choices and the client's sizes. */
 const part = (type: string, fixed: Params = {}) => (v: Values) => DEFS[type].build({ ...defaultParams(DEFS[type]), ...fixed, ...v } as Params);
 
@@ -298,7 +298,7 @@ const POT: Impl = {
     // Knurl around a pot takes too long to build in a browser.
     { ...tex, options: tex.options!.filter((o) => o.value !== 'knurl') },
   ],
-  summary: (v) => `Ø${mm(num(v, 'W'))}${num(v, 'Wb') !== num(v, 'W') ? `/${mm(num(v, 'Wb'))}` : ''} × ${mm(num(v, 'H'))} mm${v.saucer ? ', z podstawką' : ''}${texTxt(v)}`,
+  summary: (v) => `Ø${fmtNum(num(v, 'W'))}${num(v, 'Wb') !== num(v, 'W') ? `/${fmtNum(num(v, 'Wb'))}` : ''} × ${fmtNum(num(v, 'H'))} mm${v.saucer ? ', z podstawką' : ''}${texTxt(v)}`,
   build: (v) => {
     const p = pot(v);
     if (!v.saucer) return p;
@@ -341,7 +341,7 @@ const MODELS: Impl[] = [
       mount,
       tex,
     ],
-    summary: (v) => `wysięg ${mm(num(v, 'D'))}, szer. ${mm(num(v, 'hookW'))}, wys. ${mm(num(v, 'H'))} mm, ${mountTxt(v)}${texTxt(v)}`,
+    summary: (v) => `wysięg ${fmtNum(num(v, 'D'))}, szer. ${fmtNum(num(v, 'hookW'))}, wys. ${fmtNum(num(v, 'H'))} mm, ${mountTxt(v)}${texTxt(v)}`,
     build: plate('wallHook'),
     standUp: true,
   },
@@ -358,7 +358,7 @@ const MODELS: Impl[] = [
       mount,
       tex,
     ],
-    summary: (v) => `${num(v, 'N')} haczyków co ${mm(num(v, 'gap'))} mm, wysięg ${mm(num(v, 'D'))} mm, ${mountTxt(v)}${texTxt(v)}`,
+    summary: (v) => `${num(v, 'N')} haczyków co ${fmtNum(num(v, 'gap'))} mm, wysięg ${fmtNum(num(v, 'D'))} mm, ${mountTxt(v)}${texTxt(v)}`,
     build: plate('hookRail'),
     // Rail length = N hooks (8 mm) + gaps + ends; at most as many hooks as fit the bed at this spacing.
     fit: (v) => {
@@ -379,7 +379,7 @@ const MODELS: Impl[] = [
       { key: 'A', label: 'Głębokość wsunięcia', type: 'number', def: 40, min: 20, max: 80, step: 1, unit: 'mm', axis: 'x' },
       { key: 'drop', label: 'Opuszczenie haczyka', type: 'number', def: 25, min: 10, max: 60, step: 1, unit: 'mm' },
     ],
-    summary: (v) => `półka ${mm(num(v, 'shelf'))} mm, wsunięcie ${mm(num(v, 'A'))}, opuszczenie ${mm(num(v, 'drop'))} mm`,
+    summary: (v) => `półka ${fmtNum(num(v, 'shelf'))} mm, wsunięcie ${fmtNum(num(v, 'A'))}, opuszczenie ${fmtNum(num(v, 'drop'))} mm`,
     build: signShelfHook(part('shelfHook')),
     standUp: true,
   },
@@ -395,7 +395,7 @@ const MODELS: Impl[] = [
       mount,
       tex,
     ],
-    summary: (v) => `ramię ${mm(num(v, 'D'))} mm${v.shelf ? ', z półeczką' : ''}, ${mountTxt(v)}${texTxt(v)}`,
+    summary: (v) => `ramię ${fmtNum(num(v, 'D'))} mm${v.shelf ? ', z półeczką' : ''}, ${mountTxt(v)}${texTxt(v)}`,
     build: plate('toiletPaperHolder'),
     standUp: true,
   },
@@ -410,7 +410,7 @@ const MODELS: Impl[] = [
       { key: 'st', label: 'Grubość półki', type: 'number', def: 18, min: 8, max: 36, step: 0.5, unit: 'mm', show: (v) => v.mode === 'shelf', hint: 'Zmierz półkę; trzyma się na wcisk.' },
       { key: 'RW', label: 'Szerokość rolki', type: 'number', def: 230, min: 200, max: 300, step: 5, unit: 'mm' },
     ],
-    summary: (v) => `${v.mode === 'shelf' ? `na półkę ${mm(num(v, 'st'))} mm` : v.mode === 'under' ? 'pod szafkę' : 'na ścianę'}, rolka ${mm(num(v, 'RW'))} mm`,
+    summary: (v) => `${v.mode === 'shelf' ? `na półkę ${fmtNum(num(v, 'st'))} mm` : v.mode === 'under' ? 'pod szafkę' : 'na ścianę'}, rolka ${fmtNum(num(v, 'RW'))} mm`,
     build: signTop(part('paperTowelHolder')),
   },
   POT,
@@ -427,7 +427,7 @@ const MODELS: Impl[] = [
       mount,
       tex,
     ],
-    summary: (v) => `${num(v, 'N')} haczyki, szer. ${mm(num(v, 'L'))} mm, półka ${mm(num(v, 'Ds'))} mm, ${mountTxt(v)}${texTxt(v)}`,
+    summary: (v) => `${num(v, 'N')} haczyki, szer. ${fmtNum(num(v, 'L'))} mm, półka ${fmtNum(num(v, 'Ds'))} mm, ${mountTxt(v)}${texTxt(v)}`,
     build: plate('keyShelf'),
     standUp: true,
   },
@@ -443,7 +443,7 @@ const MODELS: Impl[] = [
       { key: 'stake', label: 'Długość szpikulca', type: 'number', def: 80, min: 40, max: 150, step: 5, unit: 'mm' },
       { key: 'frame', label: 'Ramka', type: 'select', def: 'off', options: [{ value: 'off', label: 'Bez ramki' }, { value: 'on', label: 'Z ramką' }], hint: 'Wypukła ramka wokół napisu, w kolorze napisu.' },
     ],
-    summary: (v) => `„${String(v.text).trim()}”, szer. ${mm(num(v, 'W'))} mm, szpikulec ${mm(num(v, 'stake'))} mm${v.frame === 'on' ? ', z ramką' : ''}`,
+    summary: (v) => `„${String(v.text).trim()}”, szer. ${fmtNum(num(v, 'W'))} mm, szpikulec ${fmtNum(num(v, 'stake'))} mm${v.frame === 'on' ? ', z ramką' : ''}`,
     // The mark on the back of the plate (its bottom as printed), mirrored so it reads from behind.
     build: signTop((v) => part('plantLabel')({ ...v, frame: v.frame === 'on' }), true),
     standUp: true,
@@ -684,7 +684,7 @@ export function viewer(el: HTMLElement): Viewer {
         if (d.axis === 'z') { a.z = box.min.z; b.z = box.max.z; a.x = b.x = box.min.x - off; a.y = b.y = box.min.y; }
         group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), mat.clone()));
         const chip = document.createElement('div');
-        chip.textContent = `${d.label}: ${mm(Number(v[d.key]))} ${d.unit ?? ''}`.trim();
+        chip.textContent = `${d.label}: ${fmtNum(Number(v[d.key]))} ${d.unit ?? ''}`.trim();
         chip.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;font:600 11px/1.2 system-ui,sans-serif;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.92);color:#1c1917;border:1px solid #d6d3d1;box-shadow:0 1px 2px rgba(0,0,0,.08)';
         labels.appendChild(chip);
         marks.push({ el: chip, at: a.clone().add(b).multiplyScalar(0.5) });

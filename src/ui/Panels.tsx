@@ -24,14 +24,15 @@ import { cardInfo, fmtMin, type CardInfo } from './modelCard';
 import { runProjectItem } from './runItem';
 import { withLoading } from './loading';
 import { GEAR_PAIR, REMOVED_TYPES, TECH_GROUPS, mainOf, printable } from '../simple';
-import { PRINTERS } from '../wizards/frame';
 import { groupFields, shortLabel, type FieldGroup } from './paramGroups';
 import { motionsOf, rigFor, setMotion, useMotion } from './motion';
 import { pickGroup } from './pickGroup';
+import { word } from '../lib/format';
+import { PRINTERS } from '../printers';
+import { KEYS, readText, writeText, removeKey, readJSON, writeJSON } from '../lib/storage';
 
 const XMAS_ICON: Record<string, string> = { etykieta: 'xmasLabel', czubek: 'xmasTopper', foremka: 'xmasCutter', taca: 'xmasTray' };
 type LibMode = 'projects' | 'parts';
-const LIB_MODE_KEY = 'modelowanie3d.libraryMode';
 
 /** Floating card next to a project tile: picture, size, filament, time and whether it fits the bed. */
 function ModelCard({ item, top, left }: { item: ProjectItem; top: number; left: number }) {
@@ -97,20 +98,10 @@ export function Library() {
     window.clearTimeout(cardTimer.current);
     setCard(null);
   };
-  const [mode, setModeState] = useState<LibMode>(() => {
-    try {
-      return localStorage.getItem(LIB_MODE_KEY) === 'parts' ? 'parts' : 'projects';
-    } catch {
-      return 'projects';
-    }
-  });
+  const [mode, setModeState] = useState<LibMode>(() => (readText(KEYS.libraryMode) === 'parts' ? 'parts' : 'projects'));
   const setMode = (m: LibMode) => {
     setModeState(m);
-    try {
-      localStorage.setItem(LIB_MODE_KEY, m);
-    } catch {
-      /* storage unavailable */
-    }
+    writeText(KEYS.libraryMode, m);
   };
   const addVariant = useStore((s) => s.addVariant);
   const startVariant = (f: Family, v: Family['variants'][number]) =>
@@ -120,7 +111,7 @@ export function Library() {
     });
   const [closed, setClosed] = useState<Set<string>>(() => {
     try {
-      return new Set(JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]') as string[]);
+      return new Set(readJSON<string[]>(KEYS.closedCategories, []));
     } catch {
       return new Set();
     }
@@ -130,11 +121,7 @@ export function Library() {
     if (next.has(id)) next.delete(id);
     else next.add(id);
     setClosed(next);
-    try {
-      localStorage.setItem(CLOSED_KEY, JSON.stringify([...next]));
-    } catch {
-      /* storage unavailable */
-    }
+    writeJSON(KEYS.closedCategories, [...next]);
   };
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -285,7 +272,7 @@ export function Library() {
   );
 }
 
-const elements = (n: number) => (n === 1 ? 'element' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'elementy' : 'elementów');
+const elements = (n: number) => word(n, 'element', 'elementy', 'elementów');
 
 /** Content that slides open and shut (the grid row grows from 0 to its natural height). */
 function Expand({ open, children }: { open: boolean; children: React.ReactNode }) {
@@ -296,13 +283,10 @@ function Expand({ open, children }: { open: boolean; children: React.ReactNode }
   );
 }
 
-const LIB_W_KEY = 'modelowanie3d.libraryWidth';
 const setLibWidth = (w: number) => document.documentElement.style.setProperty('--lib-w', `${w}px`);
-try {
-  const w = Number(localStorage.getItem(LIB_W_KEY));
+{
+  const w = Number(readText(KEYS.libraryWidth));
   if (w >= 200 && w <= 440) setLibWidth(w);
-} catch {
-  /* storage unavailable */
 }
 
 /** Drag the library's right edge to make it wider or narrower (double click: back to default). */
@@ -327,11 +311,7 @@ function LibraryResize() {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       document.body.classList.remove('resizing');
-      try {
-        localStorage.setItem(LIB_W_KEY, String(w));
-      } catch {
-        /* storage unavailable */
-      }
+      writeText(KEYS.libraryWidth, String(w));
     };
     document.body.classList.add('resizing');
     window.addEventListener('pointermove', move);
@@ -339,16 +319,11 @@ function LibraryResize() {
   };
   const reset = () => {
     document.documentElement.style.removeProperty('--lib-w');
-    try {
-      localStorage.removeItem(LIB_W_KEY);
-    } catch {
-      /* storage unavailable */
-    }
+    removeKey(KEYS.libraryWidth);
   };
   return <div ref={ref} className="lib-resize" onPointerDown={start} onDoubleClick={reset} title="Przeciągnij, żeby poszerzyć panel (dwuklik: domyślna szerokość)" />;
 }
 
-const CLOSED_KEY = 'modelowanie3d.closedCategories';
 /** Lower case without Polish diacritics, for the library search. */
 const norm = (t: string) =>
   t
@@ -1272,20 +1247,10 @@ function PartProperties({ part }: { part: Part }) {
     </div>
   );
   // Extra sizes open by default; folding them is remembered for all parts.
-  const [moreOpen, setMoreOpenState] = useState(() => {
-    try {
-      return localStorage.getItem('modelowanie3d.moreDims') !== 'closed';
-    } catch {
-      return true;
-    }
-  });
+  const [moreOpen, setMoreOpenState] = useState(() => readText(KEYS.moreDims) !== 'closed');
   const setMoreOpen = (v: boolean) => {
     setMoreOpenState(v);
-    try {
-      localStorage.setItem('modelowanie3d.moreDims', v ? 'open' : 'closed');
-    } catch {
-      /* not stored */
-    }
+    writeText(KEYS.moreDims, v ? 'open' : 'closed');
   };
   const wiz = part.wiz && WIZARDS[part.wiz.w];
   const status = [];
@@ -1548,24 +1513,13 @@ const focusDone = { n: 0 };
  */
 function DimGroups({ part, groups, field }: { part: Part; groups: FieldGroup[]; field: (p: ParamDef, sub?: string | null) => React.ReactNode }) {
   const type = part.type;
-  const KEY = 'modelowanie3d.dimOpen';
-  const read = (): Record<string, string | null> => {
-    try {
-      return JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    } catch {
-      return {};
-    }
-  };
+  const read = () => readJSON<Record<string, string | null>>(KEYS.dimOpen, {});
   const [openMap, setOpenMap] = useState<Record<string, string | null>>(read);
   const open = type in openMap ? openMap[type] : (groups[0]?.name ?? null);
   const setOpen = (name: string | null) => {
     const next = { ...openMap, [type]: name };
     setOpenMap(next);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(next));
-    } catch {
-      /* not stored */
-    }
+    writeJSON(KEYS.dimOpen, next);
   };
   // Named sub-groups (Młynek, Bibułki…) fold too: closed at first, one open at a time inside their group.
   const [openSub, setOpenSubMap] = useState<Record<string, string | null>>({});

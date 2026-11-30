@@ -8,6 +8,7 @@ import { surfaceAbove, surfaceBelow } from './snap';
 import { findLid, ringOk } from './magnets';
 import { planetLayout } from '../parts/gears';
 import { coilPitch } from '../parts/springs';
+import { fixed, isFew } from '../lib/format';
 
 /** A correction "Popraw wszystkie" may apply. */
 export type Fix = { kind: 'move'; id: string; position: Vec3 } | { kind: 'mirror'; body: number; lid: string; resting: boolean };
@@ -27,7 +28,6 @@ export interface CheckResult {
   title?: string;
 }
 
-const fmt = (v: number, d = 1) => v.toFixed(d).replace('.', ',');
 
 type Box = { min: [number, number, number]; max: [number, number, number] };
 
@@ -119,7 +119,7 @@ export function runCheck(parts: Part[], minWall: number): CheckResult {
         if (v > 0.5)
           issues.push({
             level: 'warn',
-            text: `Bryła ${a.body} i bryła ${b.body} nachodzą na siebie (${fmt(v, 0)} mm³). Jeśli mają być jednym wydrukiem, połącz je w jedną bryłę; jeśli osobnymi, rozsuń je.`,
+            text: `Bryła ${a.body} i bryła ${b.body} nachodzą na siebie (${fixed(v, 0)} mm³). Jeśli mają być jednym wydrukiem, połącz je w jedną bryłę; jeśli osobnymi, rozsuń je.`,
             select: `g:${a.body}`,
           });
       }
@@ -131,18 +131,18 @@ export function runCheck(parts: Part[], minWall: number): CheckResult {
       const resting = boxes.some((o, j) => j !== i && o.min[2] < box.min[2] + 0.6 && o.max[2] > box.min[2] - 0.6);
       const figurine = parts.some((p) => p.body === b.body && p.type === 'figurine');
       if (box.min[2] > 0.05 && !resting && !figurine)
-        issues.push({ level: 'info', text: `Bryła ${b.body} wisi ${fmt(box.min[2])} mm nad stołem. Slicer położy ją na stole sam, ale sprawdź, czy tak ma być.`, select: `g:${b.body}` });
-      if (box.min[2] < -0.05) issues.push({ level: 'warn', text: `Bryła ${b.body} wchodzi ${fmt(-box.min[2])} mm pod stół.`, select: `g:${b.body}` });
+        issues.push({ level: 'info', text: `Bryła ${b.body} wisi ${fixed(box.min[2])} mm nad stołem. Slicer położy ją na stole sam, ale sprawdź, czy tak ma być.`, select: `g:${b.body}` });
+      if (box.min[2] < -0.05) issues.push({ level: 'warn', text: `Bryła ${b.body} wchodzi ${fixed(-box.min[2])} mm pod stół.`, select: `g:${b.body}` });
       const size = [0, 1, 2].map((k) => box.max[k] - box.min[k]);
       if (size[0] > 220 || size[1] > 220 || size[2] > 250)
-        issues.push({ level: 'info', text: `Bryła ${b.body} ma ${size.map((s) => fmt(s, 0)).join(' × ')} mm i może nie zmieścić się na stole drukarki.`, select: `g:${b.body}` });
+        issues.push({ level: 'info', text: `Bryła ${b.body} ma ${size.map((s) => fixed(s, 0)).join(' × ')} mm i może nie zmieścić się na stole drukarki.`, select: `g:${b.body}` });
       // Tooth tips are narrow by design; gears get their own checks below.
       const gearsOnly = parts.filter((p) => p.body === b.body && !p.hole).every((p) => GEAR_TYPES.has(p.type));
       const thin = gearsOnly ? null : thinWall(b.manifold, minWall);
       if (thin)
         issues.push({
           level: 'warn',
-          text: `Bryła ${b.body} ma ściankę cieńszą niż ${fmt(minWall)} mm (około X ${fmt((thin.min[0] + thin.max[0]) / 2, 0)}, Y ${fmt((thin.min[1] + thin.max[1]) / 2, 0)}, Z ${fmt((thin.min[2] + thin.max[2]) / 2, 0)}). Drukarka może jej nie wydrukować albo będzie bardzo słaba.`,
+          text: `Bryła ${b.body} ma ściankę cieńszą niż ${fixed(minWall)} mm (około X ${fixed((thin.min[0] + thin.max[0]) / 2, 0)}, Y ${fixed((thin.min[1] + thin.max[1]) / 2, 0)}, Z ${fixed((thin.min[2] + thin.max[2]) / 2, 0)}). Drukarka może jej nie wydrukować albo będzie bardzo słaba.`,
           select: `g:${b.body}`,
         });
     }
@@ -215,13 +215,13 @@ export function magnetIssues(parts: Part[]): Issue[] {
         const where = fromBelow ? 'pod spodem' : 'ponad powierzchnię';
         const flush: Vec3 = [p.position[0], p.position[1], r2(p.position[2] + shift)];
         if (gap < -0.05) {
-          issues.push({ level: 'warn', text: `„${p.name}” wystaje ${fmt(-gap)} mm ${where}: magnes nie będzie równo z krawędzią.`, select: p.id, fix: { kind: 'move', id: p.id, position: flush } });
+          issues.push({ level: 'warn', text: `„${p.name}” wystaje ${fixed(-gap)} mm ${where}: magnes nie będzie równo z krawędzią.`, select: p.id, fix: { kind: 'move', id: p.id, position: flush } });
           continue;
         }
         if ((gap > 0.05 && gap < 0.4) || gap > 1.25) {
           issues.push({
             level: 'warn',
-            text: `„${p.name}” jest ${fmt(gap)} mm ${fromBelow ? 'nad spodem' : 'pod powierzchnią'}: za głęboko na odkryte gniazdo${gap < 0.4 ? ', a za cienko na ukryte (min. 0,4 mm)' : ', a za grubo na ukryte (maks. 1,2 mm)'}. Poprawka zrówna je z powierzchnią.`,
+            text: `„${p.name}” jest ${fixed(gap)} mm ${fromBelow ? 'nad spodem' : 'pod powierzchnią'}: za głęboko na odkryte gniazdo${gap < 0.4 ? ', a za cienko na ukryte (min. 0,4 mm)' : ', a za grubo na ukryte (maks. 1,2 mm)'}. Poprawka zrówna je z powierzchnią.`,
             select: p.id,
             fix: { kind: 'move', id: p.id, position: flush },
           });
@@ -246,7 +246,7 @@ export function magnetIssues(parts: Part[]): Issue[] {
       if (lid) {
         const inLid = parts.filter((q) => q.body === lid.part.body && q.type === 'magnet').length;
         if (!inLid)
-          issues.push({ level: 'warn', text: `Pokrywka „${lid.part.name}” nie ma gniazd na magnesy. Poprawka doda ${pockets.length} ${pockets.length % 10 >= 2 && pockets.length % 10 <= 4 && (pockets.length % 100 < 12 || pockets.length % 100 > 14) ? 'lustrzane gniazda' : 'lustrzanych gniazd'}.`, select: lid.part.id, fix: { kind: 'mirror', body, lid: lid.part.id, resting: lid.resting } });
+          issues.push({ level: 'warn', text: `Pokrywka „${lid.part.name}” nie ma gniazd na magnesy. Poprawka doda ${pockets.length} ${isFew(pockets.length) ? 'lustrzane gniazda' : 'lustrzanych gniazd'}.`, select: lid.part.id, fix: { kind: 'mirror', body, lid: lid.part.id, resting: lid.resting } });
         else if (inLid !== pockets.length)
           issues.push({ level: 'warn', text: `Pudełko ma ${pockets.length} gniazd, a pokrywka „${lid.part.name}” ${inLid}.`, select: lid.part.id });
       }
@@ -267,7 +267,7 @@ function gearIssues(parts: Part[]): Issue[] {
     if ((p.type === 'gear' || p.type === 'bevelGear' || p.type === 'wormWheel') && z < 13)
       out.push({ level: 'warn', text: `„${p.name}” ma ${z} zębów. Poniżej 13 ząb jest podcięty u podstawy i łatwo się łamie; dodaj zębów albo zmniejsz moduł.`, select: p.id });
     if ((p.type === 'gear' || p.type === 'rack' || p.type === 'ringGear' || p.type === 'planetary') && n(p, 'm') < 0.8)
-      out.push({ level: 'info', text: `„${p.name}” ma moduł ${fmt(n(p, 'm'), 2)} mm: tak drobne zęby wyjdą tylko z dyszy 0,2–0,25 mm.`, select: p.id });
+      out.push({ level: 'info', text: `„${p.name}” ma moduł ${fixed(n(p, 'm'), 2)} mm: tak drobne zęby wyjdą tylko z dyszy 0,2–0,25 mm.`, select: p.id });
     if (p.type === 'planetary' && p.params.piece === 'planets') {
       const L = planetLayout(p.params);
       const tip = (L.m * L.zp) / 2 + L.m;
@@ -286,7 +286,7 @@ function gearIssues(parts: Part[]): Issue[] {
     try {
       const a = worldManifold(p), b = worldManifold(d);
       const v = a.intersect(b).volume();
-      if (v > 0.5) out.push({ level: 'warn', text: `„${p.name}” wchodzi w „${d.name}” (${fmt(v, 1)} mm³). Zębatki zachodzą na siebie: sprawdź moduł i luz.`, select: p.id });
+      if (v > 0.5) out.push({ level: 'warn', text: `„${p.name}” wchodzi w „${d.name}” (${fixed(v, 1)} mm³). Zębatki zachodzą na siebie: sprawdź moduł i luz.`, select: p.id });
     } catch {
       /* geometry not ready */
     }
@@ -306,12 +306,12 @@ function springIssues(parts: Part[]): Issue[] {
   for (const p of parts) {
     if (p.type === 'springCoil') {
       const { gap } = coilPitch(p.params);
-      if (gap < 0.5) out.push({ level: 'warn', text: `Zwoje „${p.name}” mają tylko ${fmt(gap, 2)} mm przerwy: mogą się zlać w druku. Wydłuż sprężynę albo zmniejsz liczbę zwojów.`, select: p.id });
+      if (gap < 0.5) out.push({ level: 'warn', text: `Zwoje „${p.name}” mają tylko ${fixed(gap, 2)} mm przerwy: mogą się zlać w druku. Wydłuż sprężynę albo zmniejsz liczbę zwojów.`, select: p.id });
     }
     const wire = p.type === 'springCoil' || p.type === 'springTorsion' ? Math.min(n(p, 'w'), n(p, 'hw')) : p.type === 'springFlat' || p.type === 'springSpiral' ? n(p, 't') : Infinity;
-    if (wire < 0.8) out.push({ level: 'warn', text: `„${p.name}” ma drut ${fmt(wire, 2)} mm: to mniej niż 2 ścieżki dyszy 0,4 mm, łatwo pęknie.`, select: p.id });
+    if (wire < 0.8) out.push({ level: 'warn', text: `„${p.name}” ma drut ${fixed(wire, 2)} mm: to mniej niż 2 ścieżki dyszy 0,4 mm, łatwo pęknie.`, select: p.id });
     if (p.type === 'clicker' && n(p, 'sag') < 2.4 * n(p, 't'))
-      out.push({ level: 'warn', text: `Blaszka „${p.name}” jest za płaska na swoją grubość: nie przeskoczy z kliknięciem. Daj ugięcie co najmniej ${fmt(2.5 * n(p, 't'))} mm.`, select: p.id });
+      out.push({ level: 'warn', text: `Blaszka „${p.name}” jest za płaska na swoją grubość: nie przeskoczy z kliknięciem. Daj ugięcie co najmniej ${fixed(2.5 * n(p, 't'))} mm.`, select: p.id });
   }
   return out;
 }

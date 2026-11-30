@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Vec3 } from '../types';
+import { fmt } from '../lib/format';
 
 /** What the cursor points at in "Wymiary" mode, in world millimetres. */
 export interface Feature {
@@ -107,7 +108,6 @@ function grow(T: Topo, start: number, ok: (from: number, to: number) => boolean)
   return [...seen];
 }
 
-const fmt = (v: number) => (Math.round(v * 10) / 10).toString().replace('.', ',');
 
 /** Least-squares circle through 2D points (Kåsa fit). */
 function circleFit(pts: [number, number][]) {

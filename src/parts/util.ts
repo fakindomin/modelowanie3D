@@ -5,6 +5,24 @@ import type { ParamDef, Params } from './def';
 
 export const num = (p: Params, k: string) => Number(p[k]);
 
+/** Manifold's 2D sections (circle, square, hull…). */
+export const C = () => M().CrossSection;
+
+/** Flat ring between radii ro and ri, as a 2D section. */
+export const ringCS = (ro: number, ri: number, seg = 48) => C().circle(ro, seg).subtract(C().circle(ri, seg));
+
+/** Side-by-side layout of separate pieces along X, each on the bed, `gap` mm apart. */
+export function row(ms: Manifold[], gap: number): Manifold {
+  let x = 0;
+  const out: Manifold[] = [];
+  for (const m of ms) {
+    const s = settle(m), b = s.boundingBox();
+    out.push(s.translate([x - b.min[0], 0, 0]));
+    x += b.max[0] - b.min[0] + gap;
+  }
+  return settle(union(out));
+}
+
 export function poly(points: [number, number][]): CrossSection {
   return M().CrossSection.ofPolygons([points]);
 }
@@ -21,11 +39,6 @@ export function rect(x0: number, y0: number, x1: number, y1: number): [number, n
 /** Extrudes a cross-section drawn in (Y, Z) along the X axis, i.e. a bar lying on the bed. */
 export function bar(cs: CrossSection, length: number): Manifold {
   return settle(cs.extrude(length).rotate([90, 0, 90]));
-}
-
-/** Same as bar() but centred on X = 0 and keeping the section's own Y/Z position. */
-export function barAt(cs: CrossSection, length: number): Manifold {
-  return cs.extrude(length).rotate([90, 0, 90]).translate([-length / 2, 0, 0]);
 }
 
 export function cube(x: number, y: number, z: number): Manifold {

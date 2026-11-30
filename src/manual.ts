@@ -6,6 +6,7 @@ import { WIZARDS } from './wizards';
 import { DENSITY } from './wizards/estimate';
 import type { Plan, PlanItem } from './wizards/types';
 import type { Part, Vec3 } from './types';
+import { plural } from './lib/format';
 
 /** One kind of print: every body in `bodies` comes out the same. */
 export interface ManualItem {
@@ -83,10 +84,6 @@ function endName(type: string, key: string, value: string) {
   return (o ? o.label.replace(/\s*\(.*\)$/, '') : END_NAMES[value] ?? value).toLowerCase();
 }
 
-const plural = (n: number, one: string, few: string, many: string) => {
-  const f = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
-  return `${n} ${n === 1 ? one : f ? few : many}`;
-};
 const cleanName = (s: string) => s.replace(/\s*\(kopia\)/g, '').replace(/\s+\d+$/, '');
 
 /** Builds the manual of the current model: what to print, buy, what fits where and the order of assembly. */

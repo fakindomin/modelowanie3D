@@ -3,10 +3,10 @@ import { M } from '../geom/manifold';
 import { latticeHoles } from '../geom/lattice';
 import type { ParamDef, Params, PartDef } from './def';
 import { cyl, hex, num, select, union } from './util';
+import { DEG } from '../lib/math';
 
 type Pt = [number, number];
 
-const DEG = Math.PI / 180;
 const PA = 20 * DEG;
 const inv = (a: number) => Math.tan(a) - a;
 
@@ -192,8 +192,6 @@ function finish(gear: Manifold, p: Params, h: number, rRoot: number): Manifold {
 }
 
 // ------------------------------------------------------------------ geometry used by the pairing code
-
-export const pitchRadius = (p: Params) => (num(p, 'm') * num(p, 'z')) / 2;
 
 /** Helix angle of a gear (worm wheels take it from their worm). */
 export function helixOf(p: Params, type: string): number {

@@ -1,6 +1,6 @@
 import type { Params } from '../catalog';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, printerField, r1, tiles } from './common';
+import { bedOf, printerField, r1, tiles } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Field, Plan, Wizard } from './types';

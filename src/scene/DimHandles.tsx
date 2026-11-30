@@ -8,9 +8,9 @@ import { built, partMatrix, segments } from '../geom/parts';
 import { motionPose, motionsOf, rigOf, shownOf, useMotion } from '../ui/motion';
 import type { Part, Vec3 } from '../types';
 import { REMOVED_TYPES, mainOf } from '../simple';
+import { DEG } from '../lib/math';
+import { fmt } from '../lib/format';
 
-const DEG = Math.PI / 180;
-const fmt = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 /** Which parameter sets the size along one local axis, and how much the size grows per unit of it. */
 interface AxisDim {
@@ -22,20 +22,6 @@ interface AxisDim {
 }
 
 const dimCache = new Map<string, (AxisDim | null)[]>();
-
-/**
- * Finds, by trying, which numeric parameter drives the part's size along X, Y and Z: each one is nudged
- * and the box that grows by the most (ideally one for one) is its axis. Works for every part type.
- */
-export function axisDims(part: Part): (AxisDim | null)[] {
-  const k = part.type + JSON.stringify(part.params);
-  const hit = dimCache.get(k);
-  if (hit) return hit;
-  const job = dimJob(part);
-  let step = job.next();
-  while (!step.done) step = job.next();
-  return step.value;
-}
 
 /**
  * The same search one parameter at a time: each try rebuilds the whole part (a big model takes a second or two
@@ -237,12 +223,6 @@ function PartHandles({ part, onHold }: { part: Part; onHold: (on: boolean) => vo
     };
   }, [litKey, setDimHover]);
   const drag = useRef<Drag | null>(null);
-
-  const facePoint = (h: HandleDef, b = box) => {
-    const c = b.getCenter(new THREE.Vector3());
-    c.setComponent(h.axis, h.sign > 0 ? b.max.getComponent(h.axis) : b.min.getComponent(h.axis));
-    return c;
-  };
 
   /** Part patch for a new value: size changes, the face opposite the handle stays where it was. */
   const patchFor = (src: Part, h: HandleDef, value: number): Partial<Part> => {
@@ -525,31 +505,6 @@ function Dot({ position, visible, active, ...ev }: { position: THREE.Vector3; vi
       <sphereGeometry args={[active ? 1.8 : 1.3, 16, 12]} />
       <meshBasicMaterial color={active ? '#ff9a5c' : '#ffffff'} transparent opacity={visible ? 1 : 0} depthTest={false} depthWrite={false} />
     </mesh>
-  );
-}
-
-/** Outline of one face of the part's box, lit while its handle is near or held. */
-function FaceOutline({ box, axis, sign, strong }: { box: THREE.Box3; axis: 0 | 1 | 2; sign: 1 | -1; strong: boolean }) {
-  const geo = useMemo(() => {
-    const [u, v] = [0, 1, 2].filter((a) => a !== axis);
-    const f = sign > 0 ? box.max.getComponent(axis) : box.min.getComponent(axis);
-    const corner = (cu: number, cv: number) => {
-      const p = new THREE.Vector3();
-      p.setComponent(axis, f);
-      p.setComponent(u, cu);
-      p.setComponent(v, cv);
-      return p;
-    };
-    const lo = box.min, hi = box.max;
-    const pts = [corner(lo.getComponent(u), lo.getComponent(v)), corner(hi.getComponent(u), lo.getComponent(v)), corner(hi.getComponent(u), hi.getComponent(v)), corner(lo.getComponent(u), hi.getComponent(v))];
-    return new THREE.BufferGeometry().setFromPoints([...pts, pts[0]]);
-  }, [box, axis, sign]);
-  useEffect(() => () => geo.dispose(), [geo]);
-  return (
-    // @ts-expect-error three's <line> clashes with the SVG one in JSX types
-    <line geometry={geo} renderOrder={6}>
-      <lineBasicMaterial color={strong ? '#ff9a5c' : '#c94f10'} transparent opacity={strong ? 1 : 0.55} depthTest={!strong} />
-    </line>
   );
 }
 

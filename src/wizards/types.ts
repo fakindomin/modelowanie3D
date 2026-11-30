@@ -84,10 +84,9 @@ export interface Wizard {
   plan(v: WizValues): Plan;
 }
 
-/** Wizards listed in the gallery; `ready: false` ones are planned. */
+/** A wizard as listed in the gallery. */
 export interface WizardEntry {
   id: string;
   label: string;
   desc: string;
-  ready: boolean;
 }

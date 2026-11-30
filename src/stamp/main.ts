@@ -4,6 +4,7 @@ import type { Manifold } from 'manifold-3d';
 import { initManifold, toGeometry } from '../geom/manifold';
 import { download, stlOf, zip } from '../export';
 import { DEPTH, autoPlace, bottomOf, engraveBottom, fits, letterAt, parseSTL, place, toManifold, type Bottom } from './core';
+import { fmt } from '../lib/format';
 
 interface Item {
   name: string;
@@ -68,7 +69,6 @@ function status(it: Item): [string, string] {
   if (it.at && it.base && !fits(it.base.free, it.h, it.rot, it.at)) return ['Znak wychodzi poza spód', 'bad'];
   return [`Znak ${fmt(it.h)} mm na spodzie`, 'ok'];
 }
-const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
 
 function renderList() {
   const list = $('list');

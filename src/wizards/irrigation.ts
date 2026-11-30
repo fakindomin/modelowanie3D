@@ -1,8 +1,9 @@
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, pl, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { plural } from '../lib/format';
 
 // ------------------------------------------------------------------------------------- drip irrigation from a container
 
@@ -55,7 +56,7 @@ function irrigationPlan(v: WizValues): Plan {
     { name: `Zaworek rolkowy na wężyk ${tube.label}`, qty: '1 szt.', note: 'Na dopływie: zakręcasz albo zmniejszasz przepływ dla całej linii.' },
   ];
   const notes: Plan['notes'] = [
-    { text: `${pl(n, 'roślina', 'rośliny', 'roślin')}, co ${mm(gap / 10)} cm. Otwór kroplownika ${mm(out)} mm.` },
+    { text: `${plural(n, 'roślina', 'rośliny', 'roślin')}, co ${mm(gap / 10)} cm. Otwór kroplownika ${mm(out)} mm.` },
     { text: 'Przy kilku roślinach te najbliżej pojemnika dostają trochę więcej wody. Wyrównasz to, dając im wolniejsze kroplowniki.' },
   ];
   if (n > 12) notes.push({ warn: true, text: `Przy ${n} roślinach i cienkim wężyku ostatnie dostaną mało wody: podziel linię na dwie z osobnym dopływem.` });

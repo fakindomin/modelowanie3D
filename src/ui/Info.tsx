@@ -50,15 +50,6 @@ export const INFO = {
   measure: 'Najedź na ściankę, krawędź albo otwór, żeby zobaczyć wymiar. Kliknij dwa elementy, żeby zmierzyć odległość.',
 } as const;
 
-export const PATTERN_INFO: Record<string, string> = {
-  linear: 'Kopie w rzędzie co podany odstęp, wzdłuż X, Y albo Z. Przesunięcie jednej przesuwa cały rząd.',
-  circle: 'Kopie równo rozłożone po okręgu wokół środka bryły. Przesunięcie jednej obraca i rozsuwa wszystkie.',
-  corners: '4 kopie w rogach bryły, w której stoi element. Odsunięcie 0 zostawia element tam, gdzie jest, i kopiuje go z tym samym odsunięciem do pozostałych rogów.',
-  mirrorX: 'Jedna kopia odbita na drugą stronę środka bryły (lewo–prawo).',
-  mirrorY: 'Jedna kopia odbita na drugą stronę środka bryły (przód–tył).',
-  mirrorXY: '3 kopie odbite względem środka bryły: razem 4 symetryczne, od miejsca, w którym stoi element.',
-};
-
 /** ⓘ mark: hover (or tap) shows what the tool does. Fixed-position popup, so side panels don't clip it. */
 export function Info({ text }: { text: string }) {
   const [at, setAt] = useState<{ left: number; top: number; up: boolean } | null>(null);

@@ -178,7 +178,6 @@ function aroundTexture(m: Manifold, t: Texture): Manifold {
     );
   const twist = (deg: number) => ((H * Math.tan((deg * Math.PI) / 180)) / r) * (180 / Math.PI);
   const slices = Math.max(1, Math.ceil(H / 1));
-  let relief: Manifold;
   if (t.pattern === 'knurl') {
     const ang = Math.abs(t.angle) > 1 ? t.angle : 30;
     const cnt = n();

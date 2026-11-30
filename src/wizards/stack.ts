@@ -1,9 +1,10 @@
 import { stackSizes } from '../parts/useful4';
 import type { Vec3, WizValues } from '../types';
-import { addLabel, bedOf, mm, pl, printerField, r1, tiles } from './common';
+import { addLabel, bedOf, mm, printerField, r1, tiles } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { plural } from '../lib/format';
 
 // ------------------------------------------------------------------------------------- stackable bins
 
@@ -39,7 +40,7 @@ function stackPlan(v: WizValues): Plan {
       ? { role: 'K', name: 'Pokrywka', group: 'lid', material: 'PLA', where: 'Na górnym pojemniku', how: 'Stopką do stołu: przejście do płyty ma 45°, bez podpór.' }
       : { role: v.numbers ? `P${main.name.replace(/\D/g, '')}` : 'P', name: v.numbers ? main.name : 'Pojemnik', group: 'box', material: 'PLA', where: 'Jeden na drugim, stopką w dół', how: 'Dnem do stołu, bez podpór.' },
   );
-  const notes: Plan['notes'] = [{ text: `${pl(n, 'piętro', 'piętra', 'pięter')}, razem ${mm(n * rise + f + c)} mm wysokości. Stopka 4 mm wchodzi w pojemnik niżej z luzem ${mm(c)} mm.` }];
+  const notes: Plan['notes'] = [{ text: `${plural(n, 'piętro', 'piętra', 'pięter')}, razem ${mm(n * rise + f + c)} mm wysokości. Stopka 4 mm wchodzi w pojemnik niżej z luzem ${mm(c)} mm.` }];
   if (Math.max(W, D) > Math.max(bed[0], bed[1]) || Math.min(W, D) > Math.min(bed[0], bed[1])) notes.push({ warn: true, text: 'Pojemnik nie mieści się na stole drukarki: zmniejsz szerokość albo głębokość.' });
   if (H > bed[2]) notes.push({ warn: true, text: 'Pojemnik jest wyższy niż drukarka.' });
   if (n * rise > 4 * Math.min(W, D)) notes.push({ warn: true, text: 'Wysoka i wąska wieża łatwo się przewraca: dodaj szerokości albo zdejmij piętro.' });

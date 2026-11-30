@@ -10,6 +10,7 @@ import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import { textLine } from '../parts/text';
 import outlinesJson from './swieta_outlines.json';
+import { fixed, word } from '../lib/format';
 
 type P2 = [number, number];
 export interface SwNote {
@@ -46,7 +47,6 @@ export interface SwModel {
 }
 
 const PETG = 1.27; // g/cm³
-const pl = (x: number, n = 1) => x.toFixed(n).replace('.', ',');
 const cs = (pts: P2[]): CrossSection => M().CrossSection.ofPolygons([pts]);
 
 // ------------------------------------------------------------------------------------------------ etykieta (etykieta.py)
@@ -100,9 +100,9 @@ export function buildLabel(nameRaw: string, capIn: number): SwResult {
   const raised = M().CrossSection.union(parts).subtract(hole);
   const plate = S.subtract(hole).extrude(LB.PT);
   const solid = M().Manifold.union([plate, raised.extrude(LB.RAISE).translate([0, 0, LB.PT])]);
-  const notes: SwNote[] = [{ level: 'ok', text: `Etykieta ${pl(W)} × ${pl(H)} mm, grubość ${pl(LB.PT + LB.RAISE)} mm, ok. ${pl((solid.volume() / 1000) * PETG)} g PETG. Druk na płasko, napisem do góry.` }];
+  const notes: SwNote[] = [{ level: 'ok', text: `Etykieta ${fixed(W)} × ${fixed(H)} mm, grubość ${fixed(LB.PT + LB.RAISE)} mm, ok. ${fixed((solid.volume() / 1000) * PETG)} g PETG. Druk na płasko, napisem do góry.` }];
   if (W > 250) notes.push({ level: 'warn', text: `Za szeroka na stół P1S (maks. 250 mm): skróć imię albo zmniejsz litery.` });
-  else notes.push({ level: 'ok', text: `Dwa kolory: zmiana filamentu na warstwie ${pl(LB.PT)} mm (napis i ramka wypukłe ${pl(LB.RAISE)} mm). Otwór Ø ${pl(LB.HOLE_D)} mm na sznurek.` });
+  else notes.push({ level: 'ok', text: `Dwa kolory: zmiana filamentu na warstwie ${fixed(LB.PT)} mm (napis i ramka wypukłe ${fixed(LB.RAISE)} mm). Otwór Ø ${fixed(LB.HOLE_D)} mm na sznurek.` });
   return { pieces: [{ name: `Dla ${name}`, manifold: solid }], size: { w: W, h: LB.PT + LB.RAISE, d: H }, notes };
 }
 
@@ -139,8 +139,8 @@ export function buildCutter(shape: string, scale: number, flw: number, flt: numb
   const d = dough.bounds();
   const w = b.max[0] - b.min[0], dep = b.max[1] - b.min[1];
   const notes: SwNote[] = [
-    { level: 'ok', text: `Ciasto ${pl((d.max[0] - d.min[0]) / 10)} × ${pl((d.max[1] - d.min[1]) / 10)} cm, foremka ${pl(w, 0)} × ${pl(dep, 0)} × ${pl(CT.H_TOT, 0)} mm, ok. ${pl((solid.volume() / 1000) * PETG, 0)} g PETG.` },
-    { level: 'ok', text: `Druk kołnierzem do stołu, ostrzem do góry (ścianka ${pl(CT.WALL)} mm, ostrze zwężone do ${pl(CT.EDGE, 2)} mm). Kołnierz ${pl(flw)} × ${pl(flt)} mm biegnie dookoła od strony dociskania.` },
+    { level: 'ok', text: `Ciasto ${fixed((d.max[0] - d.min[0]) / 10)} × ${fixed((d.max[1] - d.min[1]) / 10)} cm, foremka ${fixed(w, 0)} × ${fixed(dep, 0)} × ${fixed(CT.H_TOT, 0)} mm, ok. ${fixed((solid.volume() / 1000) * PETG, 0)} g PETG.` },
+    { level: 'ok', text: `Druk kołnierzem do stołu, ostrzem do góry (ścianka ${fixed(CT.WALL)} mm, ostrze zwężone do ${fixed(CT.EDGE, 2)} mm). Kołnierz ${fixed(flw)} × ${fixed(flt)} mm biegnie dookoła od strony dociskania.` },
     { level: 'warn', text: 'Wydruk FDM nie jest trwale bezpieczny dla żywności: tylko krótki kontakt z ciastem i mycie ręczne.' },
   ];
   return { pieces: [{ name: `Foremka: ${OUT[shape]?.name ?? shape}`, manifold: solid }], size: { w, h: CT.H_TOT, d: dep }, notes };
@@ -387,13 +387,13 @@ export function buildTopper(top: number, hIn: number, bulbIn: number, sleeve: nu
   };
   const rin = Math.max(...ip.map((q) => q[0]));
   const notes: SwNote[] = [
-    { level: 'ok', text: `Wysokość ${pl(h, 0)} mm, kula Ø ${pl(2 * g.a, 0)} × ${pl(2 * g.b, 0)} mm, tuleja Ø ${pl(2 * g.r_s)} × ${pl(g.Z0, 0)} mm.` },
-    { level: 'ok', text: `Otwór od dołu Ø ${pl(2 * g.r_h)} mm (luz ${pl(2 * TP.CLEAR)} mm). Czubek choinki wchodzi na ${pl(g.ceil, 0)} mm od dołu; wnętrze kuli puste, do Ø ${pl(2 * rin)} mm.` },
-    { level: 'ok', text: `Masa ok. ${pl(grams(0.15), 0)} g PETG (15% wypełnienia). Druk stojąco, tuleją na stole, bez podpór (jedyny nawis to płaski sufit wnęki Ø ${pl(2 * TP.R_FLAT, 0)} mm). Brim w slicerze ok. 8 mm.` },
+    { level: 'ok', text: `Wysokość ${fixed(h, 0)} mm, kula Ø ${fixed(2 * g.a, 0)} × ${fixed(2 * g.b, 0)} mm, tuleja Ø ${fixed(2 * g.r_s)} × ${fixed(g.Z0, 0)} mm.` },
+    { level: 'ok', text: `Otwór od dołu Ø ${fixed(2 * g.r_h)} mm (luz ${fixed(2 * TP.CLEAR)} mm). Czubek choinki wchodzi na ${fixed(g.ceil, 0)} mm od dołu; wnętrze kuli puste, do Ø ${fixed(2 * rin)} mm.` },
+    { level: 'ok', text: `Masa ok. ${fixed(grams(0.15), 0)} g PETG (15% wypełnienia). Druk stojąco, tuleją na stole, bez podpór (jedyny nawis to płaski sufit wnęki Ø ${fixed(2 * TP.R_FLAT, 0)} mm). Brim w slicerze ok. 8 mm.` },
   ];
-  if (bulb > bulbIn + 1e-9) notes.push({ level: 'warn', text: `Kula powiększona do Ø ${pl(bulb, 0)} mm: przy tej tulei mniejsza by się nie zmieściła.` });
-  if (h > hIn + 1e-9) notes.push({ level: 'warn', text: `Wysokość podniesiona do ${pl(h, 0)} mm: tyle potrzeba na szyjkę i iglicę przy tej kuli.` });
-  if (h > 250) notes.push({ level: 'warn', text: `Wysokość ${pl(h, 0)} mm nie mieści się na stole P1S (256 mm). Zmniejsz kulę albo tuleję.` });
+  if (bulb > bulbIn + 1e-9) notes.push({ level: 'warn', text: `Kula powiększona do Ø ${fixed(bulb, 0)} mm: przy tej tulei mniejsza by się nie zmieściła.` });
+  if (h > hIn + 1e-9) notes.push({ level: 'warn', text: `Wysokość podniesiona do ${fixed(h, 0)} mm: tyle potrzeba na szyjkę i iglicę przy tej kuli.` });
+  if (h > 250) notes.push({ level: 'warn', text: `Wysokość ${fixed(h, 0)} mm nie mieści się na stole P1S (256 mm). Zmniejsz kulę albo tuleję.` });
   return { pieces: [{ name: 'Czubek', manifold: solid }], size: { w: bb.max[0] - bb.min[0], h: bb.max[2] - bb.min[2], d: bb.max[1] - bb.min[1] }, notes };
 }
 
@@ -535,18 +535,18 @@ export function buildTaca(length: number, width: number, height: number, rad: nu
   const rows = Math.floor((TC.BED - 2 * TC.BED_MARGIN + TC.BED_GAP) / (width + TC.BED_GAP));
   const cols = Math.floor((TC.BED - 2 * TC.BED_MARGIN + TC.BED_GAP) / (length + TC.BED_GAP));
   const onBed = Math.max(0, rows) * Math.max(0, cols);
-  const plural = (n: number) => (n === 1 ? 'taca' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'tace' : 'tac');
+  const plural = (n: number) => word(n, 'taca', 'tace', 'tac');
 
   const notes: SwNote[] = [
-    { level: 'ok', text: `Taca ${pl(w, 0)} × ${pl(dep, 0)} × ${pl(height, 0)} mm po grzbietach żeber, narożniki R ${pl(Math.min(rad, length / 2, width / 2), 0)} mm, ${N} żeber, wnęka ok. ${pl(cavMl, 0)} ml, ok. ${pl(g, 0)} g PETG. Druk dnem do stołu, bez podpór.` },
+    { level: 'ok', text: `Taca ${fixed(w, 0)} × ${fixed(dep, 0)} × ${fixed(height, 0)} mm po grzbietach żeber, narożniki R ${fixed(Math.min(rad, length / 2, width / 2), 0)} mm, ${N} żeber, wnęka ok. ${fixed(cavMl, 0)} ml, ok. ${fixed(g, 0)} g PETG. Druk dnem do stołu, bez podpór.` },
   ];
   if (maxN >= 1) {
-    notes.push({ level: 'ok', text: `Renifery kręgle (brzuch Ø ${pl(TC.TOTAL_W)} mm, na rancie Ø ${pl(2 * std.rRim)} mm) mieszczą się w rzędzie do ${maxN} szt. przy rozstawie ${pl(TC.TOTAL_W + 2.5, 0)} mm i luzie co najmniej 0,5 mm.` });
-    if (std.clearance >= 0.5) notes.push({ level: 'ok', text: `${TC.COUNT} renifery co ${pl(TC.PITCH, 0)} mm: luz do ścianki ${pl(std.clearance)} mm.` });
-  } else notes.push({ level: 'warn', text: `Renifer kręgiel (podstawa Ø ${pl(2 * TC.BASE_R, 0)} mm, na rancie Ø ${pl(2 * std.rRim)} mm) się tu nie zmieści: poszerz tacę albo ją obniż.` });
-  if (onBed >= 1) notes.push({ level: 'ok', text: `Na stole P1S (${TC.BED} × ${TC.BED} mm) mieszczą się ${onBed} ${plural(onBed)} naraz (odstęp ${pl(TC.BED_GAP, 0)} mm).` });
-  else notes.push({ level: 'warn', text: `Taca ${pl(length, 0)} × ${pl(width, 0)} mm nie mieści się na stole P1S (${TC.BED} × ${TC.BED} mm, margines ${pl(TC.BED_MARGIN, 0)} mm): skróć ją albo zwęź.` });
-  if (tw < 0.8) notes.push({ level: 'warn', text: `Ścianka w dolinie żebra ma tylko ${pl(tw, 2)} mm (dysza 0,4 mm potrzebuje co najmniej 0,8 mm).` });
+    notes.push({ level: 'ok', text: `Renifery kręgle (brzuch Ø ${fixed(TC.TOTAL_W)} mm, na rancie Ø ${fixed(2 * std.rRim)} mm) mieszczą się w rzędzie do ${maxN} szt. przy rozstawie ${fixed(TC.TOTAL_W + 2.5, 0)} mm i luzie co najmniej 0,5 mm.` });
+    if (std.clearance >= 0.5) notes.push({ level: 'ok', text: `${TC.COUNT} renifery co ${fixed(TC.PITCH, 0)} mm: luz do ścianki ${fixed(std.clearance)} mm.` });
+  } else notes.push({ level: 'warn', text: `Renifer kręgiel (podstawa Ø ${fixed(2 * TC.BASE_R, 0)} mm, na rancie Ø ${fixed(2 * std.rRim)} mm) się tu nie zmieści: poszerz tacę albo ją obniż.` });
+  if (onBed >= 1) notes.push({ level: 'ok', text: `Na stole P1S (${TC.BED} × ${TC.BED} mm) mieszczą się ${onBed} ${plural(onBed)} naraz (odstęp ${fixed(TC.BED_GAP, 0)} mm).` });
+  else notes.push({ level: 'warn', text: `Taca ${fixed(length, 0)} × ${fixed(width, 0)} mm nie mieści się na stole P1S (${TC.BED} × ${TC.BED} mm, margines ${fixed(TC.BED_MARGIN, 0)} mm): skróć ją albo zwęź.` });
+  if (tw < 0.8) notes.push({ level: 'warn', text: `Ścianka w dolinie żebra ma tylko ${fixed(tw, 2)} mm (dysza 0,4 mm potrzebuje co najmniej 0,8 mm).` });
   for (const x of tmp) x.delete();
   return { pieces: [{ name: 'Taca', manifold: solid }], size: { w, h: height, d: dep }, notes };
 }

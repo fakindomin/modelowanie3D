@@ -1,10 +1,11 @@
 import { MAGNETS, type Params } from '../catalog';
 import { worldBox } from '../geom/parts';
 import type { Part, Vec3, WizValues } from '../types';
-import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, pl, printerField, r1, tiles, wallFaces } from './common';
+import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, printerField, r1, tiles, wallFaces } from './common';
 import { host, type WizTools } from './host';
 import { rawPlan } from './raw';
-import type { Field, Plan, Wizard } from './types';
+import type { Plan, Wizard } from './types';
+import { plural } from '../lib/format';
 
 /** Half-round finger notch in the top of the front wall. */
 function addNotch(t: WizTools, box: Part) {
@@ -70,7 +71,7 @@ function organizer(v: WizValues): Plan {
     const cells = Number(main.params.nx) * Number(main.params.ny);
     return {
       role,
-      name: bins ? `Pojemnik ${mm(Number(main.params.W))} × ${mm(Number(main.params.D))} mm` : `Wkład ${mm(Number(main.params.W))} × ${mm(Number(main.params.D))} mm, ${pl(cells, 'komora', 'komory', 'komór')}`,
+      name: bins ? `Pojemnik ${mm(Number(main.params.W))} × ${mm(Number(main.params.D))} mm` : `Wkład ${mm(Number(main.params.W))} × ${mm(Number(main.params.D))} mm, ${plural(cells, 'komora', 'komory', 'komór')}`,
       group: 'box',
       material: 'PLA',
       where: bins ? 'Jedna komora szuflady, pojemniki stoją obok siebie' : role === 'W1' && roles.size === 1 ? 'Cała szuflada' : 'Część wkładu, kawałki stykają się w szufladzie',
@@ -81,7 +82,7 @@ function organizer(v: WizValues): Plan {
   const pieces = items.reduce((a, i) => a + i.qty, 0);
   const notes: Plan['notes'] = [];
   notes.push({ text: `Komora ${mm(cw - wall)} × ${mm(ch - wall)} mm, wysokość ${mm(H)} mm (3 mm niżej niż szuflada).` });
-  if (!bins && pieces > 1) notes.push({ text: `Wkład nie mieści się na stole w całości: dzielę go na ${pl(pieces, 'część', 'części', 'części')} wzdłuż przegródek.` });
+  if (!bins && pieces > 1) notes.push({ text: `Wkład nie mieści się na stole w całości: dzielę go na ${plural(pieces, 'część', 'części', 'części')} wzdłuż przegródek.` });
   const tooBig = items.some((i) => Number(i.params.W) > bed[0] || Number(i.params.D) > bed[1]);
   if (tooBig) notes.push({ warn: true, text: 'Komora jest większa niż stół drukarki. Dodaj przegródek albo wybierz większą drukarkę.' });
   if (Math.min(cw, ch) < 15) notes.push({ warn: true, text: 'Komory węższe niż 15 mm trudno opróżnić palcami. Zmniejsz liczbę przegródek.' });
@@ -435,7 +436,7 @@ function cabinetPlan(v: WizValues): Plan {
   const steps = ['Wydrukuj szafkę tyłem do stołu, szuflady dnem do stołu.'];
   if (v.catch !== 'none') steps.push('Wklej magnesy w gniazda w tylnej ściance szafki, a potem w szuflady: przyłóż je do magnesów szafki, żeby się przyciągały, i dopiero wtedy wklej.');
   steps.push('Wsuń szuflady w otwory.');
-  const notes: Plan['notes'] = [{ text: `Szafka ${mm(cw)} × ${mm(D)} × ${mm(chh)} mm, ${pl(cols * rows, 'szuflada', 'szuflady', 'szuflad')}.` }];
+  const notes: Plan['notes'] = [{ text: `Szafka ${mm(cw)} × ${mm(D)} × ${mm(chh)} mm, ${plural(cols * rows, 'szuflada', 'szuflady', 'szuflad')}.` }];
   // Printed on its back: the front (width × height) lies on the bed.
   if (cw > bed[0] || chh > bed[1] || D > bed[2]) notes.push({ warn: true, text: `Szafka nie mieści się na stole (${bed.join(' × ')} mm). Zmniejsz ją albo zrób dwie mniejsze obok siebie.` });
   if (labels.some(Boolean) && v.tex !== 'none') notes.push({ warn: true, text: 'Napisy i faktura są na przodzie szuflad: napisy będzie słabo widać.' });

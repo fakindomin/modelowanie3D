@@ -7,6 +7,8 @@ import { mountDemo } from './demo';
 import { onThumb, thumb, thumbKey, thumbNow, type ThumbKey } from './thumbs';
 import { ITEM_TAGS, WIZARD_TAGS, matches } from '../searchTags';
 import './landing.css';
+import { word } from '../lib/format';
+import { KEYS, readText, writeText } from '../lib/storage';
 
 /** What the start page asks the app to do when the visitor leaves it for the editor. */
 export type StartAction = { kind: 'app' } | { kind: 'item'; item: ProjectItem } | { kind: 'wizard'; id: string };
@@ -22,26 +24,10 @@ const MENU: [View, string][] = [
   ['sklep', 'Zamów wydruk'],
   ['faq', 'Pytania'],
 ];
-const THEME_KEY = 'modelowanie3d.theme';
-const CAT_KEY = 'modelowanie3d.startCat';
 
 const viewFromHash = (): View => {
   const h = location.hash.slice(1);
   return (LANDING_VIEWS as readonly string[]).includes(h) ? (h as View) : 'start';
-};
-const read = (k: string) => {
-  try {
-    return localStorage.getItem(k);
-  } catch {
-    return null;
-  }
-};
-const write = (k: string, v: string) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    /* storage unavailable */
-  }
 };
 const catLabel = (id: UseCat) => USE_CATS.find((c) => c.id === id)?.label ?? id;
 
@@ -49,7 +35,7 @@ export function Landing({ onOpen }: { onOpen: (a: StartAction) => void }) {
   const [view, setView] = useState<View>(viewFromHash);
   const [menu, setMenu] = useState(false);
   const [theme, setTheme] = useState<string | null>(() => {
-    const t = read(THEME_KEY);
+    const t = readText(KEYS.theme);
     return t === 'light' || t === 'dark' ? t : null;
   });
   const sysDark = typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
@@ -87,7 +73,7 @@ export function Landing({ onOpen }: { onOpen: (a: StartAction) => void }) {
       onClick={() => {
         const t = dark ? 'light' : 'dark';
         setTheme(t);
-        write(THEME_KEY, t);
+        writeText(KEYS.theme, t);
       }}
     >
       <svg className="i-moon" viewBox="0 0 24 24" aria-hidden>
@@ -220,10 +206,10 @@ function Start({ projects, wizards, onOpen }: { projects: number; wizards: numbe
 }
 
 function Projects({ items, onOpen }: { items: ProjectItem[]; onOpen: (a: StartAction) => void }) {
-  const [cat, setCat] = useState<string>(() => read(CAT_KEY) ?? 'all');
+  const [cat, setCat] = useState<string>(() => readText(KEYS.startCat) ?? 'all');
   const pick = (c: string) => {
     setCat(c);
-    write(CAT_KEY, c);
+    writeText(KEYS.startCat, c);
   };
   const [q, setQ] = useState('');
   const list = useMemo(() => {
@@ -322,7 +308,7 @@ function SearchBox({ value, onChange, placeholder, count }: { value: string; onC
         <path d="M16 15l5 5" />
       </svg>
       <input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label="Szukaj" />
-      {count !== null && <span className="n">{count} {count === 1 ? 'wynik' : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14) ? 'wyniki' : 'wyników'}</span>}
+      {count !== null && <span className="n">{count} {word(count, 'wynik', 'wyniki', 'wyników')}</span>}
       {value && (
         <button type="button" className="clear" onClick={() => onChange('')} aria-label="Wyczyść">
           ×
@@ -334,10 +320,8 @@ function SearchBox({ value, onChange, placeholder, count }: { value: string; onC
 
 function Wizards({ onOpen }: { onOpen: (a: StartAction) => void }) {
   const all = WIZARD_GROUPS.flatMap((g) => g.items.map((w) => ({ ...w, group: g.label })));
-  const ready = all.filter((w) => w.ready);
-  const soon = all.filter((w) => !w.ready);
   const [q, setQ] = useState('');
-  const shown = q.trim() ? ready.filter((w) => matches(q, [w.label, w.desc, w.group, WIZARD_TAGS[w.id] ?? ''].join(' '))) : ready;
+  const shown = q.trim() ? all.filter((w) => matches(q, [w.label, w.desc, w.group, WIZARD_TAGS[w.id] ?? ''].join(' '))) : all;
   return (
     <section className="view-page wrap">
       <div className="sec-head">
@@ -352,7 +336,6 @@ function Wizards({ onOpen }: { onOpen: (a: StartAction) => void }) {
           <Tile key={w.id} k={{ wizard: w.id }} icon={WIZ_ICON[w.id] ?? 'box'} label={w.label} kind="w" sub={w.group} onClick={() => onOpen({ kind: 'wizard', id: w.id })} />
         ))}
       </div>
-      {soon.length > 0 && <p className="soon">Wkrótce: {soon.map((w) => w.label.toLowerCase()).join(', ')}.</p>}
     </section>
   );
 }

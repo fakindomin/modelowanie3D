@@ -4,8 +4,8 @@ import { armQuat, clipWidth, fittingGeo, fittingLift, halfAt, pinSpots, screwSpo
 import type { Params } from '../parts/def';
 import type { Part, Vec3 } from '../types';
 import { partMatrix } from './parts';
+import { DEG } from '../lib/math';
 
-const DEG = Math.PI / 180;
 const FITTINGS = new Set(['pipeFitting', 'profileFitting']);
 export const isFitting = (p: Part | undefined) => !!p && FITTINGS.has(p.type);
 

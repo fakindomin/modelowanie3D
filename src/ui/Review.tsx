@@ -8,6 +8,7 @@ import { loadBed, useStore } from '../store';
 import { export3MF } from '../export';
 import type { BodyResult } from '../geom/parts';
 import { printBodies, useProjectActions } from '../App';
+import { KEYS, readJSON, writeJSON } from '../lib/storage';
 
 /**
  * Review mode: steps through every element the library offers, one at a time, so the user can look at it,
@@ -65,21 +66,13 @@ interface ReviewState {
   go(i: number): void;
   mark(id: string, m: Partial<Mark> | null): void;
 }
-const KEY = 'modelowanie3d.review';
 function load(): { i: number; marks: Record<string, Mark> } {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '');
-    return { i: Number(v.i) || 0, marks: v.marks ?? {} };
-  } catch {
-    return { i: 0, marks: {} };
-  }
+  const v = readJSON<{ i?: unknown; marks?: Record<string, Mark> } | null>(KEYS.review, null);
+  return { i: Number(v?.i) || 0, marks: v?.marks ?? {} };
 }
+/** In a private window the progress lives until the page closes. */
 function save(i: number, marks: Record<string, Mark>) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ i, marks }));
-  } catch {
-    /* private window: progress lives until the page closes */
-  }
+  writeJSON(KEYS.review, { i, marks });
 }
 export const useReview = create<ReviewState>((set, get) => ({
   open: false,

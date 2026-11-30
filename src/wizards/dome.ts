@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { domeCore, geodesic, hubsOf, socketsToString } from '../parts/dome';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, pl, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles } from './common';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
+import { TO_DEG } from '../lib/math';
+import { plural } from '../lib/format';
 
 /** What the struts are made of: outer diameter, colour in the preview, and how to buy them. */
 const STRUTS: Record<string, { label: string; desc: string; d: number; color: string; buy: string; stock: number; maxD: number }> = {
@@ -25,7 +27,6 @@ const TEMPLATES: Record<string, { label: string; desc: string; v: WizValues }> =
   kids: { label: 'Namiot dla dzieci', desc: 'Ø1,5 m pod tkaninę', v: { D: 1500, freq: 2, height: 'half', strut: 'pvc16' } },
 };
 
-const DEG = 180 / Math.PI;
 
 function domePlan(v: WizValues): Plan {
   const bed = bedOf(v);
@@ -66,7 +67,7 @@ function domePlan(v: WizValues): Plan {
   const placements: Placement[] = hubs.map((h, i) => {
     const e = new THREE.Euler().setFromQuaternion(h.frame, 'XYZ');
     const p = at(dome.nodes[i]);
-    return { role: roleOf.get(h.key)!, position: [r1(p.x), r1(p.y), r1(p.z)] as Vec3, rotation: [e.x * DEG, e.y * DEG, e.z * DEG] as Vec3 };
+    return { role: roleOf.get(h.key)!, position: [r1(p.x), r1(p.y), r1(p.z)] as Vec3, rotation: [e.x * TO_DEG, e.y * TO_DEG, e.z * TO_DEG] as Vec3 };
   });
 
   // Struts: cut to reach the bottom of both sockets.
@@ -83,7 +84,7 @@ function domePlan(v: WizValues): Plan {
       // Printed struts: a cylinder standing on its end, turned onto the strut's line.
       const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
       const eu = new THREE.Euler().setFromQuaternion(q, 'XYZ');
-      placements.push({ role: e.cls, position: [r1(pa.x), r1(pa.y), r1(pa.z)], rotation: [eu.x * DEG, eu.y * DEG, eu.z * DEG] });
+      placements.push({ role: e.cls, position: [r1(pa.x), r1(pa.y), r1(pa.z)], rotation: [eu.x * TO_DEG, eu.y * TO_DEG, eu.z * TO_DEG] });
     }
   }
   if (!st.buy)
@@ -111,14 +112,14 @@ function domePlan(v: WizValues): Plan {
   buy.push({ name: 'Wkręty 3 × 16 mm', qty: `${dome.edges.length * 2 + 10}`, note: 'po jednym w każde gniazdo, przez otwór od góry węzła' });
 
   const steps = [
-    `Wydrukuj węzły (${pl(hubs.length, 'sztuka', 'sztuki', 'sztuk')}): litery W1, W2… na środku mówią, który to rodzaj, a litery przy gniazdach, jaki pręt w nie wchodzi.`,
+    `Wydrukuj węzły (${plural(hubs.length, 'sztuka', 'sztuki', 'sztuk')}): litery W1, W2… na środku mówią, który to rodzaj, a litery przy gniazdach, jaki pręt w nie wchodzi.`,
     st.buy ? `Potnij pręty na odcinki ${classes.map((c) => `${c} = ${mm(cut(c))} mm (${count(c)} szt.)`).join(', ')} i oznacz końce literą.` : 'Wydrukuj pręty i oznacz je literą.',
     'Zacznij od pierścienia na dole: węzły leżą płaską stroną na zewnątrz kopuły.',
     'Dokładaj kolejne pierścienie ku górze, pręt zawsze w gniazdo z tą samą literą.',
     'W każde gniazdo wkręć wkręt 3 × 16 przez otwór od góry węzła.',
   ];
   const notes: Plan['notes'] = [
-    { text: `${freq}V, ${pl(hubs.length, 'węzeł', 'węzły', 'węzłów')} (${pl(order.length, 'rodzaj', 'rodzaje', 'rodzajów')}), ${pl(dome.edges.length, 'pręt', 'pręty', 'prętów')} w ${pl(classes.length, 'długości', 'długościach', 'długościach')}.` },
+    { text: `${freq}V, ${plural(hubs.length, 'węzeł', 'węzły', 'węzłów')} (${plural(order.length, 'rodzaj', 'rodzaje', 'rodzajów')}), ${plural(dome.edges.length, 'pręt', 'pręty', 'prętów')} w ${plural(classes.length, 'długości', 'długościach', 'długościach')}.` },
     { text: `Średnica ${mm(D / 1000)} m, wysokość ${mm(((1 - dome.zCut) * R) / 1000)} m.` },
   ];
   if (freq === 3 && height.share === 0.5) notes.push({ text: '3V nie ma pierścienia dokładnie w połowie: wybrałem najbliższy, niższy (⅜).' });

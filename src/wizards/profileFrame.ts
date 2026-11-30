@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { DEFS, type Params } from '../catalog';
-import { fittingGeo, fittingLift, PROFILE_SIZES } from '../parts/couplings';
+import { fittingGeo, fittingLift } from '../parts/couplings';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, pl, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles } from './common';
 import { eulerFor, originFor } from './frame';
 import type { Plan, PlanItem, Placement, Wizard } from './types';
+import { plural } from '../lib/format';
 
 // ------------------------------------------------------------------------------------- frame of bought square profiles
 
@@ -97,7 +98,7 @@ function profilePlan(v: WizValues): Plan {
   const boards: Plan['boards'] = shelfZ.map((z) => ({ size: [W - S, Dp - S, 10] as Vec3, position: [W / 2, Dp / 2, z + S / 2 + 5] as Vec3 }));
   if (v.shelves) buy.push({ name: `Półki: sklejka 10 mm ${mm(W - S)} × ${mm(Dp - S)} mm`, qty: `${levels} szt.`, note: `Wytnij w rogach wcięcia ${mm(S + 10)} × ${mm(S + 10)} mm na łączniki. Leżą na krawędziach poziomów.` });
   if (v.top) buy.push({ name: `Blat: sklejka lub płyta ${mm(W - S)} × ${mm(Dp - S)} mm`, qty: '1 szt.', note: 'Leży na górnej ramie, wcięcia w rogach jak w półkach.' });
-  const notes: Plan['notes'] = [{ text: `Rama ${mm(W)} × ${mm(Dp)} × ${mm(H)} mm (${st.label.toLowerCase()}): ${pl(placements.length, 'łącznik', 'łączniki', 'łączników')}, razem ${String(r1(total / 1000)).replace('.', ',')} m profilu.` }];
+  const notes: Plan['notes'] = [{ text: `Rama ${mm(W)} × ${mm(Dp)} × ${mm(H)} mm (${st.label.toLowerCase()}): ${plural(placements.length, 'łącznik', 'łączniki', 'łączników')}, razem ${String(r1(total / 1000)).replace('.', ',')} m profilu.` }];
   if (st.end === 'socket') notes.push({ text: 'Łączniki nasuwane na listwy: zmierz listwę suwmiarką, drewno bywa grubsze o 0,5 mm.' });
   if (H > 4 * Math.min(W, Dp)) notes.push({ warn: true, text: 'Wysoka i wąska rama: przykręć ją do ściany albo dodaj poziomy.' });
   return {

@@ -2,16 +2,12 @@ import { worldBox } from '../geom/parts';
 import { TEXTURE_LABELS } from '../geom/texture';
 import type { WallSide } from '../parts/connectors';
 import type { Part, Texture, TextureFace, WizValues } from '../types';
-import { PRINTERS } from './frame';
 import type { WizTools } from './host';
 import type { Field } from './types';
+import { PRINTERS } from '../printers';
 
 export const r1 = (v: number) => Math.round(v * 10) / 10;
 export const mm = (v: number) => String(r1(v)).replace('.', ',');
-export const pl = (n: number, one: string, few: string, many: string) => {
-  const f = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
-  return `${n} ${n === 1 ? one : f ? few : many}`;
-};
 export const tiles = (key: string, options: Extract<Field, { kind: 'tiles' }>['options'], label?: string, cols?: 2 | 3 | 4): Field => ({ kind: 'tiles', key, label, options, cols });
 export const printerField: Field = tiles('printer', Object.entries(PRINTERS).map(([k, pr]) => ({ value: k, label: pr.label, desc: `${pr.bed.join(' × ')} mm` })));
 export const bedOf = (v: WizValues) => (PRINTERS[String(v.printer)] ?? PRINTERS.p1s).bed;

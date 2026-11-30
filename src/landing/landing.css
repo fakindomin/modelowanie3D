@@ -181,7 +181,6 @@
 .landing .wz-card h3 { font: 800 22px/1.15 var(--f); letter-spacing: -.015em; margin: 0 0 4px; }
 .landing .wz-card p { color: var(--muted); font-size: 15px; }
 .landing .wz-card .go { font-weight: 700; font-size: 15px; border-bottom: 2px solid var(--orange); padding-bottom: 3px; white-space: nowrap; }
-.landing .soon { margin-top: 18px; color: var(--muted); font-size: 15px; }
 @media (max-width: 760px) {
 .landing .wz-card { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 0; }
 .landing .wz-card:hover { padding-left: 16px; }

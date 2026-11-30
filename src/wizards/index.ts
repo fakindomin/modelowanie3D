@@ -15,55 +15,55 @@ import { SPARE_WIZARD } from './spare';
 import type { Wizard, WizardEntry } from './types';
 
 export const WIZARDS: Record<string, Wizard> = Object.fromEntries([FRAME_WIZARD, ORGANIZER_WIZARD, BOX_WIZARD, CABINET_WIZARD, CASE_WIZARD, PANEL_WIZARD, JUNCTION_WIZARD, POT_WIZARD, STAND_WIZARD, DOME_WIZARD, GEARBOX_WIZARD, STACK_WIZARD, HOLDERS_WIZARD, DOOR_WIZARD, RACK_WIZARD, PROFILE_FRAME_WIZARD, IRRIGATION_WIZARD, SLIDE_WIZARD, SPARE_WIZARD].map((w) => [w.id, w]));
-const ready = (w: Wizard): WizardEntry => ({ id: w.id, label: w.label, desc: w.desc, ready: true });
+const entry = (w: Wizard): WizardEntry => ({ id: w.id, label: w.label, desc: w.desc });
 
-/** The gallery: ready wizards first in each group, planned ones greyed out. */
+/** The gallery, in groups. */
 export const WIZARD_GROUPS: { label: string; items: WizardEntry[] }[] = [
   {
     label: 'Ramy i konstrukcje',
     items: [
-      ready(FRAME_WIZARD),
-      ready(PROFILE_FRAME_WIZARD),
-      ready(DOME_WIZARD),
-      ready(RACK_WIZARD),
+      entry(FRAME_WIZARD),
+      entry(PROFILE_FRAME_WIZARD),
+      entry(DOME_WIZARD),
+      entry(RACK_WIZARD),
     ],
   },
   {
     label: 'Pojemniki',
     items: [
-      ready(ORGANIZER_WIZARD),
-      ready(BOX_WIZARD),
-      ready(CABINET_WIZARD),
-      ready(STACK_WIZARD),
+      entry(ORGANIZER_WIZARD),
+      entry(BOX_WIZARD),
+      entry(CABINET_WIZARD),
+      entry(STACK_WIZARD),
     ],
   },
   {
     label: 'Obudowy elektroniki',
     items: [
-      ready(CASE_WIZARD),
-      ready(PANEL_WIZARD),
-      ready(JUNCTION_WIZARD),
+      entry(CASE_WIZARD),
+      entry(PANEL_WIZARD),
+      entry(JUNCTION_WIZARD),
     ],
   },
   {
     label: 'Mechanizmy',
     items: [
-      ready(GEARBOX_WIZARD),
-      ready(DOOR_WIZARD),
-      ready(SLIDE_WIZARD),
+      entry(GEARBOX_WIZARD),
+      entry(DOOR_WIZARD),
+      entry(SLIDE_WIZARD),
     ],
   },
   {
     label: 'Dom i ogród',
     items: [
-      ready(POT_WIZARD),
-      ready(STAND_WIZARD),
-      ready(HOLDERS_WIZARD),
-      ready(IRRIGATION_WIZARD),
+      entry(POT_WIZARD),
+      entry(STAND_WIZARD),
+      entry(HOLDERS_WIZARD),
+      entry(IRRIGATION_WIZARD),
     ],
   },
   {
     label: 'Części zamienne',
-    items: [ready(SPARE_WIZARD)],
+    items: [entry(SPARE_WIZARD)],
   },
 ];

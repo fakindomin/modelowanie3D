@@ -1,9 +1,11 @@
 import { matePhase } from '../parts/gears';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, pl, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { TO_DEG } from '../lib/math';
+import { plural } from '../lib/format';
 
 /**
  * Spur gear train between two plates. Every stage is the same pinion + wheel; the gears on one axle are printed
@@ -18,7 +20,6 @@ interface Axis {
 
 const PLATE = 4;
 const GAP = 0.6;
-const DEG = 180 / Math.PI;
 
 export function gearTrain(v: WizValues) {
   // A small pinion can be too small to clear the boss of the next-but-one axle: then take a few more teeth.
@@ -132,7 +133,6 @@ function gearboxPlan(v: WizValues): Plan {
     let spin = 0;
     axes.forEach((p, k) => {
       const out = k === n, inp = k === 0;
-      const hub = (crank && inp) || out;
       const color = k % 2 ? '#f26419' : '#4f8fd6';
       const bore = motor && inp ? { boreT: 'dflat', bore: 5 } : { boreT: 'round', bore: r1(axle + 0.3) };
       let body: number | undefined;
@@ -140,7 +140,7 @@ function gearboxPlan(v: WizValues): Plan {
         // Wheel: meshes with the pinion of axis k−1 at the angle between the axes.
         const prev = axes[k - 1];
         const tAng = Math.atan2(p.y - prev.y, p.x - prev.x);
-        const rot = (matePhase(tAng, z1, z2) - (spin / DEG) * (z1 / z2)) * DEG;
+        const rot = (matePhase(tAng, z1, z2) - (spin / TO_DEG) * (z1 / z2)) * TO_DEG;
         const wid = t.add('gear', {
           name: `Koło ${k}`,
           params: { ...base, ...bore, z: z2, h, hand: 'left', ...(out ? { hubD, hubH: r1(hubTop - stackTop(k)) } : {}) },
@@ -192,7 +192,7 @@ function gearboxPlan(v: WizValues): Plan {
     'Pokręć wejściem: koła powinny chodzić lekko. Odrobina smaru PTFE zmniejsza opór.',
   ];
   const notes: Plan['notes'] = [
-    { text: `Przełożenie ${mm(g.ratio)} : 1 (${pl(n, 'stopień', 'stopnie', 'stopni')} po ${z1}/${z2} zębów, moduł ${mm(m)}). Wyjście kręci się ${mm(g.ratio)} razy wolniej i ma tyle razy większy moment (minus tarcie, ok. 5–10% na stopień).` },
+    { text: `Przełożenie ${mm(g.ratio)} : 1 (${plural(n, 'stopień', 'stopnie', 'stopni')} po ${z1}/${z2} zębów, moduł ${mm(m)}). Wyjście kręci się ${mm(g.ratio)} razy wolniej i ma tyle razy większy moment (minus tarcie, ok. 5–10% na stopień).` },
   ];
   if (g.raised) notes.push({ text: `Zębnik ma ${g.z1} zębów zamiast ${Number(v.zp)}: mniejszy nie minąłby podkładki sąsiedniej osi.` });
   if (Math.abs(g.ratio - g.R) / g.R > 0.03) notes.push({ text: `Dokładnie ${mm(g.R)} : 1 się nie da przy całych zębach: najbliżej jest ${mm(g.ratio)} : 1.` });
@@ -230,7 +230,7 @@ export const GEARBOX_WIZARD: Wizard = {
         const g = gearTrain(v);
         return [
           tiles('ratio', [3, 5, 10, 20, 50, 100].map((r) => ({ value: r, label: `1 : ${r}` })), 'Przełożenie', 3),
-          { kind: 'hint', text: `${pl(g.n, 'stopień', 'stopnie', 'stopni')}: zębnik ${g.z1} i koło ${g.z2} zębów, razem ${mm(g.ratio)} : 1.` },
+          { kind: 'hint', text: `${plural(g.n, 'stopień', 'stopnie', 'stopni')}: zębnik ${g.z1} i koło ${g.z2} zębów, razem ${mm(g.ratio)} : 1.` },
         ];
       },
     },

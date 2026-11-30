@@ -1,9 +1,10 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { Motion, ParamDef, Params, PartDef, Zone } from './def';
-import { num, select } from './util';
+import { select, C } from './util';
 import { textOutline } from './text';
 import { markOutline, markWidth } from '../lite/mark';
+import { fixed } from '../lib/format';
 
 /**
  * Pudełko na akcesoria: korpus + wsuwana pokrywa-tacka (jaskółczy ogon) + napis jako wkładka w innym kolorze.
@@ -12,12 +13,10 @@ import { markOutline, markWidth } from '../lite/mark';
  * Części (pieces) mają wspólny układ współrzędnych, więc napis pasuje do wybrań w pokrywie.
  */
 
-const C = () => M().CrossSection;
 const Mf = () => M().Manifold;
 type P2 = [number, number];
 
 // ---------- stałe v11 (mm) ----------
-const SEAT = 5.0;   // materiał pod gniazdem młynka (v11: strefa 38 = młynek 33 + 5)
 const TAMP_HANDLE_L = 10.0;
 /** Ubijak: trzpień ø D, długość całkowita Lt (z rączką 10 mm); kwadratowa rączka min. 7 mm, zawsze o 2 mm szersza od trzpienia. */
 const tamperDims = (p: Params) => {
@@ -556,13 +555,12 @@ export function buildPudelko(p: Params): Manifold {
 // ---------- kontrole (OK / uwaga / błąd) ----------
 type Note = { level: 'ok' | 'warn' | 'error'; text: string };
 const E = 1e-6;   // tolerancja liczbowa progów
-const fmt = (v: number, d = 1) => v.toFixed(d).replace('.', ',');
 
 export function pudelkoNotes(p: Params): Note[] {
   const L = layout(p);
   const out: Note[] = [];
   const bookSide = L.bookL + CL + SEP, grSide = GRIP_GAP + L.gD + CL + GRIP_GAP + SEP + L.lighterLen;
-  out.push({ level: 'ok', text: `Wymiary zewnętrzne ${fmt(L.X)} × ${fmt(L.Y)} × ${fmt(L.H)} mm (bez żeber +2,0). Szerokość wyznaczają ${bookSide >= grSide ? 'bibułki' : 'młynek + zapalniczka'}.` });
+  out.push({ level: 'ok', text: `Wymiary zewnętrzne ${fixed(L.X)} × ${fixed(L.Y)} × ${fixed(L.H)} mm (bez żeber +2,0). Szerokość wyznaczają ${bookSide >= grSide ? 'bibułki' : 'młynek + zapalniczka'}.` });
   const D = drawerPlan(p, L);
   const bookX1 = L.x0 + L.bookL + CL;
   const lx0 = L.x0 + GRIP_GAP + L.gD + CL + GRIP_GAP + SEP, lx1 = lx0 + L.lighterLen;
@@ -576,54 +574,54 @@ export function pudelkoNotes(p: Params): Note[] {
     if (D.n > 0) {
       const minHd = D.mag ? 11.3 : 8.0, minLd = D.mag ? 41.5 : 30.0, maxLd = L.Y - DR_REAR - 0.4;
       const Pw = Wd + 2 * DR_CLR, total = D.n * Pw + (D.n - 1) * D.P;
-      if (Hd < minHd - E) out.push({ level: 'error', text: `Szuflada za niska (${fmt(Hd)} mm, min. ${fmt(minHd)} mm${D.mag ? ' – tyle potrzeba na magnes w ściance' : ''}).` });
-      if (Ldr < minLd - E) out.push({ level: 'error', text: `Szuflada za krótka (${fmt(Ldr)} mm, min. ${fmt(minLd)} mm${D.mag ? ' – magnesy przód/tył muszą się zmieścić i dać 20 mm wysuwu' : ''}).` });
-      if (Ldr > maxLd + E) out.push({ level: 'error', text: `Szuflada dłuższa niż pudełko (${fmt(Ldr)} mm, maks. ${fmt(maxLd)} mm).` });
-      if (Wd < 30 - E) out.push({ level: 'error', text: `Szuflada za wąska (${fmt(Wd)} mm, min. 30 mm).` });
-      if (total > D.Ls + E) out.push({ level: 'error', text: `Szuflady nie mieszczą się w szerokości pudełka (${fmt(total)} mm przy ${fmt(D.Ls)} mm dostępnych).` });
-      else if (dXr > D.free + E) out.push({ level: 'error', text: `Przesunięcie szuflad poza zakres (maks. ${fmt(D.free)} mm przy tej szerokości).` });
+      if (Hd < minHd - E) out.push({ level: 'error', text: `Szuflada za niska (${fixed(Hd)} mm, min. ${fixed(minHd)} mm${D.mag ? ' – tyle potrzeba na magnes w ściance' : ''}).` });
+      if (Ldr < minLd - E) out.push({ level: 'error', text: `Szuflada za krótka (${fixed(Ldr)} mm, min. ${fixed(minLd)} mm${D.mag ? ' – magnesy przód/tył muszą się zmieścić i dać 20 mm wysuwu' : ''}).` });
+      if (Ldr > maxLd + E) out.push({ level: 'error', text: `Szuflada dłuższa niż pudełko (${fixed(Ldr)} mm, maks. ${fixed(maxLd)} mm).` });
+      if (Wd < 30 - E) out.push({ level: 'error', text: `Szuflada za wąska (${fixed(Wd)} mm, min. 30 mm).` });
+      if (total > D.Ls + E) out.push({ level: 'error', text: `Szuflady nie mieszczą się w szerokości pudełka (${fixed(total)} mm przy ${fixed(D.Ls)} mm dostępnych).` });
+      else if (dXr > D.free + E) out.push({ level: 'error', text: `Przesunięcie szuflad poza zakres (maks. ${fixed(D.free)} mm przy tej szerokości).` });
       if (markOn(p)) {
         const h = val(p, 'dMarkH'), wMax = Wd - 2 * SW - 4, hMax = Ldr - FP - RW - 6;
-        if (markWidth(h) > wMax + E) out.push({ level: 'error', text: `Znak „f” jest za szeroki na dno szuflady (${fmt(markWidth(h))} mm, maks. ${fmt(wMax)} mm).` });
-        else if (h > hMax + E) out.push({ level: 'error', text: `Znak „f” jest za wysoki na dno szuflady (${fmt(h)} mm, maks. ${fmt(hMax)} mm).` });
+        if (markWidth(h) > wMax + E) out.push({ level: 'error', text: `Znak „f” jest za szeroki na dno szuflady (${fixed(markWidth(h))} mm, maks. ${fixed(wMax)} mm).` });
+        else if (h > hMax + E) out.push({ level: 'error', text: `Znak „f” jest za wysoki na dno szuflady (${fixed(h)} mm, maks. ${fixed(hMax)} mm).` });
       }
-      if (R > Math.max(0, Hd - FL - 5) + E) out.push({ level: 'error', text: `Skos dna szuflady za wysoki (${fmt(R)} mm, maks. ${fmt(Math.max(0, Hd - FL - 5))} mm przy tej wysokości).` });
-      if (R > 0 && RLr > Math.max(0, (Ldr - RW - FP - 5) / 2) + E) out.push({ level: 'error', text: `Skos dna szuflady za długi (${fmt(RLr)} mm, maks. ${fmt(Math.max(0, (Ldr - RW - FP - 5) / 2))} mm).` });
+      if (R > Math.max(0, Hd - FL - 5) + E) out.push({ level: 'error', text: `Skos dna szuflady za wysoki (${fixed(R)} mm, maks. ${fixed(Math.max(0, Hd - FL - 5))} mm przy tej wysokości).` });
+      if (R > 0 && RLr > Math.max(0, (Ldr - RW - FP - 5) / 2) + E) out.push({ level: 'error', text: `Skos dna szuflady za długi (${fixed(RLr)} mm, maks. ${fixed(Math.max(0, (Ldr - RW - FP - 5) / 2))} mm).` });
     }
     // dno pod bibułkami: nad wnęką zostaje ≥ 1,6 mm, bez wnęki ≥ 2,0 mm od spodu
     const bUnder = D.bays.some(({ xa, xb }) => xb > L.x0 && xa < bookX1) ? D.c : 0.4;
     const bMat = L.BOOK_FLOOR - bUnder;
-    if (bMat < 1.6 - E) out.push({ level: 'error', text: `Pod bibułkami zostaje ${fmt(bMat)} mm materiału${bUnder === D.c ? ' nad szufladą' : ''} (min. 1,6). Zmniejsz wysokość bibułek albo zwiększ młynek.` });
+    if (bMat < 1.6 - E) out.push({ level: 'error', text: `Pod bibułkami zostaje ${fixed(bMat)} mm materiału${bUnder === D.c ? ' nad szufladą' : ''} (min. 1,6). Zmniejsz wysokość bibułek albo zwiększ młynek.` });
     if (D.n > 0 && !out.some((n) => n.level === 'error' && /Szuflad/.test(n.text)))
-      out.push({ level: 'ok', text: `Szuflady: ${D.n} × ${fmt(Wd)} × ${fmt(Hd)} × ${fmt(Ldr)} mm${D.mag ? `, magnesy 5×2 (przegroda ${fmt(D.P)} mm)` : ', bez magnesów'}; dół otwarty, prowadnice 1,5 mm.` });
-    if (D.n === 0) out.push({ level: 'ok', text: `Bez szuflad: wysokość dna do młynka ${fmt(L.gFloor)} mm (minimum${val(p, 'baseExtra') > 0 ? ` + ${fmt(val(p, 'baseExtra'))}` : ''}).` });
+      out.push({ level: 'ok', text: `Szuflady: ${D.n} × ${fixed(Wd)} × ${fixed(Hd)} × ${fixed(Ldr)} mm${D.mag ? `, magnesy 5×2 (przegroda ${fixed(D.P)} mm)` : ', bez magnesów'}; dół otwarty, prowadnice 1,5 mm.` });
+    if (D.n === 0) out.push({ level: 'ok', text: `Bez szuflad: wysokość dna do młynka ${fixed(L.gFloor)} mm (minimum${val(p, 'baseExtra') > 0 ? ` + ${fixed(val(p, 'baseExtra'))}` : ''}).` });
   }
   const mat0 = lFloor - under(lx0, lx1);
-  if (mat0 < 1.2 - E) out.push({ level: 'error', text: `Pod dnem zapalniczki zostaje ${fmt(mat0)} mm materiału${D.n ? ' nad szufladą' : ''} (min. 1,2). Zmniejsz grubość zapalniczki albo wysokość szuflady.` });
+  if (mat0 < 1.2 - E) out.push({ level: 'error', text: `Pod dnem zapalniczki zostaje ${fixed(mat0)} mm materiału${D.n ? ' nad szufladą' : ''} (min. 1,2). Zmniejsz grubość zapalniczki albo wysokość szuflady.` });
   if (rs) {
     const xs = rs.side === 'right' ? rs.xe - rs.len : rs.xe, xe2 = rs.side === 'right' ? rs.xe : rs.xe + rs.len;
     const mat = lFloor - rs.depth - under(xs, xe2);
     const lift = (rs.depth * (L.lL - rs.len)) / rs.len, slope = (Math.atan(rs.depth / rs.len) * 180) / Math.PI;
-    if (mat < 1.2 - E) out.push({ level: 'error', text: `Skos zapalniczki zostawia ${fmt(mat)} mm materiału nad szufladą (min. 1,2). Zmniejsz głębokość skosu.` });
-    else if (mat < 2 - E) out.push({ level: 'warn', text: `Pod skosem zapalniczki zostaje ${fmt(mat)} mm materiału (zalecane ≥ 2).` });
-    if (slope > 10 + E) out.push({ level: 'warn', text: `Skos zapalniczki jest stromy (${fmt(slope)}°, zalecane 3–10°).` });
-    else if (slope < 3 - E) out.push({ level: 'warn', text: `Skos zapalniczki jest bardzo łagodny (${fmt(slope)}°, zalecane 3–10°).` });
-    if (lift < 3 - E) out.push({ level: 'warn', text: `Wciśnięty koniec podnosi drugi tylko o ${fmt(lift)} mm (zalecane ≥ 3). Zwiększ głębokość albo skróć skos.` });
-    else if (slope >= 3 - E && slope <= 10 + E && mat >= 2 - E) out.push({ level: 'ok', text: `Skos zapalniczki (${rs.side === 'right' ? 'prawy' : 'lewy'}): ${fmt(slope)}°, drugi koniec unosi się o ${fmt(lift)} mm.` });
+    if (mat < 1.2 - E) out.push({ level: 'error', text: `Skos zapalniczki zostawia ${fixed(mat)} mm materiału nad szufladą (min. 1,2). Zmniejsz głębokość skosu.` });
+    else if (mat < 2 - E) out.push({ level: 'warn', text: `Pod skosem zapalniczki zostaje ${fixed(mat)} mm materiału (zalecane ≥ 2).` });
+    if (slope > 10 + E) out.push({ level: 'warn', text: `Skos zapalniczki jest stromy (${fixed(slope)}°, zalecane 3–10°).` });
+    else if (slope < 3 - E) out.push({ level: 'warn', text: `Skos zapalniczki jest bardzo łagodny (${fixed(slope)}°, zalecane 3–10°).` });
+    if (lift < 3 - E) out.push({ level: 'warn', text: `Wciśnięty koniec podnosi drugi tylko o ${fixed(lift)} mm (zalecane ≥ 3). Zwiększ głębokość albo skróć skos.` });
+    else if (slope >= 3 - E && slope <= 10 + E && mat >= 2 - E) out.push({ level: 'ok', text: `Skos zapalniczki (${rs.side === 'right' ? 'prawy' : 'lewy'}): ${fixed(slope)}°, drugi koniec unosi się o ${fixed(lift)} mm.` });
   }
   // pokrywa: tacka i napis
   const lidT = val(p, 'lidT'), tray = val(p, 'trayDepth'), slopeW = val(p, 'traySlope');
   if (tray > 0) {
     const under = lidT - tray, td = p.textMode === 'none' ? 0 : p.textMode === 'engrave' ? TEXT_DEPTH_BOT : val(p, 'textDepth');
-    if (under < 1.2 - E) out.push({ level: 'warn', text: `Pod tacką zostaje ${fmt(under)} mm pokrywy (min. 1,2).` });
-    else if (td > 0 && under - td < 0.8 - E) out.push({ level: 'warn', text: `Między tacką a napisem zostaje ${fmt(under - td)} mm (min. 0,8).` });
+    if (under < 1.2 - E) out.push({ level: 'warn', text: `Pod tacką zostaje ${fixed(under)} mm pokrywy (min. 1,2).` });
+    else if (td > 0 && under - td < 0.8 - E) out.push({ level: 'warn', text: `Między tacką a napisem zostaje ${fixed(under - td)} mm (min. 0,8).` });
     const tilt = (Math.atan((1.5 * tray) / slopeW) * 180) / Math.PI;
-    if (tilt > 10 + E) out.push({ level: 'warn', text: `Tacka jest zbyt stroma (${fmt(tilt)}°, zalecane do 10°). Poszerz skos albo zmniejsz głębokość.` });
+    if (tilt > 10 + E) out.push({ level: 'warn', text: `Tacka jest zbyt stroma (${fixed(tilt)}°, zalecane do 10°). Poszerz skos albo zmniejsz głębokość.` });
     if (2 * slopeW > Math.min(L.X - 26.25, L.Y - 12.5) + E) out.push({ level: 'warn', text: 'Skos tacki jest za szeroki: tacka nie osiągnie pełnej głębokości.' });
   }
   // ubijak: tuleja i trzonek mają stałe położenie w Y
   const needY = 0.2 + tamperDims(p).Lt + 0.5 + WALL_X;
-  if (L.Y < needY - E) out.push({ level: 'error', text: `Pudełko jest za płytkie (${fmt(L.Y)} mm) na gniazdo ubijaka (min. ${fmt(needY)} mm). Zwiększ młynek albo grubość bibułek.` });
+  if (L.Y < needY - E) out.push({ level: 'error', text: `Pudełko jest za płytkie (${fixed(L.Y)} mm) na gniazdo ubijaka (min. ${fixed(needY)} mm). Zwiększ młynek albo grubość bibułek.` });
   return out;
 }
 

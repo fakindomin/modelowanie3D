@@ -5,11 +5,6 @@ import { parseNodes, tessellate, type Pt } from '../geom/sketch2d';
 export type { Pt };
 
 
-/** Corner points of a sketch part, in mm (x right, y up; for a revolved profile x is the radius). */
-export function sketchPoints(p: Params): Pt[] {
-  return parseNodes(p.pts).map((n) => [n.x, n.y]);
-}
-
 /** Outline as drawn (arcs and roundings included); a revolved profile never crosses the axis. */
 export function sketchOutline(p: Params): Pt[] {
   const pts = tessellate(parseNodes(p.pts));

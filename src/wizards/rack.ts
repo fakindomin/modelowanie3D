@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { jointCore } from '../parts/useful4';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, mm, pl, printerField, r1, tiles } from './common';
+import { bedOf, mm, printerField, r1, tiles } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';
+import { plural } from '../lib/format';
 
 // ------------------------------------------------------------------------------------- modular rack of boards
 
@@ -63,7 +64,7 @@ function rackPlan(v: WizValues): Plan {
   const joints = 2 * (cols + 1) * (rows + 1);
   if (v.holes) buy.push({ name: 'Wkręty 3 × 16 mm', qty: `${joints * 2 * 2} szt.`, note: 'Po jednym w każde ramię złączki, od spodu i od tyłu, żeby nie było ich widać.' });
   const notes: Plan['notes'] = [
-    { text: `Regał ${mm(cols * W + 2 * c0)} × ${mm(D)} × ${mm(rows * H + 2 * c0)} mm: ${pl(cols * rows, 'przegródka', 'przegródki', 'przegródek')}, ${pl(joints, 'złączka', 'złączki', 'złączek')}.` },
+    { text: `Regał ${mm(cols * W + 2 * c0)} × ${mm(D)} × ${mm(rows * H + 2 * c0)} mm: ${plural(cols * rows, 'przegródka', 'przegródki', 'przegródek')}, ${plural(joints, 'złączka', 'złączki', 'złączek')}.` },
     { text: 'Rozbudowa: dokładasz płyty i zamieniasz narożniki na trójniki, a trójniki na krzyżaki. Złączki z tej listy pasują do każdej wielkości regału z tymi płytami.' },
   ];
   if (rows * H > 3 * D) notes.push({ warn: true, text: 'Wysoki i płytki regał przykręć do ściany kątownikiem.' });

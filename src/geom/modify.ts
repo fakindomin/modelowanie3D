@@ -3,9 +3,7 @@ import type { Infill, Part, Shell, Xform } from '../types';
 import { latticeHoles } from './lattice';
 import { M } from './manifold';
 
-export const DEFAULT_SHELL: Shell = { on: true, t: 2, open: 'none' };
 export const DEFAULT_INFILL: Infill = { on: true, pattern: 'hex', axis: 'z', cell: 12, rib: 2, margin: 4, mode: 'through', depth: 2 };
-export const DEFAULT_XFORM: Xform = { mirror: 'none', scale: [100, 100, 100] };
 
 export const xformActive = (x?: Xform) => !!x && (x.mirror !== 'none' || x.scale.some((v) => Math.abs(v - 100) > 1e-6));
 

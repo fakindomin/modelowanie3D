@@ -9,9 +9,9 @@ import { conflicts, edgeLength, edgePath, movePoint, outward, parseNodes, splitE
 import { screenScale } from './DimHandles';
 import { SketchMenu, sketchPatch } from '../ui/SketchEditor';
 import type { Part } from '../types';
+import { DEG } from '../lib/math';
+import { fmt } from '../lib/format';
 
-const DEG = Math.PI / 180;
-const fmt = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 /** Outline with edge i moved d mm along its outward normal; the neighbours stretch to follow. */
 export function shiftEdge(nodes: Node[], i: number, d: number): Node[] {

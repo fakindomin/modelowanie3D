@@ -2,14 +2,14 @@ import { printable } from './simple';
 import { swietaFileName } from './figurines/swieta';
 import { useEffect, useRef, useState } from 'react';
 import { Viewport } from './scene/Viewport';
-import { LogoMark, StateIcon, ToolIcon, WizardIcon } from './ui/KindIcons';
+import { LogoMark, ToolIcon } from './ui/KindIcons';
 import { Library, Outliner, PrinterPicker, Properties } from './ui/Panels';
 import { WIZARDS } from './wizards';
 import { mainOf } from './simple';
 import { MeasurePanel } from './ui/MeasurePanel';
 import { WizardDialog } from './ui/WizardDialog';
 import { Manual } from './ui/Manual';
-import { isLocked, loadBed, useStore } from './store';
+import { loadBed, useStore } from './store';
 import { buildBodies, built } from './geom/parts';
 import * as THREE from 'three';
 import { type ColoredBody, export3MF, exportSTL, groupPrintWith, saveJSON } from './export';
@@ -319,58 +319,6 @@ function ModelTitle() {
   return <div className="model-title">{name}</div>;
 }
 
-/** Grid step, snapping and stacking, tucked behind ⚙. */
-function Settings() {
-  const st = useStore();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const close = (e: PointerEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    window.addEventListener('pointerdown', close);
-    return () => window.removeEventListener('pointerdown', close);
-  }, [open]);
-  return (
-    <div className="settings" ref={ref}>
-      <button className={open ? 'toggle on' : 'toggle'} onClick={() => setOpen(!open)} title="Siatka, przyciąganie, kładzenie na wierzchu">
-        <StateIcon id="settings" size={16} />
-      </button>
-      {open && (
-        <div className="settings-pop">
-          <SettingsFields />
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** Grid, snapping and stacking controls (⚙ popup on desktop, ⋮ menu on a phone). */
-export function SettingsFields() {
-  const st = useStore();
-  return (
-    <>
-      <label title="Krok przesuwania">
-        Siatka
-        <select value={st.settings.grid} onChange={(e) => st.setSettings({ grid: Number(e.target.value) })}>
-          <option value={0}>wył.</option>
-          <option value={0.5}>0,5 mm</option>
-          <option value={1}>1 mm</option>
-          <option value={5}>5 mm</option>
-          <option value={10}>10 mm</option>
-        </select>
-      </label>
-      <label className="check" title="Przytrzymaj Alt, by chwilowo wyłączyć">
-        Przyciąganie do ścianek
-        <input type="checkbox" checked={st.settings.snap} onChange={(e) => st.setSettings({ snap: e.target.checked })} />
-      </label>
-      <label className="check" title="Przytrzymaj Shift, by chwilowo wyłączyć">
-        Kładź na wierzchu
-        <input type="checkbox" checked={st.settings.stick} onChange={(e) => st.setSettings({ stick: e.target.checked })} />
-      </label>
-    </>
-  );
-}
-
 /** Mouse and keyboard hints behind a small "?" in the corner of the scene. */
 function Help() {
   const [open, setOpen] = useState(false);
@@ -401,7 +349,6 @@ function useShortcuts() {
       if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') return;
       const st = useStore.getState();
       const ctrl = e.ctrlKey || e.metaKey;
-      const id = st.selectedId;
       if (ctrl && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         e.shiftKey ? st.redo() : st.undo();

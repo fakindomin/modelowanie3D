@@ -87,13 +87,13 @@ function run() {
 type Ctl = { d: ParamDef; row: HTMLElement; set: (def: ParamDef) => void };
 const ctls = new Map<string, Ctl>();
 const ctlBox = $('ctl'), openBox = $('openBox');
-let more: HTMLElement | null = null, lastGroup = '';
+let more: HTMLElement | null = null;
 function onChange(key: string, v: number | string | boolean) {
   state = def.normalize ? def.normalize(state, { ...state, [key]: v }) : { ...state, [key]: v };
   refresh(); schedule();
 }
 for (const d of def.params) {
-  if (d.group) { const h = document.createElement('h2'); h.textContent = d.group; ctlBox.append(h); lastGroup = d.group; more = null; }
+  if (d.group) { const h = document.createElement('h2'); h.textContent = d.group; ctlBox.append(h); more = null; }
   const row = document.createElement('div'); row.className = 'row';
   const label = document.createElement('label'); label.textContent = d.label; if (d.hint) label.title = d.hint; row.append(label);
   let set: (dd: ParamDef) => void;

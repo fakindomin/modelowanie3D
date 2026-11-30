@@ -2,8 +2,6 @@ import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from './manifold';
 import type { Edges } from '../types';
 
-export const DEFAULT_EDGES: Edges = { kind: 'round', r: 2, vertical: true, top: true, bottom: false };
-
 /** Height of one step of a rounded top or bottom edge: a printer's layer, so the steps never show. */
 const STEP = 0.2;
 const MAX_STEPS = 40;

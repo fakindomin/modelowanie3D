@@ -30,8 +30,8 @@ import {
   type Node,
   type Pt,
 } from '../geom/sketch2d';
+import { fmt } from '../lib/format';
 
-const fmt = (v: number) => String(Math.round(v * 10) / 10).replace('.', ',');
 
 /** Saves a changed outline of a sketch part (one undo step). */
 export function useSketchEdit(part: Part) {

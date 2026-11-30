@@ -8,6 +8,7 @@ import { applyTexture } from './texture';
 import { applyEdges } from './edges';
 import { applyBend } from './bend';
 import { applyInfill, applyShell, applyXform } from './modify';
+import { DEG } from '../lib/math';
 
 interface Built {
   manifold: Manifold;
@@ -82,7 +83,6 @@ export function built(part: Part): Built {
   return b;
 }
 
-const DEG = Math.PI / 180;
 
 export function partMatrix(position: [number, number, number], rotation: [number, number, number]) {
   const m = new THREE.Matrix4();

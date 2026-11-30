@@ -8,7 +8,7 @@ import { WizardDialog } from './WizardDialog';
 import { Manual } from './Manual';
 import { CornerSuggest, useProjectActions } from '../App';
 import { mainOf } from '../simple';
-import { groupBody, isLocked, useStore } from '../store';
+import { groupBody, useStore } from '../store';
 import type { Tab } from '../types';
 
 /** Phones, and tablets held upright: the scene fills the screen and the panels slide up from the bottom. */

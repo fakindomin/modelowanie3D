@@ -4,6 +4,7 @@ import { M } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
 import { FITS, THREADS, externalThread, internalThreadCut, threadGap, type ThreadSpec } from './threads';
 import { box, cyl, hex, num, poly, select, union } from './util';
+import { DEG } from '../lib/math';
 
 // ------------------------------------------------------------------------------------- sizes
 
@@ -206,7 +207,7 @@ const place = (m: Manifold, d: THREE.Vector3) => {
 export function screwSpots(geo: FitGeo, p: Params, i = 0) {
   const z = geo.stop + geo.depth * Math.min(0.85, Math.max(0.15, num(p, 'screwAt') || 0.5));
   // Bayonet pins rest at 0° and 180°: screws go between them.
-  const a0 = (num(p, 'screwAngle') || 0) * (Math.PI / 180) + (geo.ends[i] === 'bayonet' ? Math.PI / 2 : 0);
+  const a0 = (num(p, 'screwAngle') || 0) * DEG + (geo.ends[i] === 'bayonet' ? Math.PI / 2 : 0);
   const n = Math.round(num(p, 'screwN')) === 2 && !geo.screwOf(i).through ? 2 : 1;
   const angles = Array.from({ length: n }, (_, k) => a0 + k * Math.PI);
   return { z, angles };
@@ -581,13 +582,6 @@ export function buildPipeEnd(p: Params): Manifold {
   return m;
 }
 
-/** Square pipe end: the profile itself, lying along +Z from its end at z = 0 (centred). */
-export function buildProfileEnd(p: Params): Manifold {
-  const W = num(p, 'D'), H = num(p, 'H') || W, T = num(p, 'T'), L = num(p, 'L');
-  const m = sq(W, H, 0, L);
-  return T > 0 ? m.subtract(sq(W - 2 * T, H - 2 * T, -1, L + 1)) : m;
-}
-
 // ------------------------------------------------------------------------------------- spring clip
 
 /**
@@ -808,9 +802,3 @@ export const COUPLING_DEFS: PartDef[] = [
     build: buildSpringClip,
   },
 ];
-
-/** World pose helpers for "Add matching pipes": arm i's start point and direction in the fitting frame. */
-export function armFrame(geo: FitGeo, i: number) {
-  const d = geo.dirs[i].clone().normalize();
-  return { d, start: d.clone().multiplyScalar(geo.stop), q: armQuat(d) };
-}

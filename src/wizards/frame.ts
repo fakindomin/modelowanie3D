@@ -1,18 +1,11 @@
 import * as THREE from 'three';
-import { DEFS, type Params } from '../catalog';
+import { DEFS, defaultParams, type Params } from '../catalog';
 import { fittingGeo, fittingLift } from '../parts/couplings';
 import type { Vec3, WizValues } from '../types';
-import type { Field, Plan, PlanItem, Placement, Wizard } from './types';
-
-/** Printers the wizards know: bed size X × Y × Z, mm. */
-export const PRINTERS: Record<string, { label: string; bed: Vec3 }> = {
-  p1s: { label: 'Bambu P1S / X1C', bed: [256, 256, 256] },
-  a1m: { label: 'Bambu A1 mini', bed: [180, 180, 180] },
-  a1: { label: 'Bambu A1', bed: [256, 256, 256] },
-  mk4: { label: 'Prusa MK4', bed: [250, 210, 220] },
-  mini: { label: 'Prusa MINI', bed: [180, 180, 180] },
-  ender: { label: 'Ender 3', bed: [220, 220, 250] },
-};
+import type { Plan, PlanItem, Placement, Wizard } from './types';
+import { DEG } from '../lib/math';
+import { plural, fmt } from '../lib/format';
+import { r1, tiles, printerField, bedOf } from './common';
 
 const TEMPLATES: Record<string, { label: string; desc: string; v: WizValues }> = {
   tent: { label: 'Namiot / growbox', desc: 'Wysoka rama pod tkaninę', v: { W: 60, D: 60, H: 140, rings: 1, lamp: true, shelves: false, bottom: false, top: false } },
@@ -36,9 +29,7 @@ function frameIcon(v: WizValues) {
   return p;
 }
 
-const defaults = (type: string): Params => Object.fromEntries(DEFS[type].params.map((q) => [q.key, q.def]));
-const r1 = (v: number) => Math.round(v * 10) / 10;
-const DEG = Math.PI / 180;
+const defaults = (type: string): Params => defaultParams(DEFS[type]);
 /** A lamp bar belongs to a grow tent (or a frame of one's own), not to a shelf or a table. */
 const lampFits = (v: WizValues) => v.tpl === 'tent' || v.tpl === 'own';
 const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -67,11 +58,6 @@ export function originFor(rot: Vec3, local: THREE.Vector3, world: THREE.Vector3)
 const ARM_END: Record<string, string> = { clip: 'pin', screw: 'socket', bolt: 'bolt', click: 'click', glue: 'socket' };
 const PIPE_END: Record<string, string> = { clip: 'pin', screw: 'screw', bolt: 'screw', click: 'click', glue: 'socket' };
 
-const pl = (n: number, one: string, few: string, many: string) => {
-  const f = n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
-  return `${n} ${n === 1 ? one : f ? few : many}`;
-};
-const mm = (v: number) => String(Math.round(v));
 
 /** Pipe frame: corners, optional levels and a lamp bar, every pipe cut into pieces that fit the printer. */
 function plan(v: WizValues): Plan {
@@ -85,8 +71,7 @@ function plan(v: WizValues): Plan {
   const luz = joint === 'glue' ? 0.3 : 0.25;
   const pinD = D <= 20 ? 4 : D <= 25 ? 5 : 6;
   const mat = String(v.mat) === 'PLA' ? 'PLA' : 'PETG';
-  const printer = PRINTERS[String(v.printer)] ?? PRINTERS.p1s;
-  const bed = printer.bed;
+  const bed = bedOf(v);
   const Lmax = bed[2] - 16;
   const bellMode = v.seg !== 'coupler';
   const bell = Math.max(20, Math.round(D * 1.2));
@@ -340,13 +325,13 @@ function plan(v: WizValues): Plan {
     buy.push({ name: `Śruba M5 × ${len} z nakrętką M5`, qty: `${pipeEnds + (bellMode ? 0 : couplers * 2)} kpl.`, note: 'Na wylot przez ramię łącznika i rurę, nakrętka wchodzi w sześciokątne gniazdo.' });
   }
   if (joint === 'glue') buy.push({ name: 'Klej do tworzyw (cyjanoakryl żelowy albo epoksyd 2K)', qty: '1 opakowanie', note: 'Połączenia na stałe, ramy nie rozbierzesz.' });
-  const board = (what: string) => `${what} ${mm(W - 2 * Ro + D)} × ${mm(Dp - 2 * Ro + D)} mm`;
+  const board = (what: string) => `${what} ${fmt(W - 2 * Ro + D, 0)} × ${fmt(Dp - 2 * Ro + D, 0)} mm`;
   const shelfZ = [...(v.bottom ? [zs[0]] : []), ...(v.shelves ? zs.slice(1, -1) : [])];
   if (shelfZ.length)
     buy.push({
       name: board('Płyta półki (sklejka 6–10 mm)'),
       qty: `${shelfZ.length} szt.`,
-      note: `Wytnij w rogach wcięcia ${mm(2 * Ro + 4)} × ${mm(2 * Ro + 4)} mm na łączniki. Leży na rurach ${v.bottom && v.shelves && levels > 1 ? 'dolnej ramy i poziomów' : v.bottom ? 'dolnej ramy' : 'poziomów'}.`,
+      note: `Wytnij w rogach wcięcia ${fmt(2 * Ro + 4, 0)} × ${fmt(2 * Ro + 4, 0)} mm na łączniki. Leży na rurach ${v.bottom && v.shelves && levels > 1 ? 'dolnej ramy i poziomów' : v.bottom ? 'dolnej ramy' : 'poziomów'}.`,
     });
   // Bought boards, drawn in the preview only.
   const boards: Plan['boards'] = [...shelfZ.map((z) => ({ z: z + D / 2 + 4, t: 8 })), ...(v.top ? [{ z: zTop + D / 2 + 6, t: 12 }] : [])].map(({ z, t }) => ({
@@ -371,7 +356,7 @@ function plan(v: WizValues): Plan {
             ? 'Wciśnij rurę w ramię łącznika do kliknięcia: zaczepy wskakują w rowek na końcu rury. Rozłączasz, rozchylając zaczepy śrubokrętem.'
         : 'Posmaruj klejem koniec rury i wsuń ją w ramię łącznika do oporu. Złóż całość od razu, zanim klej zwiąże.',
     'Złóż dolny prostokąt: 4 narożniki N1 i rury krawędzi.',
-    levels > 1 ? `Wstaw słupki, łączniki 4-ramienne ${fitRole.corner4} i rury poziomów (${pl(levels - 1, 'poziom', 'poziomy', 'poziomów')}).` : 'Wstaw 4 słupki.',
+    levels > 1 ? `Wstaw słupki, łączniki 4-ramienne ${fitRole.corner4} i rury poziomów (${plural(levels - 1, 'poziom', 'poziomy', 'poziomów')}).` : 'Wstaw 4 słupki.',
     lamp ? `Złóż górny prostokąt z trójnikami ${fitRole.tee} na środku dłuższych krawędzi i drążkiem pod lampę między nimi.` : 'Złóż górny prostokąt i nałóż go na słupki.',
     ...(shelfZ.length ? [v.bottom && !(v.shelves && levels > 1) ? 'Połóż półkę na rurach dolnej ramy.' : v.bottom ? 'Połóż półki na rurach dolnej ramy i poziomów.' : 'Połóż półki na rurach poziomów.'] : []),
     ...(v.top ? ['Połóż blat na górnej ramie.'] : []),
@@ -379,7 +364,7 @@ function plan(v: WizValues): Plan {
 
   const notes: Plan['notes'] = [];
   const pieces = segRoles.reduce((a, i) => a + i.qty, 0);
-  notes.push({ text: `${pl(pipeRuns, 'rura', 'rury', 'rur')} podzielone na ${pl(pieces, 'odcinek', 'odcinki', 'odcinków')}, najdłuższy ${mm(longest)} mm przy wysokości druku ${bed[2]} mm.` });
+  notes.push({ text: `${plural(pipeRuns, 'rura', 'rury', 'rur')} podzielone na ${plural(pieces, 'odcinek', 'odcinki', 'odcinków')}, najdłuższy ${fmt(longest, 0)} mm przy wysokości druku ${bed[2]} mm.` });
   if (longest > bed[2]) notes.push({ warn: true, text: 'Najdłuższy odcinek nie mieści się na drukarce. Zmniejsz średnicę rury albo wybierz inną drukarkę.' });
   if (Number(v.H) / Math.min(Number(v.W), Number(v.D)) > 3 && levels === 1) notes.push({ warn: true, text: 'Wysoka i wąska rama bez poziomu usztywniającego będzie się chwiać. Dodaj poziom w kroku Wymiary.' });
   if (mat === 'PLA' && Number(v.H) > 100) notes.push({ warn: true, text: 'PLA ugina się z czasem pod obciążeniem. Dla dużej ramy wybierz PETG.' });
@@ -390,7 +375,6 @@ function plan(v: WizValues): Plan {
   return { items, placements, buy, steps, notes, bed, longest, size: [W, Dp, H], boards };
 }
 
-const tiles = (key: string, options: Extract<Field, { kind: 'tiles' }>['options'], label?: string, cols?: 2 | 3 | 4): Field => ({ kind: 'tiles', key, label, options, cols });
 
 export const FRAME_WIZARD: Wizard = {
   id: 'frame',
@@ -473,8 +457,8 @@ export const FRAME_WIZARD: Wizard = {
       focus: ['pipe'],
       focusLabel: 'podział na odcinki',
       fields: (_v, p) => [
-        tiles('printer', Object.entries(PRINTERS).map(([k, pr]) => ({ value: k, label: pr.label, desc: `${pr.bed.join(' × ')} mm` }))),
-        ...(p ? [{ kind: 'hint' as const, text: `Najdłuższy odcinek: ${mm(p.longest)} mm przy wysokości druku ${p.bed[2]} mm. Odcinki drukują się pionowo, bez podpór.` }] : []),
+        printerField,
+        ...(p ? [{ kind: 'hint' as const, text: `Najdłuższy odcinek: ${fmt(p.longest, 0)} mm przy wysokości druku ${p.bed[2]} mm. Odcinki drukują się pionowo, bez podpór.` }] : []),
       ],
     },
     {

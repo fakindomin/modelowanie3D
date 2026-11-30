@@ -1,9 +1,10 @@
 import type { Params } from '../catalog';
 import type { Vec3, WizValues } from '../types';
-import { bedOf, boxOf, pl, printerField, r1, tiles } from './common';
+import { bedOf, boxOf, printerField, r1, tiles } from './common';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Field, Plan, Wizard } from './types';
+import { plural } from '../lib/format';
 
 // ------------------------------------------------------------------------------------- wall holders
 
@@ -102,12 +103,12 @@ function holdersPlan(v: WizValues): Plan {
     return { role: String.fromCharCode(65 + kinds.indexOf(k)), name: kd.label, group: 'box', material: kd.material, where: kd.where, how: 'Płytką do stołu, bez podpór.' };
   });
   const buy: Plan['buy'] = [];
-  if (tape) buy.push({ name: 'Taśma dwustronna montażowa', qty: `${pl(Math.max(1, kinds.length), 'pasek', 'paski', 'pasków')} ok. 10 cm`, note: 'Na gładką, odtłuszczoną ścianę. Nie na rower.' });
+  if (tape) buy.push({ name: 'Taśma dwustronna montażowa', qty: `${plural(Math.max(1, kinds.length), 'pasek', 'paski', 'pasków')} ok. 10 cm`, note: 'Na gładką, odtłuszczoną ścianę. Nie na rower.' });
   else buy.push({ name: `Wkręty ${v.screwD} mm z kołkami`, qty: `${screws} szt.`, note: 'Kołki dobierz do ściany (beton, płyta g-k, drewno).' });
   if (tape && kinds.includes('bike')) buy.push({ name: 'Wkręty 5 mm z kołkami do haka na rower', qty: `${3 * Number(v.bkN)} szt.`, note: 'Rower zawsze na wkręty.' });
   const notes: Plan['notes'] = [];
   if (!kinds.length) notes.push({ warn: true, text: 'Wybierz, co chcesz powiesić.' });
-  else notes.push({ text: `Razem ${pl(items.reduce((a, i) => a + i.qty, 0), 'uchwyt', 'uchwyty', 'uchwytów')} na ok. ${Math.round(x - 15)} mm ściany.` });
+  else notes.push({ text: `Razem ${plural(items.reduce((a, i) => a + i.qty, 0), 'uchwyt', 'uchwyty', 'uchwytów')} na ok. ${Math.round(x - 15)} mm ściany.` });
   if (kinds.includes('bike')) notes.push({ warn: true, text: 'Hak na rower drukuj z PETG, 5 ścianek i co najmniej 60% wypełnienia, warstwami wzdłuż ramienia.' });
   if (kinds.some((k) => KINDS[k].material === 'PETG') && !kinds.includes('bike')) notes.push({ text: 'Haczyki na kurtki i zatrzaski na kije lepiej z PETG: są sprężyste i nie pękają.' });
   return {

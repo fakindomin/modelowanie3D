@@ -3,9 +3,8 @@ import { create } from 'zustand';
 import * as THREE from 'three';
 import { bestPose, keepsPose } from './geom/orient';
 import { DEFS, cabinetOpenings, defaultParams, paramsOf, slideGroove, type Params } from './catalog';
-import { PRINTERS } from './wizards/frame';
 import { SCALE, SCALED, type Family, type Size, type Variant } from './families';
-import { buildBodies, built, partMatrix, texturesOf, worldBox, worldManifold } from './geom/parts';
+import { buildBodies, built, partMatrix, worldBox, worldManifold } from './geom/parts';
 import { finishing } from './geom/modify';
 import { MAGNET_COVER, MAGNET_LUZ, MAGNET_WALL, type FaceMagnetOptions, boxForLid, findLid, magnetDims, planRingSpots, planSpots, wallThickness, type LidRef, type MagnetOptions, type Spot } from './geom/magnets';
 import { figurine, figurineParams, fitHeight, FIG_MODELS } from './parts/figurine';
@@ -13,7 +12,7 @@ import { magnetIssues, runCheck, type CheckResult, type Fix } from './geom/check
 import { placeMates } from './geom/gearMates';
 import { isFitting, pipeFor, pipeHoles, placeArmMates } from './geom/armMates';
 import { END_LETTERS, fittingGeo, oringFor, pinSpots, screwSpots, type FitGeo } from './parts/couplings';
-import type { Bend, Edges, Infill, Part, PatternRule, Project, ProjectV1, Shell, Tab, Texture, TextureFace, Vec3, WizValues, Xform } from './types';
+import type { Bend, Infill, Part, PatternRule, Project, ProjectV1, Tab, Texture, TextureFace, Vec3, WizValues } from './types';
 import { WIZARDS } from './wizards';
 import { host } from './wizards/host';
 import type { Feature } from './scene/measure';
@@ -22,24 +21,20 @@ import { BOARDS, EDGE_SIDE } from './parts/raspberry';
 import { BOX_HINGE_LIFT } from './parts/joints';
 import { gasketDims, isJar } from './parts/jar';
 import { gridSegments, layoutOf } from './geom/dividers';
-import { DOWEL_LUZ, dowelSpots } from './geom/split';
-import { decodeMeshes, loadStoredMeshes, parseSTL, persistMeshes, registerMesh, toSolid } from './geom/meshes';
+import { decodeMeshes, loadStoredMeshes, persistMeshes } from './geom/meshes';
+import { DEG } from './lib/math';
+import { isFew } from './lib/format';
+import { PRINTERS } from './printers';
+import { KEYS, readText, writeText, readJSON, writeJSON } from './lib/storage';
 
 /** Base colours of the brand first: gray, army green, orange, then their lighter and darker shades. */
 export const PALETTE = ['#b3b6aa', '#6b7530', '#f26419', '#d2d4cb', '#8a9440', '#9a9d91', '#ff9a5c', '#4b5320'];
 const FIG_PALETTE = ['#e9d8c4', '#f0b6a8', '#b9d7a8', '#a8c8e8', '#f2d68a', '#d8b8e8'];
 export const HOLE_COLOR = '#8b939e';
-const STORAGE_KEY = 'modelowanie3d.project';
-const RECENT_KEY = 'modelowanie3d.recent';
 
-function loadRecent(): Record<string, Params> {
-  try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '{}') as Record<string, Params>;
-  } catch {
-    return {};
-  }
+function loadRecent() {
+  return readJSON<Record<string, Params>>(KEYS.recent, {});
 }
-const DEG = Math.PI / 180;
 
 export interface Settings {
   grid: number;
@@ -115,9 +110,6 @@ interface State {
   beginGesture(): void;
   remove(id: string): void;
   duplicate(id: string): void;
-  rotateBy(id: string, axis: 0 | 1 | 2, degrees: number): void;
-  dropToFloor(id: string): void;
-  matchingHole(id: string): void;
   matchingBolt(id: string): void;
   /** Adds a gear (or rack, worm, wheel) meshing with this one; `kind` picks the partner. */
   matingGear(id: string, kind: 'gear' | 'rack' | 'bevel' | 'worm' | 'wheel'): void;
@@ -149,25 +141,14 @@ interface State {
   explode(id: string): void;
   /** Moves a connector cut-out (with its reinforcement) onto another wall of the body it is in. */
   connectorToWall(id: string, side: WallSide): void;
-  /** Adds a model read from an STL file. */
-  importSTL(name: string, data: ArrayBuffer): void;
   /** Puts a label onto a face of the body it belongs to, upright and readable from outside. */
   textToWall(id: string, side: WallSide): void;
-  /** Cuts a body in two at a plane across `axis`, with dowel holes in both halves and loose dowels. */
-  splitBody(body: number, axis: 0 | 1 | 2, at: number, dowels: boolean): void;
-  /** Cuts a body into pieces that each fit on the printer's bed. */
-  splitToBed(body: number, bed: Vec3, dowels: boolean): void;
   /** Cut plane shown in the scene while the split tool is open. */
-  cutPlane: { body: number; axis: 0 | 1 | 2; at: number } | null;
-  setCutPlane(c: { body: number; axis: 0 | 1 | 2; at: number } | null): void;
   /** Ready case for a Raspberry Pi board, made of ordinary editable elements. */
   addPiCase(board: string): void;
   applyFixes(fixes: Fix[]): void;
   pattern(id: string, kind: PatternKind, opt: PatternOptions): void;
   unlink(id: string): void;
-  setTexture(id: string, texture: Texture | undefined): void;
-  /** Texture of one face (replacing that face's, if any); undefined removes it. */
-  setFaceTexture(id: string, face: TextureFace, texture: Texture | undefined): void;
   /** Face picked by a double click: its texture face (part's own axes), wall side (world) and triangles to highlight. */
   faceSel: { id: string; face: TextureFace | null; side: WallSide | null; tris: number[] } | null;
   setFaceSel(f: { id: string; face: TextureFace | null; side: WallSide | null; tris: number[] } | null): void;
@@ -181,40 +162,21 @@ interface State {
   setTextures(id: string, textures: Texture[]): void;
   /** A label (raised or cut) on a wall of the body this part belongs to. */
   addLabel(id: string, side: WallSide, text: string, cut: boolean): void;
-  setEdges(id: string, edges: Edges | undefined): void;
   /** Bending of a whole body, kept on one of its solids (`id`); other solids of the body lose theirs. */
   setBend(id: string, bend: Bend | undefined): void;
-  /** Body modifiers kept on one solid of the body (the others are cleared). */
-  setShell(id: string, shell: Shell | undefined): void;
   setInfill(id: string, infill: Infill | undefined): void;
-  /** Triangular ribs in the inside corners of an angle, channel or tee profile. */
-  addRibs(id: string, count: number): void;
-  setXform(id: string, xform: Xform | undefined): void;
-  /** Mirrored copy of a body placed beside it. */
-  mirrorCopy(body: number, axis: 'x' | 'y'): void;
   /** Hide or lock parts; a group id ("g:3") means every member of that body. */
   setFlags(ids: string[], patch: { hidden?: boolean; locked?: boolean; noPrint?: boolean }): void;
-  /** Keeps only what the solids of `body` share with the solids of `other` (other becomes a clip). */
-  clipWith(body: number, other: number): void;
   /** Extra picks for aligning (Ctrl+click); `selectedId` stays the main one. */
   multi: string[];
   /** Picked point or edge of a sketch part's outline (its menu is open), from the panel or the 3D view. */
   sketchSel: { id: string; kind: 'pt' | 'edge'; i: number; from: 'panel' | '3d' } | null;
   setSketchSel(sel: { id: string; kind: 'pt' | 'edge'; i: number; from: 'panel' | '3d' } | null): void;
-  toggleMulti(id: string): void;
-  clearMulti(): void;
   align(ids: string[], axis: 0 | 1 | 2, to: 'min' | 'mid' | 'max'): void;
-  distribute(ids: string[], axis: 0 | 1 | 2, gap: number | null): void;
   /** Turns every body onto its largest flat face and packs them on the bed. */
   layoutOnBed(): void;
   fitFigurine(id: string, height: number): void;
   merge(body: number): void;
-  unmerge(body: number): void;
-  /** Group actions on a whole body. */
-  moveBody(body: number, position: Vec3): void;
-  rotateBody(body: number, axis: 0 | 1 | 2, degrees: number): void;
-  dropBody(body: number): void;
-  duplicateBody(body: number): void;
   removeBody(body: number): void;
   /** Moves holes that no longer touch their own body into the body they now sit in. */
   fixHoles(): void;
@@ -233,7 +195,6 @@ interface State {
   manual: boolean;
   setManual(v: boolean): void;
   dismissSuggest(): void;
-  mergeAll(): void;
   runCheck(): void;
   closeCheck(): void;
   undo(): void;
@@ -249,7 +210,6 @@ interface State {
 }
 
 /** Polish plural: 2–4 (but not 12–14) take the "few" form. */
-const few = (n: number) => n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14);
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const round = (v: number, d = 3) => Math.round(v * 10 ** d) / 10 ** d;
@@ -339,7 +299,7 @@ function addMissingPieces(parts: Part[]): Part[] {
 function loadSaved(): { tech: Part[]; fig: Part[] } {
   loadStoredMeshes();
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(KEYS.project);
     if (raw) {
       const p = JSON.parse(raw) as Project | ProjectV1;
       const tech = sanitize(p.version === 1 ? p.parts : p.tech), fig = p.version === 1 ? [] : sanitize(p.fig);
@@ -532,13 +492,6 @@ export function finishedBox(parts: Part[], body: number) {
   return b;
 }
 
-function dowelNote(pins: Part[], dowel: { d: number; len: number } | null) {
-  if (!pins.length) return ' Bez kołków: przekrój jest za cienki, części skleisz na płasko.';
-  const n = pins.length;
-  const len = dowel ? String(round(dowel.len - 0.6, 1)).replace('.', ',') : '';
-  return ` ${n} ${n === 1 ? 'kołek' : few(n) ? 'kołki' : 'kołków'} Ø${dowel?.d} × ${len} mm jako osobna bryła, otwory w obu częściach z luzem ${String(DOWEL_LUZ).replace('.', ',')} mm.`;
-}
-
 export const useStore = create<State>((set, get) => {
   const commit = (parts: Part[], extra: Partial<State> = {}) =>
     set((s) => ({ past: [...s.past.slice(-99), s.parts], future: [], parts: fixHolesIn(syncLids(s.parts, placeArmMates(syncFigurines(parts)))), check: null, ...extra }));
@@ -577,76 +530,6 @@ export const useStore = create<State>((set, get) => {
       clips++;
     } else if (geo.screwOf(i).s && !own) screwSpots(geo, fit.params, i).angles.forEach((_, k) => add('screw', k));
     return { holes, clips };
-  };
-
-  /**
-   * Cuts `body` at a plane across `axis`: the part below stays, a copy of every member (holes too)
-   * becomes a new body above, and each side gets a box-shaped cut removing the other half.
-   * Dowel holes go through the cut into both halves; matching dowels are collected in `pins`.
-   */
-  const splitAt = (parts: Part[], body: number, axis: 0 | 1 | 2, at: number, dowels: boolean, pins: Part[]) => {
-    const [res] = buildBodies(parts, [body]);
-    if (!res) return null;
-    // The finished solid's extent: earlier cuts already took material away.
-    const bb = boxOf(res.manifold);
-    let plan: ReturnType<typeof dowelSpots> = null;
-    if (at > bb.min.getComponent(axis) + 0.5 && at < bb.max.getComponent(axis) - 0.5 && dowels) plan = dowelSpots(res.manifold, axis, at);
-    res.geometry.dispose();
-    res.manifold.delete();
-    if (at <= bb.min.getComponent(axis) + 0.5 || at >= bb.max.getComponent(axis) - 0.5) return null;
-    // Each side keeps only the members that reach into it; the rest would be cut away anyway.
-    const side = (p: Part) => worldBox(p);
-    const below = new Set(parts.filter((p) => p.body === body && side(p).min.getComponent(axis) < at - 0.01).map((p) => p.id));
-    const next = parts.filter((p) => p.body !== body || below.has(p.id));
-    const nb = nextBody(parts);
-    const members = parts.filter((p) => p.body === body && side(p).max.getComponent(axis) > at + 0.01);
-    const ids = new Map(members.map((p) => [p.id, uid()]));
-    const fresh = new Map<string, string>();
-    const remap = (k: string | undefined) => (k ? (fresh.get(k) ?? fresh.set(k, uid()).get(k)) : undefined);
-    for (const p of members)
-      next.push({ ...p, id: ids.get(p.id)!, body: nb, rigid: remap(p.rigid), fitTo: p.fitTo ? (ids.get(p.fitTo) ?? p.fitTo) : undefined, pattern: p.pattern ? { ...p.pattern, id: remap(p.pattern.id)! } : undefined });
-    // Box-shaped cuts reaching 2 mm past every solid of the body (earlier cuts may hide some of them).
-    const all = bodyBox(parts, body).union(bb);
-    const lo = all.min.clone().subScalar(2), hi = all.max.clone().addScalar(2);
-    const cutBox = (from: number, to: number, b: number, k: number) => {
-      const a = lo.clone(), z = hi.clone();
-      a.setComponent(axis, from);
-      z.setComponent(axis, to);
-      next.push(
-        makePart('holeBox', next, {
-          name: `Cięcie ${k}`,
-          params: { W: round(z.x - a.x, 2), D: round(z.y - a.y, 2), H: round(z.z - a.z, 2), luz: 0 },
-          position: r3([(a.x + z.x) / 2, (a.y + z.y) / 2, a.z]),
-          body: b,
-        }),
-      );
-    };
-    const cuts = parts.filter((p) => p.type === 'holeBox' && p.name.startsWith('Cięcie')).length / 2 + 1;
-    cutBox(at, hi.getComponent(axis), body, cuts);
-    cutBox(lo.getComponent(axis), at, nb, cuts);
-    if (plan) {
-      const rot: Vec3 = axis === 0 ? [0, 90, 0] : axis === 1 ? [-90, 0, 0] : [0, 0, 0];
-      const reach = plan.len / 2 + 0.5;
-      plan.spots.forEach((sp, k) => {
-        const pos = [...sp] as Vec3;
-        pos[axis] -= reach;
-        for (const b of [body, nb])
-          next.push(makePart('hole', next, { name: `Otwór na kołek ${k + 1}`, params: { D: plan!.d, H: round(2 * reach, 2), luz: DOWEL_LUZ }, position: r3(pos), rotation: rot, body: b }));
-        pins.push({ id: uid(), type: 'cylinder', name: `Kołek ${plan!.d}×${plan!.len - 0.6}`, params: { D: plan!.d, H: round(plan!.len - 0.6, 2) }, position: [0, 0, 0], rotation: [0, 0, 0], color: PALETTE[3], hole: false, body: -1, edges: { kind: 'chamfer', r: 0.5, vertical: false, top: true, bottom: true } });
-      });
-    }
-    return { parts: next, body: nb, dowel: plan ? { d: plan.d, len: plan.len } : null };
-  };
-
-  /** Loose dowels as one more body, in a row next to the model. */
-  const addDowelPins = (parts: Part[], pins: Part[]) => {
-    if (!pins.length) return parts;
-    const body = nextBody(parts);
-    const d = Number(pins[0].params.D), gap = d + 4;
-    // A square-ish grid of dowels standing on the bed.
-    const cols = Math.ceil(Math.sqrt(pins.length));
-    const start = besideAll(parts, new THREE.Vector3(cols * gap, Math.ceil(pins.length / cols) * gap, 0));
-    return [...parts, ...pins.map((p, i) => ({ ...p, body, position: r3([start[0] - (cols * gap) / 2 + (i % cols) * gap + gap / 2, start[1] + Math.floor(i / cols) * gap, 0]) }))];
   };
 
   /** The selection as something to build on: its world box and body. */
@@ -847,8 +730,6 @@ export const useStore = create<State>((set, get) => {
     settings: { grid: 1, snap: true, stick: true, minWall: 0.8 },
     preview: false,
     snapTargets: [],
-    cutPlane: null,
-    setCutPlane: (c) => set({ cutPlane: c }),
     toast: null,
     fitRequest: 0,
     check: null,
@@ -925,7 +806,7 @@ export const useStore = create<State>((set, get) => {
       commit(next, { selectedId: null, fitRequest: get().fitRequest + 1, wizard: null, suggest: null });
       if (!run) get().centerOnBed();
       const n = plan.parts ? new Set(plan.parts.map((p) => p.body)).size : plan.placements.length;
-      get().notify(`${run ? 'Zaktualizowano' : 'Utworzono'} „${wz.label}”: ${n} ${n === 1 ? 'element' : few(n) ? 'elementy' : 'elementów'}. Zaznacz dowolny i kliknij „Edytuj w kreatorze”, żeby zmienić odpowiedzi.`);
+      get().notify(`${run ? 'Zaktualizowano' : 'Utworzono'} „${wz.label}”: ${n} ${n === 1 ? 'element' : isFew(n) ? 'elementy' : 'elementów'}. Zaznacz dowolny i kliknij „Edytuj w kreatorze”, żeby zmienić odpowiedzi.`);
     },
     centerOnBed() {
       const parts = get().parts;
@@ -980,12 +861,8 @@ export const useStore = create<State>((set, get) => {
     printer: loadPrinter(),
     bed: loadBed(),
     setPrinter(printer, bed) {
-      try {
-        localStorage.setItem('m3d-printer', printer);
-        localStorage.setItem('m3d-bed', JSON.stringify(bed));
-      } catch {
-        /* storage unavailable */
-      }
+      writeText(KEYS.printer, printer);
+      writeJSON(KEYS.bed, bed);
       set({ printer, bed });
     },
     setDimHover: (key) => {
@@ -1065,11 +942,7 @@ export const useStore = create<State>((set, get) => {
       if (patch.params && p && !p.params.piece && p.type !== 'figurine') {
         const recent = { ...get().recent, [p.type]: p.params };
         set({ recent });
-        try {
-          localStorage.setItem(RECENT_KEY, JSON.stringify(recent));
-        } catch {
-          /* storage unavailable */
-        }
+        writeJSON(KEYS.recent, recent);
       }
     },
 
@@ -1139,56 +1012,8 @@ export const useStore = create<State>((set, get) => {
       );
     },
 
-    rotateBy(id, axis, degrees) {
-      const { parts } = get();
-      const p = parts.find((x) => x.id === id);
-      if (!p) return;
-      const minZ = worldBox(p).min.z;
-      const rotation = rotationAfter(p.rotation, AXES[axis], degrees);
-      // Keep the part resting at the same height so rotating doesn't sink it into the bed.
-      const nb = worldBox(p, p.position, rotation);
-      const position: Vec3 = [p.position[0], p.position[1], round(p.position[2] + minZ - nb.min.z)];
-      get().update(id, { rotation, position });
-    },
 
-    dropToFloor(id) {
-      const { parts } = get();
-      const p = parts.find((x) => x.id === id);
-      if (!p) return;
-      const box = new THREE.Box3();
-      mates(parts, p).forEach((m) => box.union(worldBox(m)));
-      get().update(id, { position: [p.position[0], p.position[1], round(p.position[2] - box.min.z)] });
-    },
 
-    matchingHole(id) {
-      const { parts } = get();
-      const peg = parts.find((x) => x.id === id);
-      if (!peg) return;
-      let type = 'hole';
-      let params: Params = { D: Number(peg.params.D), H: Number(peg.params.H) + 0.5, luz: 0.3 };
-      if (peg.type === 'pegSquare') {
-        type = 'holeBox';
-        params = { W: Number(peg.params.W), D: Number(peg.params.W), H: Number(peg.params.H) + 0.5, luz: 0.3 };
-      } else if (peg.type === 'dovetail') {
-        type = 'dovetailSlot';
-        params = { ...peg.params, luz: 0.3 };
-      }
-      const hole = makePart(type, parts, {
-        name: `Gniazdo do: ${peg.name}`,
-        params,
-        position: [...peg.position],
-        rotation: [...peg.rotation],
-      });
-      hole.avoidBody = peg.body;
-      const target = bestBodyFor(hole, parts, peg.body);
-      if (target !== null) hole.body = target;
-      commit([...parts, hole], { selectedId: hole.id });
-      get().notify(
-        target === null
-          ? 'Gniazdo gotowe. Postaw drugą część na czopie, a gniazdo wytnie się w niej samo.'
-          : `Gniazdo wycięte w bryle ${target} (luz 0,3 mm).`,
-      );
-    },
 
     matingGear(id, kind) {
       const { parts } = get();
@@ -1474,7 +1299,7 @@ export const useStore = create<State>((set, get) => {
       }
       if (!k) return get().notify('Tu nie zmieści się gniazdo: ścianka jest za mała albo za cienka na ten magnes. Wybierz mniejszy magnes albo inną ściankę.');
       commit(next, { selectedId: groupId(body) });
-      get().notify(`Dodano ${k} ${few(k) ? 'gniazda' : k === 1 ? 'gniazdo' : 'gniazd'} na magnesy ${opt.size.replace('x', '×')} mm (głębokość ${String(round(depth, 2)).replace('.', ',')} mm).${skipped ? ` ${skipped} pominięte, bo wypadały poza materiał.` : ''} Bieguny: przed wklejeniem złóż magnesy parami.`);
+      get().notify(`Dodano ${k} ${isFew(k) ? 'gniazda' : k === 1 ? 'gniazdo' : 'gniazd'} na magnesy ${opt.size.replace('x', '×')} mm (głębokość ${String(round(depth, 2)).replace('.', ',')} mm).${skipped ? ` ${skipped} pominięte, bo wypadały poza materiał.` : ''} Bieguny: przed wklejeniem złóż magnesy parami.`);
     },
 
     addMagnets(id, opt) {
@@ -1582,12 +1407,12 @@ export const useStore = create<State>((set, get) => {
           opt.hidden,
           link,
         );
-        lidMsg += ` W pokrywce ${spots.length} ${few(spots.length) ? 'lustrzane gniazda' : 'lustrzanych gniazd'}${out.thickened ? `, pogrubiona do ${String(out.lid.params.T).replace('.', ',')} mm, żeby magnes się zmieścił` : ''}.`;
+        lidMsg += ` W pokrywce ${spots.length} ${isFew(spots.length) ? 'lustrzane gniazda' : 'lustrzanych gniazd'}${out.thickened ? `, pogrubiona do ${String(out.lid.params.T).replace('.', ',')} mm, żeby magnes się zmieścił` : ''}.`;
         if (opt.hidden) pause = ` Pauza w druku: pudełko na Z = ${String(round(top - MAGNET_COVER - box.min.z, 2)).replace('.', ',')} mm${lid.resting ? '' : `, pokrywka na Z = ${String(round(Number(out.lid.params.T) - MAGNET_COVER, 2)).replace('.', ',')} mm`}. Wtedy włóż magnesy i wznów druk.`;
       } else if (opt.hidden) pause = ` Pauza w druku na Z = ${String(round(top - MAGNET_COVER - box.min.z, 2)).replace('.', ',')} mm.`;
       commit(next, { selectedId: groupId(body) });
       get().notify(
-        `Dodano ${spots.length} ${few(spots.length) ? 'gniazda' : 'gniazd'} na magnesy ${opt.size.replace('x', '×')} mm${columns ? ` i ${columns} ${columns === 1 ? 'słupek' : few(columns) ? 'słupki' : 'słupków'} (ścianka była za cienka)` : ''}.${lidMsg}${pause} Bieguny: przed wklejeniem złóż magnesy pudełka i pokrywki parami.`,
+        `Dodano ${spots.length} ${isFew(spots.length) ? 'gniazda' : 'gniazd'} na magnesy ${opt.size.replace('x', '×')} mm${columns ? ` i ${columns} ${columns === 1 ? 'słupek' : isFew(columns) ? 'słupki' : 'słupków'} (ścianka była za cienka)` : ''}.${lidMsg}${pause} Bieguny: przed wklejeniem złóż magnesy pudełka i pokrywki parami.`,
       );
     },
 
@@ -1669,96 +1494,8 @@ export const useStore = create<State>((set, get) => {
       commit(parts.map((p) => (ids.has(p.id) ? { ...p, position: r3(pose.position), rotation: pose.rotation, params: { ...params, piece: p.params.piece } } : p)));
     },
 
-    splitBody(body, axis, at, dowels) {
-      const pins: Part[] = [];
-      const r = splitAt(get().parts, body, axis, at, dowels, pins);
-      if (!r) return get().notify('Tu nie da się przeciąć: płaszczyzna jest poza bryłą albo za blisko jej brzegu.');
-      // The piece beyond the cut moves 10 mm away, so both halves are easy to see and click.
-      // An upper half goes onto the bed beside the lower one, cut face down.
-      const lower = finishedBox(r.parts, body), upper = finishedBox(r.parts, r.body);
-      const d: Vec3 = [0, 0, 0];
-      if (axis === 2) {
-        d[0] = round(lower.max.x - upper.min.x + 10);
-        d[2] = round(lower.min.z - upper.min.z);
-      } else d[axis] = 10;
-      let next = r.parts.map((p) => (p.body === r.body ? { ...p, position: r3([p.position[0] + d[0], p.position[1] + d[1], p.position[2] + d[2]]) } : p));
-      next = addDowelPins(next, pins);
-      commit(next, { selectedId: groupId(r.body), cutPlane: null });
-      get().notify(`Przecięto bryłę ${body}: druga część to bryła ${r.body}, ${axis === 2 ? 'postawiona obok cięciem do stołu' : 'odsunięta o 10 mm'}.${dowelNote(pins, r.dowel)}`);
-    },
 
-    splitToBed(body, bed, dowels) {
-      const parts = get().parts;
-      const box = finishedBox(parts, body);
-      if (box.isEmpty()) return;
-      const size = box.getSize(new THREE.Vector3()).toArray();
-      const min = box.min.toArray();
-      // Even cuts along every axis that does not fit, 2 mm short of the bed for the brim and play.
-      const cuts: [0 | 1 | 2, number][] = [];
-      ([0, 1, 2] as const).forEach((a) => {
-        const n = Math.ceil(size[a] / Math.max(10, bed[a] - 2));
-        for (let i = 1; i < n; i++) cuts.push([a, round(min[a] + (size[a] * i) / n, 2)]);
-      });
-      if (!cuts.length) return get().notify(`Bryła ${body} mieści się na stole (${size.map((v) => Math.round(v)).join(' × ')} mm), nie trzeba jej dzielić.`);
-      let next = parts;
-      const pins: Part[] = [];
-      let pieces = [body];
-      let dowel: { d: number; len: number } | null = null;
-      for (const [a, at] of cuts) {
-        const grown: number[] = [];
-        for (const b of pieces) {
-          const r = splitAt(next, b, a, at, dowels, pins);
-          if (r) {
-            next = r.parts;
-            grown.push(r.body);
-            dowel ??= r.dowel;
-          }
-        }
-        pieces = [...pieces, ...grown];
-      }
-      // Spread the pieces 10 mm apart per cut, so each one is easy to see and pick. Pieces above a
-      // horizontal cut go down onto the bed, in a row of their own beside the model.
-      const shift = new Map<number, Vec3>();
-      for (const b of pieces) {
-        const pb = finishedBox(next, b);
-        const c = pb.getCenter(new THREE.Vector3()).toArray();
-        const v: Vec3 = [0, 0, 0];
-        let level = 0;
-        for (const [a, at] of cuts) if (c[a] > at) a === 2 ? level++ : (v[a] += 10);
-        if (level) {
-          v[0] += level * (size[0] + 10 * cuts.filter((q) => q[0] === 0).length + 20);
-          v[2] = round(min[2] - pb.min.z);
-        }
-        shift.set(b, v);
-      }
-      next = next.map((p) => {
-        const v = shift.get(p.body);
-        return v && (v[0] || v[1] || v[2]) ? { ...p, position: r3([p.position[0] + v[0], p.position[1] + v[1], p.position[2] + v[2]]) } : p;
-      });
-      next = addDowelPins(next, pins);
-      commit(next, { selectedId: groupId(body), cutPlane: null });
-      get().notify(`Podzielono bryłę ${body} na ${pieces.length} części, każda mieści się na stole ${bed.join(' × ')} mm.${dowelNote(pins, dowel)}`);
-    },
 
-    importSTL(name, data) {
-      let mesh;
-      try {
-        mesh = parseSTL(data);
-      } catch {
-        return get().notify(`„${name}” nie wygląda na plik STL.`);
-      }
-      const solid = toSolid(mesh);
-      if (typeof solid === 'string')
-        return get().notify(`„${name}” ma dziurawą albo samoprzecinającą się siatkę, więc nie da się w niej wycinać ani jej łączyć. Napraw ją (np. w slicerze: „Napraw model”) i wczytaj jeszcze raz.`);
-      const ref = registerMesh(mesh, solid);
-      const b = solid.boundingBox();
-      const size = [0, 1, 2].map((i) => b.max[i] - b.min[i]);
-      const id = get().add('mesh', { name: name.replace(/\.stl$/i, ''), params: { ref, scale: 100 } });
-      const big = Math.max(...size);
-      const hint = big < 2 ? ' Jest bardzo mały: może był w metrach albo calach, zmień „Skalę”.' : big > 1000 ? ' Jest bardzo duży: może był w mikronach, zmień „Skalę”.' : '';
-      get().select(id);
-      get().notify(`Wczytano „${name}”: ${(mesh.tri.length / 3).toLocaleString('pl-PL')} trójkątów, ${size.map((v) => String(Math.round(v * 10) / 10).replace('.', ',')).join(' × ')} mm.${hint}`);
-    },
 
     textToWall(id, side) {
       const { parts } = get();
@@ -2023,17 +1760,7 @@ export const useStore = create<State>((set, get) => {
       get().notify('Odłączono. Ten element możesz teraz zmieniać osobno.');
     },
 
-    setTexture(id, texture) {
-      get().update(id, { texture });
-    },
 
-    setFaceTexture(id, face, texture) {
-      const p = get().parts.find((x) => x.id === id);
-      if (!p) return;
-      const list = texturesOf(p).filter((t) => t.face !== face);
-      if (texture) list.push({ ...texture, face });
-      get().update(id, { texture: undefined, textures: list.length ? list : undefined });
-    },
 
     faceSel: null,
     setFaceSel: (faceSel) => set({ faceSel }),
@@ -2061,9 +1788,6 @@ export const useStore = create<State>((set, get) => {
       set({ faceSel: keep });
     },
 
-    setEdges(id, edges) {
-      get().update(id, { edges });
-    },
 
     setBend(id, bend) {
       const src = get().parts.find((p) => p.id === id);
@@ -2071,61 +1795,6 @@ export const useStore = create<State>((set, get) => {
       commit(get().parts.map((p) => (p.id === id ? { ...p, bend } : p.body === src.body && p.bend ? { ...p, bend: undefined } : p)));
     },
 
-    addRibs(id, count) {
-      const { parts } = get();
-      const src = parts.find((p) => p.id === id);
-      if (!src || !['angle', 'channel', 'tee'].includes(src.type)) return;
-      const n = (k: string) => Number(src.params[k]) || 0;
-      const L = n('L'), t = n('T');
-      // Inside corners in the profile's own frame: Y of the wall face, which way the rib points, free height.
-      let corners: { y: number; dir: 1 | -1; reach: number; up: number }[] = [];
-      if (src.type === 'angle') corners = [{ y: -n('A') / 2 + t, dir: 1, reach: n('A') - t, up: n('B') - t }];
-      if (src.type === 'channel') {
-        const w = n('W');
-        corners = [
-          { y: -w / 2 + t, dir: 1, reach: (w - 2 * t) / 2, up: n('H') - t },
-          { y: w / 2 - t, dir: -1, reach: (w - 2 * t) / 2, up: n('H') - t },
-        ];
-      }
-      if (src.type === 'tee') {
-        const w = n('W');
-        corners = [
-          { y: t / 2, dir: 1, reach: w / 2 - t / 2, up: n('H') - t },
-          { y: -t / 2, dir: -1, reach: w / 2 - t / 2, up: n('H') - t },
-        ];
-      }
-      const leg = Math.min(...corners.map((c) => Math.min(c.reach, c.up))) * 0.8;
-      if (leg < 2) return get().notify('Profil jest za mały na żebra.');
-      const k = Math.max(1, Math.round(count));
-      const thick = Math.max(1.2, t);
-      const xs = k === 1 ? [0] : Array.from({ length: k }, (_, i) => -L / 2 + thick / 2 + 2 + (i * (L - thick - 4)) / (k - 1));
-      const R = new THREE.Quaternion().setFromEuler(new THREE.Euler(...(src.rotation.map((r) => r * DEG) as Vec3)));
-      const link = uid();
-      const OV = 0.2;
-      const next = [...parts];
-      let first = '';
-      for (const c of corners)
-        for (const x of xs) {
-          // The wedge's right angle sits at its -Y side; a rib pointing to -Y is the wedge turned 180° about Z.
-          const local = new THREE.Vector3(x, c.y + c.dir * ((leg + OV) / 2 - OV), t - OV);
-          const pos = local.applyQuaternion(R).add(new THREE.Vector3(...src.position));
-          const q = c.dir === 1 ? R.clone() : R.clone().multiply(new THREE.Quaternion().setFromAxisAngle(AXES[2], Math.PI));
-          const e = new THREE.Euler().setFromQuaternion(q);
-          const rib = makePart('wedge', next, {
-            name: `Żebro ${next.filter((p) => p.type === 'wedge').length + 1}`,
-            params: { W: thick, D: round(leg + OV, 2), H: round(leg + OV, 2) },
-            position: r3(pos.toArray() as Vec3),
-            rotation: [e.x, e.y, e.z].map((r) => round(r / DEG, 2)) as Vec3,
-            body: src.body,
-            color: src.color,
-            link,
-          });
-          first ||= rib.id;
-          next.push(rib);
-        }
-      commit(next, { selectedId: first });
-      get().notify(`Dodano ${next.length - parts.length} żeber w narożnikach. Są powiązane: zmień wymiary jednego, zmienią się wszystkie.`);
-    },
 
     setInfill(id, infill) {
       const src = get().parts.find((p) => p.id === id);
@@ -2133,31 +1802,8 @@ export const useStore = create<State>((set, get) => {
       commit(get().parts.map((p) => (p.id === id ? { ...p, infill } : p.body === src.body && p.infill ? { ...p, infill: undefined } : p)));
     },
 
-    setShell(id, shell) {
-      const src = get().parts.find((p) => p.id === id);
-      if (!src) return;
-      commit(get().parts.map((p) => (p.id === id ? { ...p, shell } : p.body === src.body && p.shell ? { ...p, shell: undefined } : p)));
-    },
 
-    setXform(id, xform) {
-      const src = get().parts.find((p) => p.id === id);
-      if (!src) return;
-      commit(get().parts.map((p) => (p.id === id ? { ...p, xform } : p.body === src.body && p.xform ? { ...p, xform: undefined } : p)));
-    },
 
-    mirrorCopy(body, axis) {
-      get().duplicateBody(body);
-      const { parts, selectedId } = get();
-      const nb = groupBody(selectedId);
-      if (nb === null) return;
-      const holder = parts.find((p) => p.body === nb && !p.hole && p.xform) ?? parts.find((p) => p.body === nb && !p.hole);
-      if (!holder) return;
-      const x = holder.xform ?? { mirror: 'none' as const, scale: [100, 100, 100] as Vec3 };
-      const mirror = x.mirror === axis ? 'none' : x.mirror === 'none' ? axis : x.mirror;
-      // Same undo step as the copy itself.
-      set({ parts: parts.map((p) => (p.id === holder.id ? { ...p, xform: { ...x, mirror } } : p.body === nb && p.xform ? { ...p, xform: undefined } : p)) });
-      get().notify(`Lustrzana kopia jako bryła ${nb}. Wymiary i otwory zmieniasz w niej jak zwykle, odbicie liczy się na końcu.`);
-    },
 
     setFlags(ids, patch) {
       const { parts } = get();
@@ -2176,26 +1822,10 @@ export const useStore = create<State>((set, get) => {
       commit(parts.map((p) => (hit.has(p.id) ? clean(p) : p)));
     },
 
-    clipWith(body, other) {
-      const { parts } = get();
-      if (body === other || !parts.some((p) => p.body === other && !p.hole)) return;
-      commit(
-        parts.map((p) => (p.body !== other ? p : p.hole ? { ...p, body } : { ...p, body, hole: true, clip: true, color: '#7fb3d5', bend: undefined, shell: undefined, xform: undefined, merged: undefined })),
-        { selectedId: groupId(body) },
-      );
-      get().notify(`Z bryły ${body} zostaje tylko część wspólna z bryłą ${other}. Niebieski kształt możesz przesuwać; „Rodzaj” → „Bryła” cofa przycięcie.`);
-    },
 
     multi: [],
     sketchSel: null,
     setSketchSel: (sel) => set({ sketchSel: sel }),
-    toggleMulti(id) {
-      const s = get();
-      const all = [...new Set([...(s.selectedId ? [s.selectedId] : []), ...s.multi])];
-      const next = all.includes(id) ? all.filter((x) => x !== id) : [...all, id];
-      set({ selectedId: next[0] ?? null, multi: next.slice(1) });
-    },
-    clearMulti: () => set({ multi: [] }),
 
     align(ids, axis, to) {
       const { parts } = get();
@@ -2212,26 +1842,6 @@ export const useStore = create<State>((set, get) => {
       commit(movedBy(parts, shift, axis));
     },
 
-    distribute(ids, axis, gap) {
-      const { parts } = get();
-      const items = ids
-        .map((id) => pickItem(parts, id))
-        .filter((x): x is PickItem => !!x)
-        .sort((a, b) => a.box.min.getComponent(axis) + a.box.max.getComponent(axis) - (b.box.min.getComponent(axis) + b.box.max.getComponent(axis)));
-      if (items.length < 2 || (gap === null && items.length < 3)) return;
-      const size = (it: PickItem) => it.box.max.getComponent(axis) - it.box.min.getComponent(axis);
-      const first = items[0].box.min.getComponent(axis);
-      // Equal gaps between the outer two, or the given gap from the first one on.
-      const g = gap ?? (items[items.length - 1].box.max.getComponent(axis) - first - items.reduce((a, it) => a + size(it), 0)) / (items.length - 1);
-      const shift = new Map<string, number>();
-      let at = first;
-      for (const it of items) {
-        const d = at - it.box.min.getComponent(axis);
-        it.ids.forEach((id) => shift.set(id, d));
-        at += size(it) + g;
-      }
-      commit(movedBy(parts, shift, axis));
-    },
 
     layoutOnBed() {
       let parts = get().parts;
@@ -2288,7 +1898,7 @@ export const useStore = create<State>((set, get) => {
       commit(parts, { fitRequest: get().fitRequest + 1 });
       const fits = width <= bed[0] && depth <= bed[1];
       get().notify(
-        `Ułożono ${units.length} ${units.length === 1 ? 'bryłę' : few(units.length) ? 'bryły' : 'brył'}${turned ? ', każda na największej płaskiej ściance' : ''}. Zajmują ${Math.round(width)} × ${Math.round(depth)} mm${fits ? '' : `: nie mieszczą się na stole ${bed[0]} × ${bed[1]} mm, wydrukuj je w kilku partiach`}.`,
+        `Ułożono ${units.length} ${units.length === 1 ? 'bryłę' : isFew(units.length) ? 'bryły' : 'brył'}${turned ? ', każda na największej płaskiej ściance' : ''}. Zajmują ${Math.round(width)} × ${Math.round(depth)} mm${fits ? '' : `: nie mieszczą się na stole ${bed[0]} × ${bed[1]} mm, wydrukuj je w kilku partiach`}.`,
       );
     },
 
@@ -2309,58 +1919,10 @@ export const useStore = create<State>((set, get) => {
       get().notify('Otwory złączone z bryłą. Otwory nadal możesz klikać i przesuwać, a „Rozdziel” cofa złączenie.');
     },
 
-    unmerge(body) {
-      commit(get().parts.map((p) => (p.body === body && p.merged ? { ...p, merged: false } : p)));
-    },
 
-    moveBody(body, position) {
-      const { parts } = get();
-      const anchor = parts.find((p) => p.body === body && !p.hole) ?? parts.find((p) => p.body === body);
-      if (!anchor) return;
-      const d = [position[0] - anchor.position[0], position[1] - anchor.position[1], position[2] - anchor.position[2]];
-      const ids = new Set(assembly(parts, body).map((p) => p.id));
-      commit(parts.map((p) => (ids.has(p.id) ? { ...p, position: r3([p.position[0] + d[0], p.position[1] + d[1], p.position[2] + d[2]]) } : p)));
-    },
 
-    rotateBody(body, axis, degrees) {
-      const { parts } = get();
-      const next = turnBody(parts, body, axis, degrees);
-      if (next !== parts) commit(next);
-    },
 
-    dropBody(body) {
-      const { parts } = get();
-      const group = assembly(parts, body);
-      const ids = new Set(group.map((p) => p.id));
-      const box = new THREE.Box3();
-      group.forEach((p) => box.union(worldBox(p)));
-      const dz = -box.min.z;
-      commit(parts.map((p) => (ids.has(p.id) ? { ...p, position: r3([p.position[0], p.position[1], p.position[2] + dz]) } : p)));
-    },
 
-    duplicateBody(body) {
-      const { parts } = get();
-      const box = bodyBox(parts, body);
-      const w = box.getSize(new THREE.Vector3()).x + 5;
-      const nb = nextBody(parts);
-      const rigids: Record<string, string> = {};
-      const pats: Record<string, string> = {};
-      const copies = parts
-        .filter((p) => p.body === body)
-        .map((p) => ({
-          ...p,
-          id: uid(),
-          name: `${p.name} (kopia)`,
-          params: { ...p.params },
-          body: nb,
-          position: r3([p.position[0] + w, p.position[1], p.position[2]]),
-          rigid: p.rigid ? (rigids[p.rigid] ??= uid()) : undefined,
-          pattern: p.pattern ? { ...p.pattern, id: (pats[p.pattern.id] ??= uid()) } : undefined,
-          armOf: undefined,
-          wiz: undefined,
-        }));
-      commit([...parts, ...copies], { selectedId: groupId(nb) });
-    },
 
     removeBody(body) {
       if (isLocked(get().parts, groupId(body))) return get().notify('Ta bryła ma zablokowane elementy. Odblokuj je (🔒 na liście), żeby ją usunąć.');
@@ -2398,10 +1960,6 @@ export const useStore = create<State>((set, get) => {
       set({ suggest: cur && inCorner(next, cur) ? { id } : null });
     },
 
-    mergeAll() {
-      commit(get().parts.map((p) => ({ ...p, body: 1 })));
-      get().notify('Wszystkie elementy tworzą teraz jedną bryłę.');
-    },
 
     runCheck() {
       set({ check: runCheck(printable(get().parts), get().settings.minWall), preview: false });
@@ -2651,21 +2209,12 @@ function movedBy(parts: Part[], shift: Map<string, number>, axis: 0 | 1 | 2): Pa
   });
 }
 
-export const BED_KEY = 'm3d-bed';
 function loadPrinter(): string {
-  try {
-    return localStorage.getItem('m3d-printer') ?? (localStorage.getItem('m3d-bed') ? 'own' : 'p1s');
-  } catch {
-    return 'p1s';
-  }
+  return readText(KEYS.printer) ?? (readText(KEYS.bed) ? 'own' : 'p1s');
 }
 export function loadBed(): Vec3 {
-  try {
-    const v = JSON.parse(localStorage.getItem('m3d-bed') ?? '');
-    if (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && x > 0)) return v as Vec3;
-  } catch {
-    /* default below */
-  }
+  const v = readJSON<unknown>(KEYS.bed, null);
+  if (Array.isArray(v) && v.length === 3 && v.every((x) => typeof x === 'number' && x > 0)) return v as Vec3;
   return [256, 256, 256];
 }
 
@@ -2769,7 +2318,7 @@ useStore.subscribe((s, prev) => {
   try {
     const tech = s.tab === 'tech' ? s.parts : s.stash.tech.parts;
     const fig = s.tab === 'fig' ? s.parts : s.stash.fig.parts;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, tech, fig } satisfies Project));
+    localStorage.setItem(KEYS.project, JSON.stringify({ version: 2, tech, fig } satisfies Project));
     persistMeshes(new Set([...tech, ...fig].filter((p) => p.type === 'mesh').map((p) => String(p.params.ref))));
   } catch {
     /* storage unavailable */

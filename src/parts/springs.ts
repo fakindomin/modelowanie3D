@@ -2,10 +2,10 @@ import type { CrossSection, Manifold } from 'manifold-3d';
 import { M } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
 import { box, cyl, num, select, union } from './util';
+import { DEG } from '../lib/math';
 
 type Pt = [number, number];
 
-const DEG = Math.PI / 180;
 
 /** A line of width 2r through the points (round joints and ends). */
 export function stroke(pts: Pt[], r: number, r2 = r): CrossSection {

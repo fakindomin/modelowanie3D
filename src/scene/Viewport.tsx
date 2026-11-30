@@ -3,7 +3,7 @@ import { Canvas, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Edges, GizmoHelper, GizmoViewport, Grid, Html, OrbitControls, TransformControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { DEFS } from '../catalog';
-import { assembly, bodyBox, groupBody, groupId, isLocked, useStore } from '../store';
+import { assembly, groupBody, groupId, isLocked, useStore } from '../store';
 import { built, buildBodies, partMatrix, segments, worldBox, type BodyResult } from '../geom/parts';
 import { baseOf, focusGroup, hoverZone, motionPoint, motionPose, noteRest, pickZone, rigFor, rigOf, setMotion, shownOf, useMotion, zoneAt, zonesOf, motionsOf, type ZoneHover } from '../ui/motion';
 import type { Motion } from '../parts/def';
@@ -17,9 +17,9 @@ import { slopeFace } from '../geom/texture';
 import { SketchHandles } from './SketchHandles';
 import { DimHandles } from './DimHandles';
 import { useMobile } from '../ui/Mobile';
-import { PRINTERS } from '../wizards/frame';
+import { DEG } from '../lib/math';
+import { PRINTERS } from '../printers';
 
-const DEG = Math.PI / 180;
 const BED = 220;
 const noRaycast = () => null;
 
@@ -877,26 +877,6 @@ function MeasureMarks() {
 }
 
 /** Frames all parts (or the bed when empty) whenever a fit is requested. */
-/** The plane where the split tool will cut, across the body it cuts. */
-function CutPlane() {
-  const cut = useStore((s) => s.cutPlane);
-  const parts = useStore((s) => s.parts);
-  if (!cut) return null;
-  const b = bodyBox(parts, cut.body);
-  if (b.isEmpty()) return null;
-  const c = b.getCenter(new THREE.Vector3());
-  const sz = b.getSize(new THREE.Vector3()).addScalar(16);
-  c.setComponent(cut.axis, cut.at);
-  const size: [number, number] = cut.axis === 0 ? [sz.z, sz.y] : cut.axis === 1 ? [sz.x, sz.z] : [sz.x, sz.y];
-  const rot: [number, number, number] = cut.axis === 0 ? [0, Math.PI / 2, 0] : cut.axis === 1 ? [Math.PI / 2, 0, 0] : [0, 0, 0];
-  return (
-    <mesh position={c.toArray()} rotation={rot} raycast={noRaycast} renderOrder={5}>
-      <planeGeometry args={size} />
-      <meshBasicMaterial color="#f26419" transparent opacity={0.28} side={THREE.DoubleSide} depthWrite={false} />
-    </mesh>
-  );
-}
-
 function CameraFit() {
   const fitRequest = useStore((s) => s.fitRequest);
   const { camera, controls } = useThree();
@@ -1031,7 +1011,6 @@ export function Viewport() {
       <FaceSelMark />
       <FaceHoverMark />
       {!preview && <EndMarks />}
-      <CutPlane />
       <OrbitControls makeDefault enableDamping={false} />
       <CameraFit />
       <GizmoHelper alignment="bottom-right" margin={[70, 70]}>

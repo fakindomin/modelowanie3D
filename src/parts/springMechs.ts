@@ -3,6 +3,7 @@ import { M } from '../geom/manifold';
 import type { Params, PartDef, PieceDef } from './def';
 import { box, cyl, cylX, knurled, num, union } from './util';
 import { compressionSpring, flatSpring, ring, sector, stroke, torsionSpring } from './springs';
+import { DEG, TO_DEG } from '../lib/math';
 
 type Pt = [number, number];
 
@@ -154,10 +155,10 @@ function detentPiece(p: Params): Manifold {
     const arms: number[] = [0, Math.round(180 / st) * st];
     for (const a of arms) {
       low = low.subtract(sector(rk - 2.8, rk - 1.3, a, a + tip + 8));
-      low = low.subtract(sector(rk - 2.8, rk + 1, a + tip + 6, a + tip + 6 + (1.2 / rk) * (180 / Math.PI)));
+      low = low.subtract(sector(rk - 2.8, rk + 1, a + tip + 6, a + tip + 6 + (1.2 / rk) * TO_DEG));
     }
     const bumps = arms.map((a) => {
-      const r = (a + tip) * (Math.PI / 180);
+      const r = (a + tip) * DEG;
       return C.circle(0.9, 16).translate([rk * Math.cos(r), rk * Math.sin(r)]);
     });
     low = C.union([low, ...bumps]);

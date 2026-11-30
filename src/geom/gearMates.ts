@@ -3,8 +3,8 @@ import { bevelCone, helixOf, matePhase } from '../parts/gears';
 import type { Params } from '../parts/def';
 import type { Part, Vec3 } from '../types';
 import { partMatrix } from './parts';
+import { DEG } from '../lib/math';
 
-const DEG = Math.PI / 180;
 const n = (p: Params, k: string) => Number(p[k]);
 
 const pose = (x: number, y: number, z: number, q: THREE.Quaternion) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(1, 1, 1));

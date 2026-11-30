@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { initManifold } from '../geom/manifold';
 import type { ProjectItem } from '../projects';
 import type { Part } from '../types';
+import { DEG } from '../lib/math';
 
 export type ThumbKey = { item: ProjectItem } | { wizard: string };
 
@@ -148,7 +149,7 @@ async function wizardShot(id: string): Promise<string | null> {
   const bodies = plan.parts ? buildBodies(plan.parts) : [];
   for (const b of bodies) g.add(new THREE.Mesh(b.geometry, material(MODEL)));
   const byRole = new Map(plan.items.map((it) => [it.role, it]));
-  const D = Math.PI / 180;
+  const D = DEG;
   for (const pl of plan.placements) {
     const it = byRole.get(pl.role);
     if (!it) continue;

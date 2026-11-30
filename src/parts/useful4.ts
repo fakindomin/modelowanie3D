@@ -1,29 +1,16 @@
 import type { CrossSection, Manifold } from 'manifold-3d';
 import { M, settle } from '../geom/manifold';
 import type { ParamDef, Params, PartDef } from './def';
-import { block, box, cyl, cylX, num, rblock, select, union } from './util';
+import { block, box, cyl, cylX, num, rblock, select, union, C, ringCS, row } from './util';
 import { FONT, textOutline } from './text';
 import { internalThreadCut, type ThreadSpec } from './threads';
-import { type P2, adv, arc, ccw, count, csHole, csHoleX, hookPlate, n, nv, onSide, screwOf, screwParams, stroke } from './useful';
+import { type P2, adv, arc, ccw, count, csHole, csHoleX, hookPlate, n, nv, screwOf, screwParams, stroke } from './useful';
 
 /**
  * Fourth batch of everyday things: the 3D printer, pets, bike and car, and more for the kitchen,
  * home, garden, workshop, electronics and kids. Same rules: each prints without supports as built.
  */
 
-const C = () => M().CrossSection;
-const ringCS = (ro: number, ri: number, seg = 64) => C().circle(ro, seg).subtract(C().circle(ri, seg));
-/** Side-by-side layout of separate pieces along X, each on the bed. */
-function row(ms: Manifold[], gap = 6): Manifold {
-  let x = 0;
-  const out: Manifold[] = [];
-  for (const m of ms) {
-    const s = settle(m), b = s.boundingBox();
-    out.push(s.translate([x - b.min[0], 0, 0]));
-    x += b.max[0] - b.min[0] + gap;
-  }
-  return settle(union(out));
-}
 /** Teardrop section: a circle with a 45° point towards +Y (a sideways hole that needs no support). */
 const tear = (r: number) => C().hull([C().circle(r, 32), C().square([0.02, 0.02], true).translate([0, r * Math.SQRT2])]);
 /** Sideways hole along X, point up. */
@@ -84,7 +71,7 @@ function spoolHolder(p: Params) {
   const AL = span + 16;
   const axle = cyl(AL, ad / 2, ad / 2, 64).subtract(cyl(AL + 2, ad / 2 - 3, ad / 2 - 3, 48).translate([0, 0, -1]));
   const cone = rev([[ad / 2 + 0.3, 0], [hub / 2 + 6, 0], [hub / 2 + 6, 2.5], [hub / 2 - 0.3, 2.5], [hub / 2 - 0.3, 12], [ad / 2 + 0.3, 12]]);
-  return row([base, upright, upright, axle, cone, cone]);
+  return row([base, upright, upright, axle, cone, cone], 6);
 }
 
 /** Filament guide: a plate for the wall or frame and an arm with a ring for a PTFE tube or bare filament. */

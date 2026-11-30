@@ -9,7 +9,6 @@ import { WIZARDS, WIZARD_GROUPS } from '../wizards';
 import { estimate, fmtH, fmtKg, type Estimate } from '../wizards/estimate';
 import type { Field, Plan, Wizard } from '../wizards/types';
 import { SizeRow } from './Panels';
-import { PRINTERS } from '../wizards/frame';
 import { withLoading } from './loading';
 
 /** Tiles that offer sizes in millimetres (wall 1,6 / 2 / 3 mm): the tiles stay as quick picks, and the exact value has its field and slider. */
@@ -21,8 +20,9 @@ function sizeOf(f: Field): { label: string; min: number; max: number; step: numb
   return { label: 'Dokładnie', min: Math.min(...vals), max: Math.max(...vals), step: whole ? 1 : 0.1 };
 }
 import type { Part, WizValues } from '../types';
+import { DEG } from '../lib/math';
+import { PRINTERS } from '../printers';
 
-const DEG = Math.PI / 180;
 
 /** Project wizards: a gallery, then steps on the left, the model building itself in the middle and a running summary on the right. */
 export function WizardDialog() {
@@ -74,10 +74,9 @@ function Gallery() {
           <h3>{g.label}</h3>
           <div className="wiz-cards">
             {g.items.map((it) => (
-              <button key={it.id} className={it.ready ? 'wiz-card' : 'wiz-card soon'} disabled={!it.ready} onClick={() => openWizard({ id: it.id })}>
+              <button key={it.id} className="wiz-card" onClick={() => openWizard({ id: it.id })}>
                 <span className="t">{it.label}</span>
                 <span className="d">{it.desc}</span>
-                {!it.ready && <span className="badge">wkrótce</span>}
               </button>
             ))}
           </div>

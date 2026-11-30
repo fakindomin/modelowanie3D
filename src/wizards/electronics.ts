@@ -5,10 +5,11 @@ import { BOARDS, EDGE_SIDE } from '../parts/raspberry';
 import { glandSize } from '../parts/fittings';
 import { THREADS } from '../parts/threads';
 import type { Part, Vec3, WizValues } from '../types';
-import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, pl, printerField, r1, SIDES, texField, texture, tiles, wallFaces } from './common';
+import { addLabel, bedOf, faceTex, faceTexFields, faceTextures, lidFace, mm, printerField, r1, SIDES, texField, texture, tiles, wallFaces } from './common';
 import { host, type WizTools } from './host';
 import { rawPlan } from './raw';
 import type { Field, Plan, Wizard } from './types';
+import { plural } from '../lib/format';
 
 const portOn = (v: WizValues, i: number) => v[`port${i}`] !== false;
 
@@ -109,7 +110,7 @@ function casePlan(v: WizValues): Plan {
 
   const steps = [
     'Wydrukuj obudowę dnem do stołu, pokrywkę rantem do góry.',
-    `Włóż płytkę gniazdami w otwory ścianek i przykręć ją ${pl(board.holes.length, 'wkrętem', 'wkrętami', 'wkrętami')} do słupków. Nie dokręcaj na siłę.`,
+    `Włóż płytkę gniazdami w otwory ścianek i przykręć ją ${plural(board.holes.length, 'wkrętem', 'wkrętami', 'wkrętami')} do słupków. Nie dokręcaj na siłę.`,
   ];
   if (mount === 'magnets') steps.push('Wklej magnesy w gniazda na spodzie kroplą kleju CA.');
   if (v.btn || v.led) steps.push('Wciśnij przycisk i diodę w otwory pokrywki od środka, podłącz przewody do płytki.');
