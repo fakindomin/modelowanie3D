@@ -360,7 +360,9 @@ function Scene() {
           const q = motionPoint(md.m, v, md.local).applyMatrix4(mat).project(camera);
           return new THREE.Vector2(((q.x + 1) / 2) * rect.width, ((1 - q.y) / 2) * rect.height);
         };
-        const dv = 0.02;
+        // At the end of the track (a lid lying on the bed, a lid fully open) the path stops there: look back instead.
+        const top = md.m.max ?? 1;
+        const dv = md.v + 0.02 > top ? -0.02 : 0.02;
         const tan = scr(md.v + dv).sub(scr(md.v)).divideScalar(dv);
         const dx = ev.clientX - md.x, dy = ev.clientY - md.y;
         md.x = ev.clientX;
