@@ -1,4 +1,4 @@
-import { railSizes } from '../parts/useful4';
+import { railSizes } from '../parts/ready/workshop';
 import type { Vec3, WizValues } from '../types';
 import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';

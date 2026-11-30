@@ -2,7 +2,7 @@ import type { Params } from '../catalog';
 import { worldBox } from '../geom/parts';
 import type { Texture, TextureFace, Vec3, WizValues } from '../types';
 import { addLabel, bedOf, mm, printerField, r1, texField, texture, tiles, slider, toggle } from './common';
-import { phoneStandProfile } from '../parts/useful4';
+import { phoneStandProfile } from '../parts/ready/desk';
 import { host } from './host';
 import { rawPlan } from './raw';
 import type { Plan, Wizard } from './types';

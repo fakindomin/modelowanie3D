@@ -1,4 +1,4 @@
-import { stackSizes } from '../parts/useful4';
+import { stackSizes } from '../parts/ready/workshop';
 import type { Vec3, WizValues } from '../types';
 import { addLabel, bedOf, mm, printerField, r1, tiles, slider, toggle } from './common';
 import { host } from './host';

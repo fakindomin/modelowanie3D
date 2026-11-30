@@ -1,4 +1,4 @@
-import { doorSizes } from '../parts/useful4';
+import { doorSizes } from '../parts/ready/home';
 import type { Vec3, WizValues } from '../types';
 import { bedOf, mm, printerField, r1, tiles, slider } from './common';
 import { host } from './host';

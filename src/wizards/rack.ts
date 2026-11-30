@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { jointCore } from '../parts/useful4';
+import { jointCore } from '../parts/ready/home';
 import type { Vec3, WizValues } from '../types';
 import { bedOf, mm, printerField, r1, tiles, slider, toggle } from './common';
 import { host } from './host';
