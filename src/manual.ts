@@ -7,6 +7,9 @@ import { DENSITY } from './wizards/estimate';
 import type { Plan, PlanItem } from './wizards/types';
 import type { Part, Vec3 } from './types';
 import { plural } from './lib/format';
+import type { Manifold } from 'manifold-3d';
+import { printPose } from './geom/orient';
+import { type PrintSettings, printSettingsOf } from './printSettings';
 
 /** One kind of print: every body in `bodies` comes out the same. */
 export interface ManualItem {
@@ -17,6 +20,8 @@ export interface ManualItem {
   grams: number;
   material: string;
   how: string;
+  /** Recommended slicer settings (also written into the 3MF). */
+  settings: PrintSettings;
   where: string;
   /** Notes the user wrote on the parts of this print. */
   note: string;
@@ -117,19 +122,31 @@ export function makeManual(parts: Part[]): Manual {
     const single = members.length === 1 && !main.bend && !main.shell && !main.infill && !main.xform;
     const wiz = planItem(main);
     let geometry: THREE.BufferGeometry, volume: number;
+    const material = materialOf(main, wiz);
+    const how = howOf(main, single, wiz);
+    // Settings judged on the piece as it lies on the bed (same pose as the export).
+    const settingsFor = (m: Manifold, own: Part) => {
+      const pose = printPose(m, solids, own);
+      const out = printSettingsOf(main, material, pose.manifold, how);
+      pose.manifold.delete();
+      return out;
+    };
+    let settings: PrintSettings;
     if (single) {
       const b = built(main);
       geometry = b.geometry;
       volume = b.manifold.volume();
+      // Built in the part's own frame already: nothing to turn back.
+      settings = settingsFor(b.manifold, { ...main, rotation: [0, 0, 0] });
     } else {
       const [res] = buildBodies(parts, [bodies[0]]);
       geometry = res.geometry;
       volume = res.manifold.volume();
+      settings = settingsFor(res.manifold, main);
       res.manifold.delete();
     }
     geometry.computeBoundingBox();
     const s = geometry.boundingBox!.getSize(new THREE.Vector3());
-    const material = materialOf(main, wiz);
     // With several wizard projects in one model their roles repeat: number them per project (1.P, 2.P).
     const no = wiz ? (plans.size > 1 ? `${[...plans.keys()].indexOf(main.wiz!.run) + 1}.${wiz.role}` : wiz.role) : String(++n);
     bodies.forEach((b) => noOf.set(b, no));
@@ -140,7 +157,8 @@ export function makeManual(parts: Part[]): Manual {
       size: [r(s.x), r(s.y), r(s.z)],
       grams: (volume / 1000) * (DENSITY[material] ?? 1.25),
       material,
-      how: howOf(main, single, wiz),
+      how,
+      settings,
       where: wiz?.where ?? '',
       note: [...new Set(bodies.flatMap((b) => parts.filter((p) => p.body === b && p.note?.trim()).map((p) => p.note!.trim())))].join(' '),
       color: main.color,

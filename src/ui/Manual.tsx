@@ -5,6 +5,7 @@ import { useStore } from '../store';
 import { itemPicture, makeManual, modelPicture, piecesText, type Manual as ManualData } from '../manual';
 import { fmtH, fmtKg } from '../wizards/estimate';
 import { fmt } from '../lib/format';
+import { settingsText } from '../printSettings';
 
 
 /** Project manual over the editor: prints (or saves as PDF) on white pages. */
@@ -121,6 +122,8 @@ export function Manual() {
                       </dd>
                       <dt>Druk</dt>
                       <dd>{it.how}</dd>
+                      <dt>Ustawienia</dt>
+                      <dd>{settingsText(it.settings)}</dd>
                       {it.where && (
                         <>
                           <dt>Gdzie</dt>

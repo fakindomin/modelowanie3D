@@ -1,4 +1,5 @@
 import type { BodyResult } from './geom/parts';
+import { type PrintSettings, slicerKeys } from './printSettings';
 
 interface ClaudeHost {
   use(name: 'downloads'): Promise<{ save(f: { filename: string; data: Blob | Uint8Array }): Promise<void> } | null>;
@@ -200,11 +201,14 @@ export function groupPrintWith<T extends ColoredBody>(bodies: T[], info: Map<num
   return bodies.filter((b) => !gone.has(b));
 }
 
-function make3MF(objs: { mesh: Mesh3; name: string; dx: number; dy: number; dz: number; parts?: { mesh: Mesh3; name: string }[] }[], title: string) {
+type Obj3MF = { mesh: Mesh3; name: string; dx: number; dy: number; dz: number; parts?: { mesh: Mesh3; name: string }[]; settings?: [string, string][] };
+
+function make3MF(objs: Obj3MF[], title: string) {
   const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const fmt = (n: number) => (Math.round(n * 1e4) / 1e4).toString();
   let objects = '';
   let items = '';
+  let config = '';
   let id = 0;
   const meshXML = (mesh: Mesh3, o: { dx: number; dy: number; dz: number }) => {
     const v = mesh.vertProperties, np = mesh.numProp, t = mesh.triVerts;
@@ -224,6 +228,9 @@ function make3MF(objs: { mesh: Mesh3; name: string; dx: number; dy: number; dz: 
       objects += `<object id="${++id}" name="${esc(o.name)}" type="model"><components>${ids.map((c) => `<component objectid="${c}"/>`).join('')}</components></object>`;
     } else objects += `<object id="${++id}" name="${esc(o.name)}" type="model">${meshXML(o.mesh, o)}</object>`;
     items += `<item objectid="${id}"/>`;
+    // Recommended settings as the object's own settings in Bambu Studio / OrcaSlicer; the printer and filament profiles stay the user's.
+    if (o.settings?.length)
+      config += `<object id="${id}"><metadata key="name" value="${esc(o.name)}"/>${o.settings.map(([k, v]) => `<metadata key="${k}" value="${esc(v)}"/>`).join('')}</object>`;
   });
   const model = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="pl-PL" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
@@ -236,7 +243,7 @@ function make3MF(objs: { mesh: Mesh3; name: string; dx: number; dy: number; dz: 
     {
       name: '[Content_Types].xml',
       data: enc.encode(
-        '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>',
+        '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/><Default Extension="config" ContentType="text/xml"/></Types>',
       ),
     },
     {
@@ -246,14 +253,24 @@ function make3MF(objs: { mesh: Mesh3; name: string; dx: number; dy: number; dz: 
       ),
     },
     { name: '3D/3dmodel.model', data: enc.encode(model) },
+    ...(config ? [{ name: 'Metadata/model_settings.config', data: enc.encode(`<?xml version="1.0" encoding="UTF-8"?>\n<config>${config}</config>`) }] : []),
   ]);
 }
 
 /**
  * 3MF laid out bed by bed: one file per bed (each material on its own beds), several packed in a .zip.
  * Plain geometry files: slicers' own multi-plate projects need their full printer settings, which would replace the user's.
+ * `settings`: recommended settings per body, written as each object's own settings (Bambu Studio, OrcaSlicer).
  */
-export function export3MF(bodies: ColoredBody[], name: string, names: Map<number, string> = new Map(), _numbered = false, bed: [number, number] = [256, 256], groups: Map<number, string> = new Map()) {
+export function export3MF(
+  bodies: ColoredBody[],
+  name: string,
+  names: Map<number, string> = new Map(),
+  _numbered = false,
+  bed: [number, number] = [256, 256],
+  groups: Map<number, string> = new Map(),
+  settings: Map<number, PrintSettings> = new Map(),
+) {
   const boxes = bodies.map((b) => b.manifold.boundingBox());
   const lay = plates(
     boxes.map((bb, i) => ({ w: bb.max[0] - bb.min[0], d: bb.max[1] - bb.min[1], group: groups.get(bodies[i].body) ?? '' })),
@@ -263,10 +280,23 @@ export function export3MF(bodies: ColoredBody[], name: string, names: Map<number
   lay.at.forEach((a, i) => perPlate[a.plate].push(i));
   const files = perPlate.map((ids, k) => {
     const group = groups.get(bodies[ids[0]].body) ?? '';
-    const objs = ids.map((i) => {
+    // A bed with a part in two filaments gets one layer height (the finest asked for): the prime tower needs equal layers.
+    const own = ids.map((i) => settings.get(bodies[i].body));
+    const tower = ids.some((i) => bodies[i].parts?.length);
+    const finest = Math.min(...own.map((s) => s?.layer ?? Infinity));
+    const objs = ids.map((i, j) => {
       const bb = boxes[i], at = lay.at[i];
       const parts = bodies[i].parts?.map((p) => ({ mesh: p.manifold.getMesh(), name: p.name }));
-      return { mesh: bodies[i].manifold.getMesh(), parts, name: names.get(bodies[i].body) ?? `Bryla ${bodies[i].body}`, dx: at.x - bb.min[0], dy: at.y - bb.min[1], dz: -bb.min[2] };
+      const s = own[j];
+      return {
+        mesh: bodies[i].manifold.getMesh(),
+        parts,
+        name: names.get(bodies[i].body) ?? `Bryla ${bodies[i].body}`,
+        dx: at.x - bb.min[0],
+        dy: at.y - bb.min[1],
+        dz: -bb.min[2],
+        settings: s ? slicerKeys(tower ? { ...s, layer: finest } : s) : undefined,
+      };
     });
     return { name: `${name} - stol ${k + 1}${group ? ` (${group})` : ''}.3mf`, data: make3MF(objs, `${name}, stół ${k + 1}`) };
   });

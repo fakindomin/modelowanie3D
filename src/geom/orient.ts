@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Manifold } from 'manifold-3d';
 import { DEFS } from '../catalog';
+import type { Part } from '../types';
 
 /** The six ways a part can lie on the bed: turn about X or Y (degrees). [0, 0] = as built. */
 export const TURNS: [0 | 1, number][] = [[0, 0], [0, 90], [0, -90], [0, 180], [1, 90], [1, -90]];
@@ -83,4 +84,28 @@ export function turnManifold(m: Manifold, turn: [0 | 1, number]): Manifold {
  */
 export function keepsPose(parts: { type: string; params?: Record<string, unknown> }[]): boolean {
   return parts.some((p) => DEFS[p.type]?.keepPose || Object.entries(p.params ?? {}).some(([k, v]) => /thread/i.test(k) && v && v !== 'none' && v !== 'off'));
+}
+
+/**
+ * The body `m` (world frame) as it goes on the bed: in its biggest part's own frame (pipes standing, clips flat,
+ * not as turned in the assembly), then in the piece's own print pose or the one needing the least support.
+ * Returns a new manifold (the caller deletes it); `turned` = laid in another pose than designed.
+ */
+export function printPose(m: Manifold, members: Part[], main: Part): { manifold: Manifold; turned: boolean } {
+  let out = m.translate([0, 0, 0]);
+  const swap = (next: Manifold) => {
+    out.delete();
+    out = next;
+  };
+  if (main.rotation.some((r) => r)) {
+    const inv = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(...(main.rotation.map((r) => (r * Math.PI) / 180) as [number, number, number]))).invert();
+    swap(out.transform(inv.elements as unknown as Parameters<Manifold['transform']>[0]));
+  }
+  const solids = members.filter((p) => !p.hole);
+  // A piece can name its own print pose (a lid printed top-down); that beats the automatic one.
+  const own = solids.find((p) => DEFS[p.type]?.printTurn?.(p.params));
+  const turn = own ? DEFS[own.type].printTurn!(own.params) : keepsPose(solids) ? null : bestPose(out)?.turn;
+  if (!turn) return { manifold: out, turned: false };
+  swap(turnManifold(out, turn));
+  return { manifold: out, turned: true };
 }
